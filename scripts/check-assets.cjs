@@ -28,9 +28,23 @@ const checkFileAssets = (registry) => {
 };
 module.exports = {checkFileAssets};
 if (require.main === module) {
-  const {errors, planned} = checkFileAssets(assetRegistry);
-  for (const error of errors) console.error(error);
-  if (planned.length) console.log(`Planned, not render-ready: ${planned.join(', ')}`);
-  if (errors.length) process.exitCode = 1;
-  else console.log('Passed: registered file-backed assets exist inside public/.');
+  (async()=>{
+    const {voxelAssets,validateVoxelAssets}=require('../src/production/voxelAssets.ts');
+    const {inspectMedia}=require('./inspect-media.cjs');
+    validateVoxelAssets(voxelAssets);
+    const runtime=Object.fromEntries(Object.entries(voxelAssets).filter(([,a])=>a.kind!=='editable').map(([id,a])=>[id,{source:{kind:'file',path:a.path}}]));
+    const {errors, planned} = checkFileAssets(assetRegistry);
+    errors.push(...checkFileAssets(runtime).errors);
+    // Sequential metadata reads only; do not decode/render all clips or buffer an episode.
+    if(!errors.length)for(const [id,asset] of Object.entries(voxelAssets)){
+      if(asset.kind==='editable')continue;
+      const measured=await inspectMedia(asset.path);
+      if(asset.kind==='audio'&&Math.abs(asset.durationSeconds-measured.durationSeconds)>1/30)errors.push(`${id}: stale measured audio duration`);
+      if(asset.kind==='video'&&(measured.width!==1920||measured.height!==1080||Math.abs(measured.averageFps-30)>.01||measured.durationInFrames!==asset.durationInFrames))errors.push(`${id}: video metadata differs from delivery`);
+    }
+    for (const error of errors) console.error(error);
+    if (planned.length) console.log(`Planned, not render-ready: ${planned.join(', ')}`);
+    if (errors.length) process.exitCode = 1;
+    else console.log('Passed: registered runtime files exist inside public/; voxel media metadata matches delivered files.');
+  })().catch(error=>{console.error(error.message);process.exitCode=1;});
 }

@@ -1,7 +1,9 @@
-import {assertAssetPin, audioAssetPath, getAsset} from './assetRegistry';
+import {assertAssetPin, getAsset} from './assetRegistry';
 import {characterAssetId} from './characterRegistry';
 import {productionConfig} from './config';
 import type {AudioCue, EpisodeManifest, EpisodeTimeline, ScheduledScene} from './episodeTypes';
+import {resolveAudio} from './narration';
+import {validateVoxelAssets,videoAsset,voxelAssets,type ClipReference,type VoxelAssetLibrary} from './voxelAssets';
 
 const frameCount = (value: number, label: string, zeroAllowed = false): void => {
   if (!Number.isSafeInteger(value) || value < (zeroAllowed ? 0 : 1)) {
@@ -17,7 +19,7 @@ const volume = (value: number | undefined): void => {
     throw new Error('Audio volume must be between 0 and 1.');
   }
 };
-const validateAudio = (cues: readonly AudioCue[] = [], duration: number): void => {
+const validateAudio = (cues: readonly AudioCue[] = [], duration: number, assets:VoxelAssetLibrary): void => {
   const ids = new Set<string>();
   for (const cue of cues) {
     uniqueId(cue.id, ids, 'audio cue');
@@ -26,13 +28,44 @@ const validateAudio = (cues: readonly AudioCue[] = [], duration: number): void =
     frameCount(cue.trimBefore ?? 0, 'Audio trim', true);
     if (cue.from + cue.durationInFrames > duration) throw new Error(`Audio exceeds its owner: ${cue.id}`);
     volume(cue.volume);
-    audioAssetPath(cue.asset);
+    const media=resolveAudio(cue,assets);
+    if(media.durationSeconds!==undefined&&(cue.trimBefore??0)+cue.durationInFrames>Math.ceil(media.durationSeconds*30))throw Error(`Audio exceeds source: ${cue.id}`);
     if (cue.speaker) characterAssetId(cue.speaker);
   }
 };
 
 /** Pure, contiguous cuts. All intervals are [start, end); nested offsets are added once. */
-export const buildTimeline = (episode: EpisodeManifest, animationIds?: readonly string[]): EpisodeTimeline => {
+export const buildTimeline = (episode: EpisodeManifest, animationIds?: readonly string[], mediaAssets:VoxelAssetLibrary=voxelAssets): EpisodeTimeline => {
+  validateVoxelAssets(mediaAssets);
+  const sounds:{from:number;end:number;voice:boolean;id:string}[]=[];
+  const silences:{from:number;end:number;scope:'voice'|'all';id:string}[]=[];
+  const bounded=(items:readonly {id:string;from:number;durationInFrames:number}[]|undefined,duration:number,label:string)=>{
+    const ids=new Set<string>();
+    for(const item of items??[]){
+      uniqueId(item.id,ids,label);frameCount(item.from,`${label} start`,true);frameCount(item.durationInFrames,`${label} duration`);
+      if(item.from+item.durationInFrames>duration)throw Error(`${label} exceeds its owner: ${item.id}`);
+    }
+  };
+  const tracks=(owner:Pick<EpisodeManifest,'audio'|'subtitles'|'silentIntervals'>,duration:number,offset:number)=>{
+    validateAudio(owner.audio,duration,mediaAssets);
+    bounded(owner.subtitles,duration,'Subtitle');bounded(owner.silentIntervals,duration,'Silent interval');
+    for(const cue of owner.audio??[])sounds.push({id:cue.id,from:offset+cue.from,end:offset+cue.from+cue.durationInFrames,
+      voice:['narration','dialogue'].includes(resolveAudio(cue,mediaAssets).category)});
+    for(const cue of owner.silentIntervals??[])silences.push({...cue,from:offset+cue.from,end:offset+cue.from+cue.durationInFrames});
+  };
+  const clip=(source:ClipReference,duration:number,offset:number,overlay=false)=>{
+    if(episode.width!==1920||episode.height!==1080)throw Error('Video shots require 1920x1080');
+    if(source.placeholder!==undefined){
+      if(episode.kind!=='development'||!source.placeholder.trim())throw Error('Placeholder clips are development-only');
+      return;
+    }
+    const asset=videoAsset(source.assetId,mediaAssets);
+    frameCount(source.trimBefore??0,'Clip trim',true);volume(source.opacity);
+    if((source.trimBefore??0)+duration>asset.durationInFrames)throw Error(`Clip exceeds source: ${source.assetId}`);
+    if(overlay&&!asset.alpha)throw Error(`Video overlay requires an alpha asset: ${source.assetId}`);
+    // Unmuted source audio is conservatively treated as voice: keep silent holds safe.
+    if(source.muted===false)sounds.push({id:source.assetId,from:offset,end:offset+duration,voice:true});
+  };
   if (!/^[a-zA-Z0-9-]+$/.test(episode.id)) throw new Error('Episode ID must be Remotion-compatible (letters, digits, hyphens).');
   if (!episode.title.trim() || !episode.version.trim() || !episode.sourceChapter.reference.trim() || !episode.sourceChapter.revision.trim()) {
     throw new Error('Episode title, version and source reference/revision are required.');
@@ -55,8 +88,15 @@ export const buildTimeline = (episode: EpisodeManifest, animationIds?: readonly 
     const shots = scene.shots.map(shot => {
       uniqueId(shot.id, shotIds, 'shot');
       frameCount(shot.durationInFrames, 'Shot duration');
-      if (!shot.animation.trim()) throw new Error(`Shot has no animation reference: ${shot.id}`);
-      if (animationIds && !animationIds.includes(shot.animation)) throw new Error(`Missing shot renderer: ${shot.animation}`);
+      if(shot.clip){
+        if(shot.animation!==undefined)throw Error('Shot must choose clip OR React animation');
+        clip(shot.clip,shot.durationInFrames,episodeFrom+sceneFrom);
+      }else{
+        if (!shot.animation?.trim()) throw new Error(`Shot has no animation reference: ${shot.id}`);
+        if (animationIds && !animationIds.includes(shot.animation)) throw new Error(`Missing shot renderer: ${shot.animation}`);
+      }
+      bounded(shot.videoLayers,shot.durationInFrames,'Video layer');
+      for(const layer of shot.videoLayers??[])clip(layer.clip,layer.durationInFrames,episodeFrom+sceneFrom+layer.from,true);
       const camera = shot.camera;
       if (!Object.values(camera).filter(v => typeof v === 'number').every(Number.isFinite) || ('zoom' in camera && camera.zoom <= 0)) {
         throw new Error(`Invalid camera: ${shot.id}`);
@@ -74,17 +114,25 @@ export const buildTimeline = (episode: EpisodeManifest, animationIds?: readonly 
         }
       }
       shot.assets?.forEach(getAsset);
-      validateAudio(shot.audio, shot.durationInFrames);
+      tracks(shot,shot.durationInFrames,episodeFrom+sceneFrom);
       const scheduled = {shot, from: sceneFrom, episodeFrom: episodeFrom + sceneFrom, durationInFrames: shot.durationInFrames};
       sceneFrom += shot.durationInFrames;
       frameCount(sceneFrom, 'Scene duration');
       return scheduled;
     });
-    validateAudio(scene.audio, sceneFrom);
+    tracks(scene,sceneFrom,episodeFrom);
+    const fadeIn=scene.transition?.fadeInFrames??0,fadeOut=scene.transition?.fadeOutFrames??0;
+    frameCount(fadeIn,'Fade in',true);frameCount(fadeOut,'Fade out',true);
+    if(fadeIn+fadeOut>sceneFrom)throw Error(`Scene fades exceed scene duration: ${scene.id}`);
     const scheduled = {scene, from: episodeFrom, durationInFrames: sceneFrom, shots};
     episodeFrom += sceneFrom;
     frameCount(episodeFrom, 'Episode duration');
     return scheduled;
   });
+  tracks(episode,episodeFrom,0);
+  for(const hold of silences)for(const sound of sounds){
+    if((hold.scope==='all'||sound.voice)&&sound.from<hold.end&&sound.end>hold.from)
+      throw Error(`Audio ${sound.id} overlaps intentional silence ${hold.id}`);
+  }
   return {episode, scenes, durationInFrames: episodeFrom};
 };

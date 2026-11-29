@@ -96,4 +96,24 @@ for (const [id, frames] of Object.entries({IsekaiDemo:1200,CombatDemo:450,MagicC
   assert.deepEqual(found[id], [frames, productionConfig.width, productionConfig.height, productionConfig.fps]);
 }
 assert.match(require('../package.json').scripts.render, /src\/index.ts IsekaiDemo out\/isekai-demo.mp4/);
+// Small migration contract check: mixed React/clip shots, measured voice across
+// a cut, retained subtitle spelling, intentional silence and bad delivery bounds.
+const {narrationCue,toTtsText}=require('../src/production/narration.ts');
+const media={
+  clip:{kind:'video',path:'voxel/development-only.mp4',version:'test',width:1920,height:1080,fps:30,durationInFrames:120},
+  voice:{kind:'audio',path:'voxel/development-only.wav',version:'test',category:'narration',durationSeconds:2.5,voiceId:'vi-female-narrator'},
+}; // In-memory metadata only, not registered assets or fabricated episode files.
+const mixed=structuredClone(developmentManifest);
+delete mixed.scenes[0].shots[0].animation;
+mixed.scenes[0].shots[0].clip={assetId:'clip',trimBefore:15};
+mixed.audio=[narrationCue({id:'stable-voice-id',mediaId:'voice',from:15,displayText:'Asakura Yuu'},media)];
+mixed.silentIntervals=[{id:'stable-silent-id',from:90,durationInFrames:30,scope:'all'}];
+assert.equal(buildTimeline(mixed,['timing-probe'],media).durationInFrames,120);
+assert.equal(mixed.audio[0].subtitle,'Asakura Yuu');assert.equal(toTtsText(mixed.audio[0].subtitle),'Asakura Yu');
+mixed.audio[0].from=16;
+assert.throws(()=>buildTimeline(mixed,['timing-probe'],media),/intentional silence/);
+mixed.audio[0].from=15;mixed.scenes[0].shots[0].clip.trimBefore=100;
+assert.throws(()=>buildTimeline(mixed,['timing-probe'],media),/exceeds source/);
+mixed.scenes[0].shots[0].clip={placeholder:'development only'};mixed.kind='production';
+assert.throws(()=>buildTimeline(mixed,['timing-probe'],media),/development-only/);
 console.log('Passed: derived durations, nested offsets/cuts, audio bounds, reference validation, asset preflight, canonical aliases and four unchanged prototype registrations.');

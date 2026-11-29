@@ -3,13 +3,15 @@ import {BoxGeometry, Color, DataTexture, MeshStandardMaterial, NearestFilter, Qu
 
 export type V3 = [number, number, number];
 const colors = {
-  skin: '#d4ae8e', skinShade: '#ba8f74', skinLight: '#dfbb9b',
-  hair: '#181d25', hairEdge: '#252c35', eyes: '#535b60', white: '#dcded3',
+  skin: '#d8b395', skinShade: '#af8269', skinLight: '#dfbb9b',
+  hair: '#171b22', hairEdge: '#272d35', eyes: '#424c52', white: '#dcded3',
   navy: '#293c53', lapel: '#374a60', trousers: '#353d45', shoes: '#20282c',
   sole: '#424747', tie: '#804748', brass: '#a99364', seat: '#456e6b',
   seatLight: '#547e78', piping: '#74928a', shell: '#243f40', cream: '#c6bd9e',
   trim: '#8c967e', steel: '#747e77', floor: '#424c4b', rubber: '#263536',
   curtain: '#a69873', phone: '#22323b', screen: '#9daeb0',
+  brownHair: '#403229', darkHair: '#29282b', ceiling: '#b9b7a5', light: '#ead7b1',
+  farPine: '#667f7a', mountain: '#91a9a6', field: '#8c9a70', road: '#6b7673',
   pine: '#536e58', leaf: '#738364', bark: '#655e4c', distant: '#94a594', hill: '#b1bbae',
 };
 export type Surface = keyof typeof colors;
@@ -22,7 +24,7 @@ export const VoxelResources = ({children}: {children: ReactNode}) => {
     const bytes = new Uint8Array(16 * 16 * 4);
     for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
       const i = (y * 16 + x) * 4;
-      const value = 232 + ((x * 7 + y * 11 + (x % 3) * y) % 17);
+      const value = 240 + ((x * 7 + y * 11 + (x % 3) * y) % 9);
       bytes.set([value, value, value, 255], i);
     }
     const texture = new DataTexture(bytes, 16, 16, RGBAFormat);

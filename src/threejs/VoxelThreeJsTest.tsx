@@ -10,10 +10,11 @@ import {VoxelResources} from './voxel';
 const Camera = () => {
   const frame = useCurrentFrame();
   const {camera, invalidate} = useThree();
-  const reveal = ease(frame, 46, 100);
+  const reveal = ease(frame, 18, 125);
   useLayoutEffect(() => {
-    camera.position.set(1.24 + .30 * reveal, 1.32 + .025 * reveal, 2.42 + .16 * reveal);
-    camera.lookAt(-.49 + .14 * reveal, .81, .08);
+    // A nearly axial push holds the empty seat in frame; no orbit around Yuu.
+    camera.position.set(.49, 1.30, 2.85 - .16 * reveal);
+    camera.lookAt(-.24, .96, -.04);
     camera.updateMatrixWorld();
     invalidate();
   }, [camera, invalidate, reveal]);
@@ -22,19 +23,19 @@ const Camera = () => {
 
 export const VoxelThreeJsTest = () => {
   const {width, height} = useVideoConfig();
-  return <AbsoluteFill style={{backgroundColor: '#c3cfc9'}}>
+  return <AbsoluteFill style={{backgroundColor: '#b3c8ca'}}>
     <ThreeCanvas name="Morning bus / voxel feasibility test" width={width} height={height}
       dpr={1} frameloop="demand" shadows="percentage"
-      camera={{fov: 36, near: .05, far: 75, position: [1.24, 1.32, 2.42]}}
+      camera={{fov: 35, near: .05, far: 75, position: [.49, 1.30, 2.85]}}
       gl={{antialias: true, alpha: false, toneMapping: ACESFilmicToneMapping, toneMappingExposure: 1.15}}>
-      <color attach="background" args={['#c3cfc9']}/>
-      <fog attach="fog" args={['#c3cfc9', 7, 35]}/>
-      <hemisphereLight args={['#d6e4e8', '#687266', 2.0]}/>
-      <directionalLight name="Morning sun through window" position={[-3.5, 4.5, 2.8]} intensity={2.7} color="#ffdfae"
-        castShadow shadow-mapSize={[1024, 1024]} shadow-camera-left={-2.5} shadow-camera-right={2.5}
-        shadow-camera-top={2.5} shadow-camera-bottom={-2.5} shadow-camera-near={.1} shadow-camera-far={12}
-        shadow-bias={-.0002} shadow-normalBias={.006} shadow-radius={4}/>
-      <directionalLight position={[3, 2, 3]} intensity={.55} color="#c2d8e4"/>
+      <color attach="background" args={['#b3c8ca']}/>
+      <fog attach="fog" args={['#b3c8ca', 8, 38]}/>
+      <hemisphereLight args={['#c7dbe6', '#8b8a7b', 1.35]}/>
+      <directionalLight name="Low morning sun through window" position={[-6, 4, 1.8]} intensity={3.7} color="#ffd6a0"
+        castShadow shadow-mapSize={[2048, 2048]} shadow-camera-left={-4} shadow-camera-right={4}
+        shadow-camera-top={4} shadow-camera-bottom={-4} shadow-camera-near={.1} shadow-camera-far={18}
+        shadow-bias={-.00015} shadow-normalBias={.004} shadow-radius={5}/>
+      <directionalLight name="Soft aisle bounce" position={[.7, 1.8, 4]} intensity={.85} color="#c4d7e5"/>
       <VoxelResources><BusInterior/><VoxelYuu/></VoxelResources>
       <Camera/>
     </ThreeCanvas>

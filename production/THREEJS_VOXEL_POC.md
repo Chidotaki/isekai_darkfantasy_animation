@@ -30,20 +30,27 @@ Outputs (ignored by Git):
 ## Implementation
 
 - `VoxelYuu.tsx`: reusable seated rigid puppet, joint-space torso/head groups,
-  sleeves/hands, legs/shoes, asymmetric hair, geometric facial features and phone.
+  compact stepped hair, inset pixel eyes, sleeves/hands, legs/shoes and phone.
+  The fingers and phone share the wrist transform; the forearm follows its endpoint.
   PR #9's Blockbench source was inspected for uniform palette and proportions;
   the seated geometry is authored directly here without importing or altering it.
-- `BusInterior.tsx`: two upholstered seats, aisle, window frames, partial cabin
-  panels and layered moving voxel terrain. This is a set for one camera angle.
+- `BusInterior.tsx`: enclosed ceiling/window cabin, receding upholstered seat rows,
+  five restrained background classmates, aisle, curtains and ceiling fixtures.
+  Moving roadside trees, guardrail, distant forest and mountains supply depth.
+  This remains a set for one camera angle, not a complete vehicle model.
 - `voxel.tsx`: one shared box geometry, shared rough materials and one original
   deterministic 16×16 weave texture, with explicit resource disposal.
 - `VoxelThreeJsTest.tsx`: one canvas, camera, fog, hemisphere/fill light and one
-  1024×1024 shadow map. DPR is capped at 1; no expensive effects or imported models.
+  2048×2048 shadow map. Warm window light and cool fill preserve readable faces;
+  hemisphere ground light approximates cabin bounce. DPR is capped at 1;
+  no expensive effects or imported models.
 
 Coordinates are metres, Y up, face/feet along +Z. All animation is a pure function
-of `useCurrentFrame()`: breathing at 3.8 seconds per cycle, camera reveal on frames
-46–100, small head/eye adjustment on 103–125 and one blink on 109–114. The camera
-holds after frame 100. No `useFrame`, wall-clock time, random input or accumulated
+of `useCurrentFrame()`: breathing at 3.8 seconds per cycle, thumb motion on frames
+16–43, a small phone-lowering/settling action on 43–74, blink on 77–83, eyes leading
+on 86–98 and a head turn toward the empty seat on 94–119. A small torso follow
+finishes on 124. The camera pushes forward 16 cm on 18–125 while holding the empty
+seat in frame, without orbiting. No `useFrame`, wall-clock time, random input or accumulated
 simulation state drives the shot. ThreeCanvas owns the render scheduling.
 
 Pinned additions: `@remotion/three` 4.0.545 (matching Remotion), Fiber 9.8.2
@@ -56,9 +63,9 @@ The installed APIs were checked against source/types and the official
 
 TypeScript, production compatibility and asset checks pass. Actual frames 15/75/135
 were inspected for framing, material/face continuity, seated contact, phone grip
-and shadows. The final half-resolution preview pass took 10.4 seconds including
-bundling/browser startup. The full 1080p H.264 render took **26.2 seconds**, producing
-1,908,050 bytes. FFprobe confirmed 150 frames, exactly 5 seconds and no audio stream;
+and shadows before full rendering. The revised full 1080p H.264 render took
+**33.1 seconds**, including bundling/browser startup, producing 2,914,051 bytes.
+FFprobe confirmed 150 frames, exactly 5 seconds and no audio stream;
 every packet presentation timestamp/duration was checked against the 30 FPS grid.
 The complete video decoded without errors. Frames 15/75/135 extracted from that
 MP4 were also inspected at 1080p (`out/threejs-voxel/final-15.png`, `final-75.png`,
@@ -74,7 +81,8 @@ internal clock does not drive this composition's animation. No runtime error was
 observed in the preview or full render. Keep other heavy applications closed while rendering.
 
 The puppet has a single seated pose and restrained acting, not a general locomotion
-rig. Rectangular joints, simple hair/face shapes, repeated background trees and
+rig. The five background classmates use simpler geometry and limited head motion.
+Rectangular joints, simple hair/face shapes, repeated background trees and
 approximate shadow-map lighting remain visible stylistic limits. There is no glass
 refraction, baked GI or cinematic depth of field. This is rendered feasibility
 evidence for visual review, **not approved final character art or episode footage**.

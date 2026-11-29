@@ -1,7 +1,7 @@
 import {useCurrentFrame, useVideoConfig} from 'remotion';
 import {Block} from './voxel';
 
-const Seat = ({x}: {x: number}) => <group name="Upholstered bus seat" position={[x, 0, 0]}>
+const Seat = ({x, z = 0, simple = false}: {x: number; z?: number; simple?: boolean}) => <group name="Upholstered bus seat" position={[x, 0, z]}>
   <Block at={[0, .19, -.035]} size={[.075, .36, .10]} surface="steel"/>
   <Block at={[0, .025, -.035]} size={[.32, .045, .23]} surface="steel"/>
   <Block at={[0, .395, .1]} size={[.57, .055, .58]} surface="shell"/>
@@ -14,9 +14,9 @@ const Seat = ({x}: {x: number}) => <group name="Upholstered bus seat" position={
     <Block at={[0, .652, .024]} size={[.55, .105, .145]} surface="seat"/>
     <Block at={[0, .672, .102]} size={[.36, .108, .018]} surface="white"/>
     {[-.23, .23].map(x => <Block key={x} at={[x, .31, .082]} size={[.008, .57, .008]} surface="piping"/>)}
-    {[-.12, 0, .12].map(x => <Block key={x} at={[x, .30, .094]} size={[.006, .40, .004]} surface="seat" shadow={false}/>)}
+    {!simple && [-.12, 0, .12].map(x => <Block key={x} at={[x, .30, .094]} size={[.006, .40, .004]} surface="seat" shadow={false}/>)}
   </group>
-  {[-.31, .31].map(x => <group key={x}>
+  {(simple ? [.31] : [-.31, .31]).map(x => <group key={x}>
     <Block at={[x, .53, .09]} size={[.022, .22, .025]} surface="steel"/>
     <Block at={[x, .651, .10]} size={[.055, .042, .32]} surface="shell"/>
     <Block at={[x, .675, .10]} size={[.057, .012, .31]} surface="seat"/>
@@ -26,49 +26,104 @@ const Seat = ({x}: {x: number}) => <group name="Upholstered bus seat" position={
 const Exterior = () => {
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
-  return <group name="Moving voxel countryside" position={[0, -.95, 0]}>
-    <Block at={[-10, -.24, -4]} size={[18, .3, 50]} surface="leaf" shadow={false}/>
-    {[0, 1, 2].map(layer => <group key={layer} position={[0, 0, frame / fps * (.18 + layer * .1)]}>
-      {Array.from({length: 12}, (_, i) => <group key={i} position={[-5 - layer * 3, 0, -18 + i * 3.2]}>
-        <Block at={[0, layer === 0 ? -.02 : .25 + (i % 3) * .12, 0]}
-          size={[3, layer === 0 ? .12 : .7 + (i % 3) * .3, 4]} surface={layer === 2 ? 'hill' : 'distant'} shadow={false}/>
-        {layer === 0 && <>
-          <Block at={[1.1, .74, .3]} size={[.13, 1.45, .13]} surface="bark" shadow={false}/>
-          <Block at={[1.1, 1.42, .3]} size={[.64, .45, .63]} surface="pine" shadow={false}/>
-          <Block at={[1.11, 1.76, .3]} size={[.41, .27, .42]} surface="leaf" shadow={false}/>
-          <Block at={[1.36, 1.35, .25]} size={[.25, .23, .36]} surface="pine" shadow={false}/>
-          <Block at={[.85, 1.52, .40]} size={[.23, .23, .31]} surface="leaf" shadow={false}/>
-        </>}
-      </group>)}
+  return <group name="Mountain road / layered morning landscape" position={[0, -1.1, frame / fps * 1.15]}>
+    <Block at={[-17, -.12, -2]} size={[30, .24, 65]} surface="field" shadow={false}/>
+    <Block at={[-1.5, -.08, -2]} size={[2.4, .15, 65]} surface="road" shadow={false}/>
+    <Block at={[-2.6, .51, -2]} size={[.07, .14, 65]} surface="steel" shadow={false}/>
+    {Array.from({length: 12}, (_, i) => <group key={i} position={[0, 0, -24 + i * 4]}>
+      <Block at={[-2.6, .26, 0]} size={[.06, .53, .06]} surface="steel" shadow={false}/>
+      <group position={[-6.2 - (i % 3) * .85, 0, .5]} rotation={[0, i * .7, 0]}>
+        <Block at={[0, .91, 0]} size={[.18, 1.82, .18]} surface="bark" shadow={false}/>
+        <Block at={[0, 1.58, 0]} size={[1.32, .50, 1.25]} surface="pine" shadow={false}/>
+        <Block at={[.06, 2.0, -.05]} size={[.98, .40, .94]} surface="leaf" shadow={false}/>
+        <Block at={[-.05, 2.34, 0]} size={[.59, .30, .62]} surface="pine" shadow={false}/>
+        <Block at={[0, 2.60, .04]} size={[.27, .24, .28]} surface="leaf" shadow={false}/>
+      </group>
+      <Block at={[-13, .8, 0]} size={[5, 1.6, 5]} surface="farPine" shadow={false}/>
+      <Block at={[-13.4, 1.9 + (i % 3) * .12, 0]} size={[4, .7, 4]} surface="farPine" shadow={false}/>
+      <Block at={[-24, 1.8, 0]} size={[9, 3.6, 6]} surface="mountain" shadow={false}/>
+      <Block at={[-24.5, 3.9, 0]} size={[7, .7 + (i % 4) * .4, 5]} surface="mountain" shadow={false}/>
     </group>)}
   </group>;
 };
 
-/** A two-seat set, not a whole bus. Open camera side and roof admit the fill light. */
-export const BusInterior = () => <group name="Two-seat bus set">
-  <Block at={[0, -.04, -.1]} size={[2.8, .08, 4.2]} surface="floor"/>
-  {[-.98, -.34, .30, .94].map(x => <Block key={x} at={[x, .004, -.1]} size={[.008, .005, 4.1]} surface="rubber" shadow={false}/>)}
-  <Block at={[.64, .007, -.05]} size={[.48, .009, 4]} surface="rubber"/>
-  <Block at={[.36, .011, -.05]} size={[.022, .01, 4]} surface="brass"/>
-  <Block at={[-1.06, .35, -.1]} size={[.105, .70, 4.2]} surface="cream"/>
-  <Block at={[-.998, .43, -.1]} size={[.024, .23, 4.15]} surface="trim"/>
-  <Block at={[-1.06, 1.91, -.1]} size={[.12, .24, 4.2]} surface="cream"/>
-  <Block at={[.10, .39, -2.14]} size={[2.4, .78, .08]} surface="cream"/>
-  <Block at={[.10, 1.9, -2.14]} size={[2.4, .25, .08]} surface="cream"/>
-  <Block at={[1.27, 1.2, -2.14]} size={[.12, 1.5, .08]} surface="cream"/>
-  <Block at={[.10, .80, -2.13]} size={[2.4, .04, .10]} surface="steel"/>
-  <Block at={[-1.01, .742, -.1]} size={[.16, .07, 4.2]} surface="steel"/>
-  <Block at={[-1.045, 1.773, -.1]} size={[.12, .046, 4.2]} surface="rubber"/>
-  {[-1.95, -.83, 1.20, 1.95].map(z => <group key={z}>
-    <Block at={[-1.055, 1.255, z]} size={[.095, 1.08, .06]} surface="rubber"/>
-    <Block at={[-1.005, 1.255, z]} size={[.035, 1.08, .025]} surface="cream"/>
+/** Small background puppets share the same block scale and uniform language. */
+const Student = ({x, z, variant}: {x: number; z: number; variant: number}) => {
+  const frame = useCurrentFrame();
+  const {fps} = useVideoConfig();
+  const motion = Math.sin(frame / fps * 1.4 + variant * 1.9);
+  const hair = variant % 2 ? 'brownHair' : 'darkHair';
+  // Paired classmates face each other; the farther reader looks down.
+  const yaw = [.68, -.65, -.34, .46, -.55][variant];
+  const pitch = [.07, .12, .32, .04, .18][variant];
+  return <group name="Background classmate" position={[x, 0, z]}>
+    <Block at={[0, .55, .16]} size={[.34, .14, .41]} surface="trousers"/>
+    <Block at={[0, .81, 0]} size={[.38, .43, .22]} surface="navy"/>
+    <Block at={[0, .92, .118]} size={[.12, .18, .012]} surface="white"/>
+    <Block at={[0, .91, .131]} size={[.032, .15, .012]} surface="tie"/>
+    <group position={[0, 1.045 - (variant % 3) * .018, 0]} rotation={[pitch + motion * .013, yaw + motion * .035, motion * .012]}>
+      <Block at={[0, 0, 0]} size={[.13, .08, .13]} surface="skinShade"/>
+      <Block at={[0, .18, 0]} size={[.35, .33, .30]} surface="skin"/>
+      <Block at={[0, .354, -.014]} size={[.38, .06, .33]} surface={hair}/>
+      <Block at={[0, .23, -.152]} size={[.36, .23, .04]} surface={hair}/>
+      <Block at={[-.09, .299, .15]} size={[.19, .08, .035]} surface={hair}/>
+      <Block at={[.09, .319, .15]} size={[.18, .055, .035]} surface={hair}/>
+      {[-1, 1].map(s => <group key={s}>
+        <Block at={[s * .177, .27, -.025]} size={[.031, .14, .25]} surface={hair}/>
+        <Block at={[s * .078, .204, .153]} size={[.065, .023, .004]} surface="white" shadow={false}/>
+        <Block at={[s * .078, .203, .156]} size={[.028, .022, .004]} surface="eyes" shadow={false}/>
+        <Block at={[s * .078, .235, .153]} size={[.068, .008, .004]} surface={hair} shadow={false}/>
+      </group>)}
+      <Block at={[0, .149, .155]} size={[.025, .029, .018]} surface="skinLight"/>
+      <Block at={[0, .101, .153]} size={[.043, .005, .004]} surface="skinShade" shadow={false}/>
+      {variant === 2 && <Block at={[0, .21, -.235]} size={[.16, .22, .14]} surface={hair}/>}
+    </group>
+    {[-1, 1].map(s => <group key={s} position={[s * .235, .99, 0]} rotation={[.14 + motion * .02, 0, s * .05]}>
+      <Block at={[0, -.18, 0]} size={[.11, .34, .13]} surface="navy"/>
+      <Block at={[0, -.35, .025]} size={[.09, .065, .08]} surface="skin"/>
+    </group>)}
+  </group>;
+};
+
+/** Enclosed cabin with receding rows. The camera stays inside the aisle. */
+export const BusInterior = () => <group name="Occupied school bus cabin">
+  <Block at={[.45, -.04, -1.4]} size={[3.15, .08, 8]} surface="floor"/>
+  <Block at={[.59, .006, -1.4]} size={[.47, .01, 8]} surface="rubber"/>
+  {[.34, .84].map(x => <Block key={x} at={[x, .012, -1.4]} size={[.012, .01, 8]} surface="brass" shadow={false}/>)}
+  <Block at={[.45, 2.055, -1.4]} size={[3.2, .11, 8]} surface="ceiling"/>
+  <Block at={[.45, .39, -5.35]} size={[3.15, .78, .12]} surface="cream"/>
+  <Block at={[.45, 1.86, -5.35]} size={[3.15, .30, .12]} surface="ceiling"/>
+  <Block at={[.45, 1.25, -5.35]} size={[.08, 1.0, .12]} surface="cream"/>
+  {[-1.06, 1.98].map((x, side) => <group key={x}>
+    <Block at={[x, .35, -1.4]} size={[.11, .70, 8]} surface="cream"/>
+    <Block at={[x + (side ? -.06 : .06), .43, -1.4]} size={[.025, .23, 8]} surface="trim"/>
+    <Block at={[x, 1.86, -1.4]} size={[.13, .29, 8]} surface="cream"/>
+    <Block at={[x, .74, -1.4]} size={[.16, .065, 8]} surface="steel"/>
+    <Block at={[x, 1.72, -1.4]} size={[.12, .04, 8]} surface="rubber"/>
+    <Block at={[x + (side ? -.1 : .1), 1.96, -1.4]} size={[.30, .12, 8]} surface="ceiling" rotate={[0, 0, side ? -.35 : .35]}/>
+    {[-5.2, -3.8, -2.4, -1.0, .8, 2.5].map(z => <group key={z}>
+      <Block at={[x, 1.23, z]} size={[.11, .98, .065]} surface="rubber"/>
+      <Block at={[x + (side ? -.05 : .05), 1.23, z]} size={[.03, 1, .025]} surface="cream"/>
+      {[0, 1, 2].map(i => <Block key={i} at={[x + (side ? -.07 : .07), 1.35, z + .065 + i * .035]} size={[.045, .67, .033]} surface={i % 2 ? 'cream' : 'curtain'}/>)}
+      <Block at={[x + (side ? -.1 : .1), 1.19, z + .10]} size={[.025, .042, .14]} surface="brass"/>
+    </group>)}
   </group>)}
-  <Block at={[-1.0, 1.70, -.1]} size={[.10, .12, 4.15]} surface="curtain"/>
-  {[-1.81, 1.72].map(z => <group key={z}>
-    {[0, 1, 2, 3].map(i => <Block key={i} at={[-.965 + (i % 2) * .018, 1.23, z + i * .044]} size={[.055, .88, .041]} surface={i % 2 ? 'cream' : 'curtain'}/>)}
-    <Block at={[-.927, 1.05, z + .07]} size={[.025, .055, .20]} surface="brass"/>
+  {[-4.3, -2.4, -.5, 1.4].map(z => <group key={z}>
+    <Block at={[.48, 1.99, z]} size={[.32, .025, .43]} surface="light" shadow={false}/>
+    <Block at={[-.55, 1.98, z]} size={[.29, .03, .18]} surface="steel"/>
+    {[-.08, -.04, 0, .04, .08].map(x => <Block key={x} at={[-.55 + x, 1.961, z]} size={[.012, .008, .13]} surface="rubber" shadow={false}/>)}
   </group>)}
   <Seat x={-.67}/>
   <Seat x={.02}/>
+  {[-1.45, -2.90, -4.35].map(z => <group key={z}>
+    {[-.67, .02, 1.05, 1.66].map(x => <Seat key={x} x={x} z={z} simple/>)}
+  </group>)}
+  <Seat x={1.66} z={0} simple/>
+  <Seat x={-.67} z={1.70} simple/>
+  <Student x={-.67} z={-1.45} variant={0}/>
+  <Student x={.02} z={-1.45} variant={1}/>
+  <Student x={.02} z={-2.90} variant={2}/>
+  <Student x={1.05} z={-2.90} variant={3}/>
+  <Student x={1.66} z={-2.90} variant={4}/>
   <Exterior/>
 </group>;

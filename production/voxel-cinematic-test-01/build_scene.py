@@ -143,10 +143,14 @@ def main():
     mode.add_argument('--gate', action='store_true')
     mode.add_argument('--render', action='store_true')
     args = parser.parse_args(sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else [])
-    OUT.mkdir(parents=True, exist_ok=True)
     # --factory-startup is required by documented commands; refuse to clear a user's project.
-    if bpy.data.filepath:
+    if not bpy.app.background or bpy.data.filepath:
         raise RuntimeError('Run in a fresh --factory-startup background session, not an existing .blend')
+    if bpy.app.version < (4, 2, 0):
+        raise RuntimeError('Blender 4.2 or newer is required')
+    if (OUT / 'voxel-cinematic-test-01.blend').exists():
+        raise RuntimeError('Project already exists; render it with render-local.ps1 or move it aside before rebuilding')
+    OUT.mkdir(parents=True, exist_ok=True)
     for obj in list(bpy.context.scene.objects):
         bpy.data.objects.remove(obj, do_unlink=True)
     scene = bpy.context.scene
@@ -232,16 +236,9 @@ def main():
         if image.source == 'FILE':
             image.pack()
     bpy.ops.wm.save_as_mainfile(filepath=str(OUT / 'voxel-cinematic-test-01.blend'))
-    if args.gate:
-        (OUT / 'gate').mkdir(exist_ok=True)
-        for frame in (30, 150, 330):
-            scene.frame_set(frame)
-            scene.render.filepath = str(OUT / 'gate' / f'frame-{frame:04d}.png')
-            bpy.ops.render.render(write_still=True)
-    elif args.render:
-        (OUT / 'frames').mkdir(exist_ok=True)
-        scene.render.filepath = str(OUT / 'frames' / 'frame-')
-        bpy.ops.render.render(animation=True)
+    if args.gate or args.render:
+        from render_project import render
+        render('gate' if args.gate else 'render')
 
 
 if __name__ == '__main__':

@@ -10,7 +10,9 @@
     "models/school-bus-interior.bbmodel",
     "textures/school-morning-atlas.png",
     "blocking.py",
-    "build_scene.py"
+    "build_scene.py",
+    "render_project.py",
+    "render-local.ps1"
   ],
   "sourceValidation": "JSON hierarchy, positive cuboid bounds, UV and embedded texture references, animation targets, 450-frame leg reach and Python syntax checked",
   "editorImportValidated": false,
@@ -26,6 +28,7 @@
   ],
   "previewImages": [],
   "notes": [
+    "Windows filesystem and installed Python executable access confirmed; no Blender installation found in checked locations. Launcher supports an explicit custom executable path.",
     "Planned counts are not measurements. No MP4, rendered PNG or .blend has been produced.",
     "Follow the supplied silent feasibility-test brief; private manuscript was not available in the repository.",
     "Test-local shot IDs do not revise the canonical chapter1-plan.json descriptions.",

@@ -32,24 +32,42 @@ Open each `.bbmodel` in Blockbench 5+ to edit geometry, pivots and atlas UVs.
 The format follows the [official Blockbench project format](https://blockbench.net/wiki/docs/bbmodel/).
 Import compatibility has only been checked structurally, not in the application.
 
-From the repository root, substitute the installed Blender executable:
+This session can read Windows installation folders and execute the installed
+Windows Python (`C:\Python313\python.exe`). Blender was not found on PATH or in
+the checked standard locations; an unreported custom installation is still possible.
+
+From the repository root, run the Windows launcher with your installed Blender
+4.2+ executable. Omit `-BlenderPath` if Blender is on PATH or in a standard Blender
+Foundation installation folder. This script does not install anything.
 
 ```powershell
-python production/voxel-cinematic-test-01/verify_sources.py
-& 'C:\path\to\blender.exe' --background --factory-startup --python production/voxel-cinematic-test-01/build_scene.py -- --gate
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\production\voxel-cinematic-test-01\render-local.ps1 -Mode Gate -BlenderPath 'C:\path\to\blender.exe'
 ```
 
-The builder is intended for Blender 4.2+ EEVEE. It saves an editable `.blend` and
-renders actual frames **30, 150 and 330** under `out/voxel-cinematic-test-01/`.
+The execution-policy flag applies only to this invocation of the reviewed local
+script; it does not change the machine's policy. `Gate` builds the project if
+missing, then renders frames **30, 150 and 330** into
+`out/voxel-cinematic-test-01/gate/`. Use `-Mode Build` to create only the editable
+`out/voxel-cinematic-test-01/voxel-cinematic-test-01.blend`. The builder refuses to
+overwrite an existing project. Gate/Render load that saved project and preserve
+manual Blender edits; save your edits in Blender before running either command.
+The three shots are camera animation segments with timeline markers at 0, 120
+and 270; the third shot includes an empty-seat insert at frame 315.
 Review those images for identity, uniform, phone contact, eyes, seating, foot
 contact, backpack clearance, lighting, camera visibility and the empty-seat hold.
-Revise the sources before proceeding if the result fails the cinematic quality gate.
+Revise the saved Blender project before proceeding if the result fails the quality
+gate. If rebuilding from source instead, move the old `.blend` aside explicitly.
 
 ```powershell
-& 'C:\path\to\blender.exe' --background --factory-startup --python production/voxel-cinematic-test-01/build_scene.py -- --render
-python production/voxel-cinematic-test-01/encode_delivery.py
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\production\voxel-cinematic-test-01\render-local.ps1 -Mode Render -BlenderPath 'C:\path\to\blender.exe'
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\production\voxel-cinematic-test-01\render-local.ps1 -Mode Encode -BlenderPath 'C:\path\to\blender.exe'
 ```
 
+The launcher uses Blender's bundled Python, so separate Python is not required.
+Rendering uses EEVEE, two CPU threads and one Blender process, without persistent
+render data. Actual memory use and speed remain unmeasured; keep other heavy apps
+closed on a 16 GB machine and allow disk space for 450 lossless PNGs. Render replaces
+the PNG sequence in place so edits cannot leave a mixture of old and new frames.
 Encoding uses the existing Remotion FFmpeg binaries, one process/thread at a time.
 It requires all 450 real rendered PNGs, preserves existing MP4s, and outputs three
 H.264 1080p/30 FPS clips plus `voxel-cinematic-test-01.mp4`, without audio or text.
@@ -71,6 +89,6 @@ background posing and all camera views require actual render review. Exterior
 landscape is currently simple moving 3D blocks and may need art-direction revision.
 The supplied `.bbmodel` assets are editable V1 candidates, not approved final art.
 
-Remaining deliverables: rendered `.blend`, three clips, combined video, measured
+Remaining deliverables: generated `.blend`, three clips, combined video, measured
 media manifest and actual preview images. The visual feasibility criterion remains
 **unproven**. See `delivery-status.json` for explicit pending states.

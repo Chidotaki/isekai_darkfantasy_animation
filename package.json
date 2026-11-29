@@ -5,7 +5,10 @@
   "scripts": {
     "start": "remotion studio src/index.ts",
     "preview": "remotion studio src/index.ts",
-    "render": "remotion render src/index.ts IsekaiDemo out/isekai-demo.mp4 --codec=h264 --crf=18 --concurrency=2",
+    "render": "remotion render src/index.ts IsekaiDemo out/isekai-demo.mp4 --codec=h264 --crf=18 --concurrency=1",
+    "preview:voxel": "remotion studio src/voxel/index.tsx --port=3002",
+    "render:voxel:frames": "remotion render src/voxel/index.tsx VoxelPipelineTest out/voxel-preview --frames=30,75,150 --image-format=png --concurrency=1 --is-production=false",
+    "media:inspect": "node scripts/inspect-media.cjs",
     "check": "tsc --noEmit",
     "check:production": "node scripts/check-production.cjs",
     "check:assets": "node scripts/check-assets.cjs",

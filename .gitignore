@@ -2,3 +2,8 @@ node_modules/
 out/
 .remotion/
 *.log
+# Local editable 3D masters and delivered renders are registered by metadata, not committed by default.
+production/source-assets/
+public/voxel/
+production/**/*.private.json
+public/audio/episode-*/

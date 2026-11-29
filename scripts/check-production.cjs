@@ -116,4 +116,38 @@ mixed.audio[0].from=15;mixed.scenes[0].shots[0].clip.trimBefore=100;
 assert.throws(()=>buildTimeline(mixed,['timing-probe'],media),/exceeds source/);
 mixed.scenes[0].shots[0].clip={placeholder:'development only'};mixed.kind='production';
 assert.throws(()=>buildTimeline(mixed,['timing-probe'],media),/development-only/);
-console.log('Passed: derived durations, nested offsets/cuts, audio bounds, reference validation, asset preflight, canonical aliases and four unchanged prototype registrations.');
+// Clip scenes need no legacy background; mixed/React scenes retain validation.
+invalid(m=>delete m.scenes[0].location,/requires a background/);
+invalid(m=>m.scenes[0].location='audio.prototype-score',/Invalid location/);
+const clipOnly=structuredClone(developmentManifest);
+for(const scene of clipOnly.scenes){
+  delete scene.location;
+  for(const shot of scene.shots){delete shot.animation;shot.clip={assetId:'clip'};}
+}
+assert.equal(buildTimeline(clipOnly,[],media).durationInFrames,120);
+clipOnly.scenes[0].shots[1]={...developmentManifest.scenes[0].shots[1]};
+assert.throws(()=>buildTimeline(clipOnly,['timing-probe'],media),/requires a background/);
+clipOnly.scenes[0].shots[1]={...clipOnly.scenes[0].shots[0],id:'shot-b',durationInFrames:60};
+clipOnly.kind='production';
+clipOnly.audio=[narrationCue({id:'stable-voice-id',mediaId:'voice',from:15,displayText:'Asakura Yuu'},media)];
+const {selectEpisodeWindow}=require('../src/production/timeline.ts');
+const deliveryTimeline=buildTimeline(clipOnly,[],media);
+assert.deepEqual(selectEpisodeWindow(deliveryTimeline,{sceneId:'scene-a',shotId:'shot-b'}),{from:30,durationInFrames:60});
+assert.equal(deliveryTimeline.episode.audio[0].from,15);
+assert.equal(deliveryTimeline.episode.audio[0].subtitle,'Asakura Yuu');
+assert.equal(selectEpisodeWindow(deliveryTimeline,{sceneId:'scene-a'}).durationInFrames,90);
+assert.throws(()=>selectEpisodeWindow(deliveryTimeline,{sceneId:'scene-a',shotId:'missing'}),/Unknown preview shot/);
+clipOnly.scenes[0].shots[0].clip={placeholder:'not delivery'};
+assert.throws(()=>buildTimeline(clipOnly,[],media),/development-only/);
+
+// Packet metadata only: reordered CFR is accepted, average-30 VFR is rejected.
+const {createFrameTimingValidator}=require('./inspect-media.cjs');
+const validatePackets=(packets,duration)=>{const v=createFrameTimingValidator();packets.forEach(p=>v.add(p));return v.finish(duration);};
+const packet=n=>({timestamp:n/30,duration:1/30});
+assert.equal(validatePackets([0,3,1,2].map(packet),4/30).frameCount,4);
+assert.throws(()=>validatePackets([{timestamp:0,duration:1/60},{timestamp:1/60,duration:1/20}],2/30),/duration/);
+assert.throws(()=>validatePackets([packet(0),{timestamp:.04,duration:1/30}],2/30),/grid/);
+assert.throws(()=>validatePackets([packet(0),packet(0)],2/30),/Duplicate/);
+assert.throws(()=>validatePackets([packet(0),packet(2)],3/30),/missing/);
+assert.throws(()=>validatePackets(Array.from({length:90},(_,i)=>({timestamp:i/(30000/1001),duration:1001/30000})),3.003),/grid/);
+console.log('Passed: production compatibility, clip backgrounds, delivery preview clocks, narration/subtitles, silence and CFR timing checks.');

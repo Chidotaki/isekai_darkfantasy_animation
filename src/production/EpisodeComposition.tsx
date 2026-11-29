@@ -1,7 +1,7 @@
 import {AbsoluteFill, Sequence, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
 import type {ReactNode} from 'react';
 import {Audio} from '@remotion/media';
-import {buildTimeline} from './timeline';
+import {buildTimeline,selectEpisodeWindow} from './timeline';
 import type {AnimationRegistry, AudioCue, EpisodeManifest, EpisodeTimeline} from './episodeTypes';
 import {resolveAudio} from './narration';
 import {ClipShot} from './ClipShot';
@@ -74,11 +74,7 @@ export type EpisodeDefinition = ReturnType<typeof defineEpisode>;
 /** Negative outer offset preserves source trims and narration crossing the selected cut. */
 export const defineEpisodePreview=(manifest:EpisodeManifest,animations:AnimationRegistry,selection:{sceneId:string;shotId?:string},assets:VoxelAssetLibrary=voxelAssets)=>{
   const timeline=buildTimeline(manifest,Object.keys(animations),assets);
-  const scene=timeline.scenes.find(s=>s.scene.id===selection.sceneId);
-  if(!scene)throw Error(`Unknown preview scene: ${selection.sceneId}`);
-  const shot=selection.shotId?scene.shots.find(s=>s.shot.id===selection.shotId):undefined;
-  if(selection.shotId&&!shot)throw Error(`Unknown preview shot: ${selection.shotId}`);
-  const window={from:shot?.episodeFrom??scene.from,durationInFrames:shot?.durationInFrames??scene.durationInFrames};
+  const window=selectEpisodeWindow(timeline,selection);
   const Component=()=> <EpisodeComposition timeline={timeline} animations={animations} assets={assets} window={window}/>;
   return {Component,durationInFrames:window.durationInFrames};
 };

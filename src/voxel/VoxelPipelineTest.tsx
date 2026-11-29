@@ -22,7 +22,7 @@ export const createVoxelPreviewManifest=({videoAssetId,narrationAssetId}:VoxelPr
   subtitles:narrationAssetId?[]:[{id:'dev-subtitle-01',from:15,durationInFrames:90,text:displayText}],
   silentIntervals:[{id:'dev-silent-action-01',from:120,durationInFrames:60,scope:'all'}],
   scenes:[
-    {id:'dev-scene-01',location:'background.bus',characters:[],shots:[
+    {id:'dev-scene-01',characters:[],shots:[
       {id:'dev-shot-01',durationInFrames:60,camera:{x:960,y:540,zoom:1},characters:[],
         clip:videoAssetId?{assetId:videoAssetId,trimBefore:0,muted:true}:{placeholder:'Shot A · frames 0–59'}},
       {id:'dev-shot-02',durationInFrames:60,camera:{x:960,y:540,zoom:1},characters:[],

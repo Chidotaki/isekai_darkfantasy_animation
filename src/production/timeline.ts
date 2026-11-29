@@ -79,7 +79,11 @@ export const buildTimeline = (episode: EpisodeManifest, animationIds?: readonly 
   let episodeFrom = 0;
   const scenes: ScheduledScene[] = episode.scenes.map(scene => {
     uniqueId(scene.id, sceneIds, 'scene');
-    if (getAsset(scene.location).category !== 'background') throw new Error(`Invalid location: ${scene.location}`);
+    if (scene.location !== undefined) {
+      if (getAsset(scene.location).category !== 'background') throw new Error(`Invalid location: ${scene.location}`);
+    } else if (scene.shots.some(shot => shot.animation !== undefined)) {
+      throw new Error(`React scene requires a background location: ${scene.id}`);
+    }
     scene.characters.forEach(characterAssetId);
     volume(scene.settings?.audioVolume);
     if (!scene.shots.length) throw new Error(`Scene has no shots: ${scene.id}`);
@@ -135,4 +139,13 @@ export const buildTimeline = (episode: EpisodeManifest, animationIds?: readonly 
       throw Error(`Audio ${sound.id} overlaps intentional silence ${hold.id}`);
   }
   return {episode, scenes, durationInFrames: episodeFrom};
+};
+
+/** Select without rewriting IDs, source trims or the clocks of enclosing audio cues. */
+export const selectEpisodeWindow = (timeline:EpisodeTimeline, selection:{sceneId:string;shotId?:string}) => {
+  const scene=timeline.scenes.find(s=>s.scene.id===selection.sceneId);
+  if(!scene)throw Error(`Unknown preview scene: ${selection.sceneId}`);
+  const shot=selection.shotId?scene.shots.find(s=>s.shot.id===selection.shotId):undefined;
+  if(selection.shotId&&!shot)throw Error(`Unknown preview shot: ${selection.shotId}`);
+  return {from:shot?.episodeFrom??scene.from,durationInFrames:shot?.durationInFrames??scene.durationInFrames};
 };

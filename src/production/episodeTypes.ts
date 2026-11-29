@@ -50,7 +50,8 @@ export type ShotManifest = {
 
 export type SceneManifest = {
   readonly id: string;
-  readonly location: AssetIdOf<'background'>;
+  /** Required for any React shot; externally rendered clip-only scenes may omit it. */
+  readonly location?: AssetIdOf<'background'>;
   readonly characters: readonly CharacterId[];
   readonly shots: readonly ShotManifest[];
   readonly audio?: readonly AudioCue[];

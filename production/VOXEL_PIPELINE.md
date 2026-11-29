@@ -63,6 +63,12 @@ Use `npm run media:inspect -- voxel/example/shot-v001.mp4` (or a WAV path).
 This reads metadata with the Mediabunny bundled by the pinned Remotion media
 dependency, closes each file and does not load an episode into memory.
 Copy measured values into the registry; `check:assets` checks them against files.
+Video inspection visits every encoded packet's timing metadata, without decoding
+pixels. Presentation timestamps must cover a zero-based 30 FPS grid exactly once,
+with 1/30-second frame durations and a matching track duration. A 1.1 ms tolerance
+allows millisecond container rounding; accumulated drift, gaps, duplicates and VFR
+fail. Up to 64 pending reordered frames are supported for B-frames. Average FPS
+alone is not accepted. Re-export incompatible files as zero-based constant 30 FPS.
 
 ## Timeline and voice
 
@@ -71,6 +77,8 @@ A shot keeps `id`, `durationInFrames`, `camera` and `characters`. Choose either
 For already-rendered camera work use `{x:960,y:540,zoom:1}` and `characters:[]`;
 Remotion does not reanimate that camera/cast. Optional `videoLayers` are bounded,
 alpha-backed overlays with their own IDs/from/duration and clip references.
+Clip-only scenes may omit `location`. Any scene containing a React shot still
+requires a valid legacy background; supplied background references are always checked.
 
 Audio, subtitles and `silentIntervals` may belong to a shot, scene or episode.
 All starts use the owner's frame clock, ends are exclusive. Put narration that
@@ -114,6 +122,41 @@ register a ≥4-second clip and a ≤3.5-second voice WAV, then set the test com
 For other previews use `defineEpisodePreview(manifest, animations, {sceneId,shotId?})`
 and register the returned component/duration. It retains the episode clock, including
 audio already in progress at the preview start. It does not rewrite IDs or trim twice.
+
+### Delivered media previews without source edits
+
+Both `VoxelScenePreview` and `VoxelShotPreview` accept a JSON props file:
+
+```json
+{
+  "manifest": { "...": "the complete existing EpisodeManifest object" },
+  "assets": null,
+  "sceneId": "s001",
+  "shotId": "s001-sh002"
+}
+```
+
+The manifest above is a shape illustration: insert the actual delivery manifest,
+including its original cue IDs, audio, subtitles and silence intervals. Set `kind`
+to `production`; delivery previews reject placeholders and React renderer keys.
+`assets:null` uses `voxelAssets.ts`. Alternatively, put a complete `VoxelAssetLibrary`
+object in `assets` to register delivered metadata for that session without editing
+TypeScript. It replaces, rather than merges with, the default registry. This metadata
+still references actual local files in `public/` and gets the same validation.
+Keep private delivery props under `production/*.private.json` or `out/`.
+
+```sh
+npm run check:assets -- --props production/preview.private.json
+npm run preview:voxel -- --props=production/preview.private.json
+npx remotion render src/voxel/index.tsx VoxelShotPreview out/shot.mp4 --props=production/preview.private.json --is-production=false
+```
+
+Use `VoxelScenePreview` for the entire selected scene (`shotId` is ignored there).
+Change only the JSON selection IDs between sessions. Composition duration is derived
+from the selected scene/shot via `calculateMetadata`; source trims and enclosing
+narration/subtitle clocks stay intact even when the preview starts mid-cue.
+With `manifest:null`, these compositions show only the labeled technical fixture;
+`VoxelPipelineTest` remains the separate development-only slot demonstration.
 
 CLI concurrency defaults to **1**; fallback frame cache is capped at 128 MiB.
 No premounting/preloading of whole episodes is added. Preview a shot/scene at a time;

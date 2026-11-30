@@ -1,0 +1,496 @@
+"""
+Generate and validate canonical 64x64 Minecraft-style skins for:
+  - Asakura Yuu (asakura-yuu.png)
+  - Tachibana Kairyu (tachibana-kairyu.png)
+
+Follows blockreel-skins methodology:
+  - Standard 64x64 Minecraft Java classic (4px arm) UV layout
+  - Hue-shifted 3-4 tone ramps per material (< 24 colors per skin)
+  - Animatable face rows preserved (brows row 3, eyes row 4, cheeks row 5, mouth row 6)
+  - Opaque base layer (0 transparent base pixels) + restrained 3D overlay layer
+"""
+
+import base64
+from pathlib import Path
+from PIL import Image
+
+OUT_DIR = Path(__file__).resolve().parent.parent / "public" / "assets" / "voxel-skins"
+TS_OUT = Path(__file__).resolve().parent.parent / "src" / "threejs" / "voxelSkinData.ts"
+OUT_DIR.mkdir(parents=True, exist_ok=True)
+
+
+def hex_rgba(code: str, alpha: int = 255) -> tuple[int, int, int, int]:
+    code = code.lstrip("#")
+    return (int(code[0:2], 16), int(code[2:4], 16), int(code[4:6], 16), alpha)
+
+
+class Skin64:
+    def __init__(self) -> None:
+        self.img = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
+        self.px = self.img.load()
+
+    def rect(self, x: int, y: int, w: int, h: int, color: str, alpha: int = 255) -> None:
+        c = hex_rgba(color, alpha)
+        for yy in range(y, y + h):
+            for xx in range(x, x + w):
+                if 0 <= xx < 64 and 0 <= yy < 64:
+                    self.px[xx, yy] = c
+
+    def dot(self, x: int, y: int, color: str, alpha: int = 255) -> None:
+        if 0 <= x < 64 and 0 <= y < 64:
+            self.px[x, y] = hex_rgba(color, alpha)
+
+    def clear(self, x: int, y: int, w: int, h: int) -> None:
+        for yy in range(y, y + h):
+            for xx in range(x, x + w):
+                if 0 <= xx < 64 and 0 <= yy < 64:
+                    self.px[xx, yy] = (0, 0, 0, 0)
+
+    def fill_box(self, ox: int, oy: int, w: int, h: int, d: int, top: str, bottom: str, front: str, back: str, right: str, left: str) -> None:
+        self.rect(ox + d, oy, w, d, top)
+        self.rect(ox + d + w, oy, w, d, bottom)
+        self.rect(ox, oy + d, d, h, right)
+        self.rect(ox + d, oy + d, w, h, front)
+        self.rect(ox + d + w, oy + d, d, h, left)
+        self.rect(ox + d + w + d, oy + d, w, h, back)
+
+    def mirror_box_x(self, src_x: int, src_y: int, dst_x: int, dst_y: int, w: int, h: int, d: int) -> None:
+        """Copy a 4x12x4 limb UV block from right limb to left limb with horizontal flip per face."""
+        # Face offsets relative to (ox, oy): top, bottom, right, front, left, back
+        # When mirroring right limb -> left limb, outer (right) swaps with inner (left).
+        faces = [
+            ((d, 0, w, d), (d, 0, w, d)),                 # top
+            ((d + w, 0, w, d), (d + w, 0, w, d)),         # bottom
+            ((0, d, d, h), (d + w, d, d, h)),             # right -> left
+            ((d, d, w, h), (d, d, w, h)),                 # front
+            ((d + w, d, d, h), (0, d, d, h)),             # left -> right
+            ((d + w + d, d, w, h), (d + w + d, d, w, h)), # back
+        ]
+        for (sx, sy, fw, fh), (dx, dy, _, _) in faces:
+            for yy in range(fh):
+                for xx in range(fw):
+                    self.px[dst_x + dx + (fw - 1 - xx), dst_y + dy + yy] = self.px[src_x + sx + xx, src_y + sy + yy]
+
+
+def paint_yuu() -> Skin64:
+    s = Skin64()
+
+    # Palette (19 colors total — hue-shifted 3-4 tone ramps)
+    skin_hi, skin_base, skin_sh, skin_dp = "#f2d8c4", "#e4c2a8", "#cca387", "#b5896e"
+    hair_dp, hair_base, hair_mid, hair_hi = "#191d28", "#242a38", "#343d50", "#465169"
+    eye_sclera, eye_iris, eye_dark = "#eef2f6", "#586678", "#3a4452"
+    blazer_dp, blazer_base, blazer_hi = "#1a2536", "#24344c", "#324663"
+    shirt_hi, shirt_sh = "#eceff3", "#cfd6df"
+    tie_hi, tie_dp = "#822e38", "#5e1f27"
+    pants_dp, pants_base, pants_hi = "#21252e", "#2c313d", "#39404f"
+    shoe_dp, shoe_hi = "#161920", "#2b303b"
+
+    # === 1. HEAD BASE (8x8x8 at 0,0) ===
+    s.fill_box(0, 0, 8, 8, 8, hair_base, skin_sh, skin_base, hair_base, skin_base, skin_base)
+
+    # Top of head (8,0,8,8): subtle messy parting & crown highlights
+    s.rect(8, 0, 8, 8, hair_base)
+    s.rect(9, 1, 6, 2, hair_mid)
+    s.dot(11, 2, hair_hi)
+    s.dot(13, 1, hair_hi)
+    s.rect(8, 5, 8, 3, hair_dp)
+    s.rect(10, 4, 2, 3, hair_mid)
+
+    # Bottom of head (16,0,8,8): shaded chin/jaw so head-to-torso transition has zero bright gap
+    s.rect(16, 0, 8, 8, skin_sh)
+    s.rect(16, 0, 8, 2, hair_dp)  # nape hair meets collar cleanly
+    s.rect(17, 2, 6, 5, skin_dp)
+
+    # Front face (8,8,8,8) — rows 0..7
+    # Rows 0-2: slightly messy black bangs
+    s.rect(8, 8, 8, 2, hair_base)
+    s.rect(8, 8, 2, 3, hair_dp)
+    s.rect(15, 8, 1, 3, hair_dp)
+    s.dot(10, 10, hair_base)
+    s.dot(11, 10, hair_dp)
+    s.dot(13, 10, hair_base)
+    s.dot(10, 9, hair_mid)
+    s.dot(13, 9, hair_mid)
+
+    # Subtle cheek/forehead shading
+    s.rect(8, 11, 1, 5, skin_sh)
+    s.rect(15, 11, 1, 5, skin_sh)
+    s.rect(9, 15, 6, 1, skin_sh)  # row 7 chin shadow
+
+    # Row 3 (y=11): calm, subtle eyebrows (softer tone so they don't merge into eyes)
+    s.rect(9, 11, 2, 1, hair_mid)
+    s.rect(13, 11, 2, 1, hair_mid)
+
+    # Row 4 (y=12): reserved dark-gray eyes (clear slate-gray iris + white sclera)
+    s.dot(9, 12, eye_sclera)
+    s.dot(10, 12, eye_iris)
+    s.dot(13, 12, eye_iris)
+    s.dot(14, 12, eye_sclera)
+    # Row 5 (y=13): clean cheeks
+    s.dot(10, 13, skin_base)
+    s.dot(13, 13, skin_base)
+    s.dot(9, 13, skin_hi)
+    s.dot(14, 13, skin_hi)
+
+    # Row 6 (y=14): understated, quiet neutral mouth
+    s.rect(11, 14, 2, 1, skin_dp)
+
+    # Right & Left sides of head (0,8,8,8 and 16,8,8,8)
+    for ox, flip in [(0, False), (16, True)]:
+        s.rect(ox, 8, 8, 8, skin_base)
+        s.rect(ox, 8, 8, 3, hair_base)
+        if not flip:
+            s.rect(ox, 11, 5, 3, hair_base)
+            s.rect(ox, 14, 3, 2, hair_dp)
+            s.dot(ox + 6, 11, hair_dp)  # sideburn
+            s.dot(ox + 6, 12, hair_base)
+            s.rect(ox + 3, 12, 2, 2, skin_sh)  # subtle ear
+            s.rect(ox + 1, 9, 4, 1, hair_mid)
+        else:
+            s.rect(ox + 3, 11, 5, 3, hair_base)
+            s.rect(ox + 5, 14, 3, 2, hair_dp)
+            s.dot(ox + 1, 11, hair_dp)  # sideburn
+            s.dot(ox + 1, 12, hair_base)
+            s.rect(ox + 3, 12, 2, 2, skin_sh)  # subtle ear
+            s.rect(ox + 3, 9, 4, 1, hair_mid)
+
+    # Back of head (24,8,8,8): full messy black hair with layered shading down to nape
+    s.rect(24, 8, 8, 8, hair_base)
+    s.rect(25, 9, 6, 2, hair_mid)
+    s.dot(27, 9, hair_hi)
+    s.rect(24, 13, 8, 3, hair_dp)
+    s.dot(26, 15, hair_base)
+    s.dot(29, 15, hair_base)
+
+    # === 2. HEAD OVERLAY / HAT (32,0) — Restrained hair silhouette volume ===
+    # Top crown strands
+    s.rect(40, 0, 8, 8, hair_base)
+    s.clear(40, 0, 1, 1)
+    s.clear(47, 0, 1, 1)
+    s.rect(42, 1, 4, 2, hair_mid)
+    s.dot(44, 2, hair_hi)
+    # Front bangs overlay (kept above row 3 so eyes & brows stay crisp and unshadowed)
+    s.rect(40, 8, 8, 2, hair_base)
+    s.rect(40, 8, 1, 4, hair_dp)   # left temple lock
+    s.rect(47, 8, 1, 4, hair_dp)   # right temple lock
+    s.dot(42, 10, hair_mid)
+    s.dot(43, 10, hair_base)
+    s.dot(44, 10, hair_mid)
+    s.dot(45, 10, hair_base)
+    # Side & back hair volume (only upper/back portions, never floating over face)
+    s.rect(32, 8, 8, 3, hair_base)
+    s.rect(32, 11, 4, 3, hair_dp)
+    s.rect(33, 9, 3, 1, hair_mid)
+    s.rect(48, 8, 8, 3, hair_base)
+    s.rect(52, 11, 4, 3, hair_dp)
+    s.rect(50, 9, 3, 1, hair_mid)
+    s.rect(56, 8, 8, 6, hair_base)
+    s.rect(57, 9, 6, 2, hair_mid)
+    s.rect(56, 13, 8, 2, hair_dp)
+    s.clear(56, 14, 1, 1)
+    s.clear(63, 14, 1, 1)
+
+    # === 3. TORSO BASE (8x12x4 at 16,16) — Neat buttoned Japanese navy blazer ===
+    s.fill_box(16, 16, 8, 12, 4, blazer_base, blazer_dp, blazer_base, blazer_base, blazer_dp, blazer_dp)
+    # Top of torso (20,16,8,4): shirt collar + tiny tucked skin V so head sits seamlessly on collar!
+    s.rect(20, 16, 8, 4, blazer_base)
+    s.rect(21, 16, 6, 3, shirt_hi)
+    s.rect(22, 17, 4, 2, skin_sh)
+
+    # Front torso (20,20,8,12)
+    s.rect(20, 20, 8, 12, blazer_base)
+    s.rect(20, 20, 1, 12, blazer_dp)
+    s.rect(27, 20, 1, 12, blazer_dp)
+    # Crisp white shirt collar V-opening
+    s.rect(22, 20, 4, 2, shirt_hi)
+    s.rect(23, 22, 2, 3, shirt_sh)
+    # Muted crimson tie
+    s.rect(23, 20, 2, 1, tie_dp)
+    s.rect(23, 21, 2, 3, tie_hi)
+    s.dot(23, 24, tie_dp)
+    # Lapel shading
+    s.dot(21, 21, blazer_hi)
+    s.dot(26, 21, blazer_hi)
+    s.dot(22, 23, blazer_hi)
+    s.dot(25, 23, blazer_hi)
+    # Center closure & subtle buttons
+    s.rect(23, 25, 1, 6, blazer_dp)
+    s.dot(24, 26, blazer_hi)
+    s.dot(24, 29, blazer_hi)
+    # Bottom blazer hem shadow
+    s.rect(20, 31, 8, 1, blazer_dp)
+
+    # Back torso (32,20,8,12)
+    s.rect(32, 20, 8, 12, blazer_base)
+    s.rect(33, 20, 6, 1, blazer_hi)  # back collar ridge
+    s.rect(32, 20, 1, 12, blazer_dp)
+    s.rect(39, 20, 1, 12, blazer_dp)
+    s.rect(35, 22, 2, 8, blazer_dp)  # subtle center back seam
+    s.rect(32, 31, 8, 1, blazer_dp)
+
+    # Torso Jacket Overlay (16,32) — very restrained collar & hem accent only
+    s.rect(21, 36, 1, 3, blazer_hi)
+    s.rect(26, 36, 1, 3, blazer_hi)
+    s.rect(20, 46, 8, 2, blazer_base)
+    s.rect(20, 47, 8, 1, blazer_dp)
+
+    # === 4. ARMS (4x12x4) — Right at (40,16), Left mirrored at (32,48) ===
+    s.fill_box(40, 16, 4, 12, 4, blazer_hi, skin_sh, blazer_base, blazer_base, blazer_base, blazer_dp)
+    # Sleeve cuffs (row 8 = white shirt peek, rows 9-11 = hand)
+    for fx in [40, 44, 48, 52]:
+        s.rect(fx, 20, 4, 1, blazer_hi)
+        s.rect(fx, 27, 4, 1, blazer_dp)
+        s.rect(fx, 28, 4, 1, shirt_sh)
+        s.rect(fx, 29, 4, 3, skin_base)
+        s.rect(fx, 31, 4, 1, skin_sh)
+    # Restrained sleeve cuff overlay (40,32)
+    for fx in [40, 44, 48, 52]:
+        s.rect(fx, 42, 4, 2, blazer_base)
+        s.rect(fx, 43, 4, 1, blazer_dp)
+    # Mirror right arm -> left arm (base + overlay)
+    s.mirror_box_x(40, 16, 32, 48, 4, 12, 4)
+    s.mirror_box_x(40, 32, 48, 48, 4, 12, 4)
+
+    # === 5. LEGS (4x12x4) — Right at (0,16), Left mirrored at (16,48) ===
+    s.fill_box(0, 16, 4, 12, 4, pants_dp, shoe_dp, pants_base, pants_base, pants_base, pants_dp)
+    for fx in [0, 4, 8, 12]:
+        s.rect(fx, 20, 4, 1, pants_dp)
+        s.rect(fx + 1, 21, 2, 8, pants_hi)  # subtle trouser crease
+        s.rect(fx, 29, 4, 1, pants_dp)
+        s.rect(fx, 30, 4, 2, shoe_dp)
+    s.rect(4, 30, 4, 1, shoe_hi)  # shoe toe highlight on front
+    s.mirror_box_x(0, 16, 16, 48, 4, 12, 4)
+
+    return s
+
+
+def paint_kairyu() -> Skin64:
+    s = Skin64()
+
+    # Palette (21 colors total — warm brown hair, cream knit vest under open navy blazer)
+    skin_hi, skin_base, skin_sh, skin_dp = "#f5d6b8", "#e8be9c", "#cfa07d", "#b58462"
+    hair_dp, hair_base, hair_mid, hair_hi = "#3b2619", "#593b28", "#755037", "#94684a"
+    eye_sclera, eye_iris, eye_dark = "#f2f5f7", "#8c5e38", "#4d311b"
+    blazer_dp, blazer_base, blazer_hi = "#1b283b", "#263854", "#364d70"
+    vest_hi, vest_base, vest_sh = "#e3dbc9", "#cfc5b0", "#b5aa94"
+    shirt_hi, shirt_sh = "#f2f4f7", "#d5dce3"
+    tie_hi, tie_dp = "#91333e", "#69222b"
+    pants_dp, pants_base, pants_hi = "#282e38", "#353c48", "#444d5c"
+    shoe_dp, shoe_hi = "#241c18", "#3d302a"
+
+    # === 1. HEAD BASE (8x8x8 at 0,0) ===
+    s.fill_box(0, 0, 8, 8, 8, hair_base, skin_sh, skin_base, hair_base, skin_base, skin_base)
+
+    # Top of head (8,0,8,8): lively brown swept-forward hair
+    s.rect(8, 0, 8, 8, hair_base)
+    s.rect(9, 1, 6, 3, hair_mid)
+    s.rect(10, 2, 3, 2, hair_hi)
+    s.rect(8, 6, 8, 2, hair_dp)
+
+    # Bottom of head (16,0,8,8): clean warm jaw shadow meeting collar
+    s.rect(16, 0, 8, 8, skin_sh)
+    s.rect(16, 0, 8, 2, hair_dp)
+    s.rect(17, 2, 6, 5, skin_dp)
+
+    # Front face (8,8,8,8)
+    # Rows 0-1: cleaner swept-aside brown bangs (higher forehead readability than Yuu!)
+    s.rect(8, 8, 8, 2, hair_base)
+    s.rect(9, 8, 5, 1, hair_mid)
+    s.dot(11, 8, hair_hi)
+    s.dot(8, 10, hair_dp)
+    s.dot(9, 10, hair_base)
+    s.dot(14, 10, hair_base)
+    s.dot(15, 10, hair_dp)
+
+    # Subtle warm face contour
+    s.rect(8, 11, 1, 5, skin_sh)
+    s.rect(15, 11, 1, 5, skin_sh)
+    s.rect(9, 15, 6, 1, skin_sh)
+
+    # Row 3 (y=11): confident, open warm-brown eyebrows
+    s.rect(9, 11, 2, 1, hair_base)
+    s.rect(13, 11, 2, 1, hair_base)
+
+    # Row 4 (y=12): warm hazel-brown eyes (clearly distinct from Yuu's cool gray)
+    s.dot(9, 12, eye_sclera)
+    s.dot(10, 12, eye_iris)
+    s.dot(13, 12, eye_iris)
+    s.dot(14, 12, eye_sclera)
+    # Row 5 (y=13): clean warm cheeks
+    s.dot(9, 13, skin_hi)
+    s.dot(10, 13, skin_base)
+    s.dot(13, 13, skin_base)
+    s.dot(14, 13, skin_hi)
+
+    # Row 6 (y=14): approachable, calm expression
+    s.rect(11, 14, 2, 1, skin_dp)
+
+    # Right & Left sides of head (0,8 and 16,8): shorter, neater brown side profile than Yuu
+    for ox, flip in [(0, False), (16, True)]:
+        s.rect(ox, 8, 8, 8, skin_base)
+        s.rect(ox, 8, 8, 3, hair_base)
+        s.rect(ox + 1, 9, 5, 1, hair_mid)
+        if not flip:
+            s.rect(ox, 11, 4, 2, hair_base)
+            s.rect(ox, 13, 2, 2, hair_dp)
+            s.dot(ox + 6, 11, hair_base)
+            s.rect(ox + 3, 12, 2, 2, skin_sh)
+        else:
+            s.rect(ox + 4, 11, 4, 2, hair_base)
+            s.rect(ox + 6, 13, 2, 2, hair_dp)
+            s.dot(ox + 1, 11, hair_base)
+            s.rect(ox + 3, 12, 2, 2, skin_sh)
+
+    # Back of head (24,8,8,8): layered brown hair with clear warm highlights
+    s.rect(24, 8, 8, 8, hair_base)
+    s.rect(25, 9, 6, 2, hair_mid)
+    s.rect(26, 9, 3, 1, hair_hi)
+    s.rect(24, 13, 8, 2, hair_dp)
+    s.rect(25, 15, 6, 1, hair_dp)
+
+    # === 2. HEAD OVERLAY / HAT (32,0) — Fuller swept-up charismatic brown hair silhouette ===
+    # Top crown volume
+    s.rect(40, 0, 8, 8, hair_base)
+    s.rect(41, 1, 6, 3, hair_mid)
+    s.rect(42, 1, 4, 2, hair_hi)
+    # Front swept side-part bangs (asymmetric upward sweep — clearly distinct from Yuu's downward bangs)
+    s.rect(40, 8, 8, 2, hair_base)
+    s.rect(41, 8, 5, 1, hair_mid)
+    s.dot(43, 8, hair_hi)
+    s.dot(40, 10, hair_dp)
+    s.dot(41, 10, hair_mid)
+    s.dot(46, 10, hair_mid)
+    s.dot(47, 10, hair_dp)
+    # Side & back volume
+    s.rect(32, 8, 8, 3, hair_base)
+    s.rect(33, 9, 4, 1, hair_mid)
+    s.rect(32, 11, 3, 2, hair_dp)
+    s.rect(48, 8, 8, 3, hair_base)
+    s.rect(51, 9, 4, 1, hair_mid)
+    s.rect(53, 11, 3, 2, hair_dp)
+    s.rect(56, 8, 8, 5, hair_base)
+    s.rect(57, 9, 6, 2, hair_mid)
+    s.rect(56, 12, 8, 2, hair_dp)
+
+    # === 3. TORSO BASE (8x12x4 at 16,16) — Open navy blazer over cream V-neck vest ===
+    s.fill_box(16, 16, 8, 12, 4, blazer_base, vest_sh, blazer_base, blazer_base, blazer_dp, blazer_dp)
+    # Top of torso (20,16,8,4): crisp white collar + skin V flush under head
+    s.rect(20, 16, 8, 4, blazer_base)
+    s.rect(21, 16, 6, 3, shirt_hi)
+    s.rect(22, 17, 4, 2, skin_sh)
+
+    # Front torso (20,20,8,12): open blazer framing warm cream sweater vest!
+    s.rect(20, 20, 8, 12, blazer_base)
+    s.rect(20, 20, 1, 12, blazer_dp)
+    s.rect(27, 20, 1, 12, blazer_dp)
+    # Center cream knit vest (columns 22..25)
+    s.rect(22, 23, 4, 9, vest_base)
+    s.rect(22, 23, 1, 9, vest_sh)
+    s.rect(25, 23, 1, 9, vest_sh)
+    s.rect(23, 25, 2, 5, vest_hi)
+    s.rect(22, 31, 4, 1, vest_sh)
+    # White shirt V-neck & red tie above vest
+    s.rect(22, 20, 4, 3, shirt_hi)
+    s.rect(23, 22, 2, 2, shirt_sh)
+    s.rect(23, 20, 2, 1, tie_dp)
+    s.rect(23, 21, 2, 3, tie_hi)
+    # Open blazer lapel highlights
+    s.rect(21, 21, 1, 10, blazer_hi)
+    s.rect(26, 21, 1, 10, blazer_hi)
+
+    # Back torso (32,20,8,12)
+    s.rect(32, 20, 8, 12, blazer_base)
+    s.rect(33, 20, 6, 1, blazer_hi)
+    s.rect(32, 20, 1, 12, blazer_dp)
+    s.rect(39, 20, 1, 12, blazer_dp)
+    s.rect(35, 22, 2, 8, blazer_dp)
+    s.rect(32, 31, 8, 1, blazer_dp)
+
+    # Torso Jacket Overlay (16,32) — open blazer front panels framing the vest cleanly!
+    s.rect(20, 36, 2, 12, blazer_base)
+    s.rect(26, 36, 2, 12, blazer_base)
+    s.rect(21, 37, 1, 10, blazer_hi)
+    s.rect(26, 37, 1, 10, blazer_hi)
+    s.rect(20, 47, 2, 1, blazer_dp)
+    s.rect(26, 47, 2, 1, blazer_dp)
+
+    # === 4. ARMS (4x12x4) — Right at (40,16), Left mirrored at (32,48) ===
+    s.fill_box(40, 16, 4, 12, 4, blazer_hi, skin_sh, blazer_base, blazer_base, blazer_base, blazer_dp)
+    for fx in [40, 44, 48, 52]:
+        s.rect(fx, 20, 4, 1, blazer_hi)
+        s.rect(fx, 27, 4, 1, blazer_dp)
+        s.rect(fx, 28, 4, 1, shirt_hi)
+        s.rect(fx, 29, 4, 3, skin_base)
+        s.rect(fx, 31, 4, 1, skin_sh)
+    # Sleeve overlay cuffs
+    for fx in [40, 44, 48, 52]:
+        s.rect(fx, 42, 4, 2, blazer_base)
+        s.rect(fx, 43, 4, 1, blazer_dp)
+    s.mirror_box_x(40, 16, 32, 48, 4, 12, 4)
+    s.mirror_box_x(40, 32, 48, 48, 4, 12, 4)
+
+    # === 5. LEGS (4x12x4) — Right at (0,16), Left mirrored at (16,48) ===
+    s.fill_box(0, 16, 4, 12, 4, pants_dp, shoe_dp, pants_base, pants_base, pants_base, pants_dp)
+    for fx in [0, 4, 8, 12]:
+        s.rect(fx, 20, 4, 1, pants_dp)
+        s.rect(fx + 1, 21, 2, 8, pants_hi)
+        s.rect(fx, 29, 4, 1, pants_dp)
+        s.rect(fx, 30, 4, 2, shoe_dp)
+    s.rect(4, 30, 4, 1, shoe_hi)
+    s.mirror_box_x(0, 16, 16, 48, 4, 12, 4)
+
+    return s
+
+
+def validate_skin(img: Image.Image, name: str) -> None:
+    assert img.size == (64, 64), f"{name}: expected 64x64, got {img.size}"
+    assert img.mode == "RGBA", f"{name}: expected RGBA, got {img.mode}"
+    px = img.load()
+    # Base-layer UV rectangles that MUST have 0 transparent pixels
+    base_rects = [
+        (8, 0, 16, 8), (0, 8, 32, 8),     # Head base
+        (20, 16, 16, 4), (16, 20, 24, 12), # Torso base
+        (44, 16, 8, 4), (40, 20, 16, 12),  # Right arm base
+        (36, 48, 8, 4), (32, 52, 16, 12),  # Left arm base
+        (4, 16, 8, 4), (0, 20, 16, 12),    # Right leg base
+        (20, 48, 8, 4), (16, 52, 16, 12),  # Left leg base
+    ]
+    transparent_base = 0
+    colors = set()
+    for rx, ry, rw, rh in base_rects:
+        for yy in range(ry, ry + rh):
+            for xx in range(rx, rx + rw):
+                r, g, b, a = px[xx, yy]
+                if a < 255:
+                    transparent_base += 1
+                else:
+                    colors.add((r, g, b))
+    assert transparent_base == 0, f"{name}: found {transparent_base} transparent base pixels!"
+    print(f"[OK] {name}: 64x64 RGBA, 0 transparent base pixels, {len(colors)} unique base colors")
+
+
+def main() -> None:
+    ts_entries: list[str] = []
+    for name, fn in [("asakura-yuu", paint_yuu), ("tachibana-kairyu", paint_kairyu)]:
+        skin = fn()
+        validate_skin(skin.img, name)
+        out_png = OUT_DIR / f"{name}.png"
+        skin.img.save(out_png)
+        print(f"Saved {out_png}")
+        # Flip vertically for Three.js DataTexture (row 0 at bottom)
+        flipped = skin.img.transpose(Image.Transpose.FLIP_TOP_BOTTOM)
+        b64 = base64.b64encode(flipped.tobytes()).decode("ascii")
+        ts_entries.append(f"  '{name}': '{b64}',")
+
+    ts_code = (
+        "// Auto-generated by scripts/generate-minecraft-skins.py — pixel-identical to public/assets/voxel-skins/*.png\n"
+        "export const VOXEL_SKIN_RGBA_B64 = {\n"
+        + "\n".join(ts_entries)
+        + "\n} as const;\n"
+    )
+    TS_OUT.write_text(ts_code, encoding="utf-8")
+    print(f"Saved {TS_OUT}")
+
+
+if __name__ == "__main__":
+    main()

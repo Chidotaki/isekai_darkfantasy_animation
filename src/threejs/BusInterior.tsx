@@ -1,5 +1,7 @@
 import {useCurrentFrame, useVideoConfig} from 'remotion';
 import {Block} from './voxel';
+import {beat, vectorTrack} from './animation/pose';
+import {blinkAt} from './animation/busPerformance';
 
 const Seat = ({x, z = 0, simple = false}: {x: number; z?: number; simple?: boolean}) => <group name="Upholstered bus seat" position={[x, 0, z]}>
   <Block at={[0, .19, -.035]} size={[.075, .36, .10]} surface="steel"/>
@@ -23,14 +25,15 @@ const Seat = ({x, z = 0, simple = false}: {x: number; z?: number; simple?: boole
   </group>)}
 </group>;
 
-const Exterior = () => {
+const Exterior = ({cinematic = false}: {cinematic?: boolean}) => {
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
+  const extra = cinematic ? 8 : 0;
   return <group name="Mountain road / layered morning landscape" position={[0, -1.1, frame / fps * 1.15]}>
-    <Block at={[-17, -.12, -2]} size={[30, .24, 65]} surface="field" shadow={false}/>
-    <Block at={[-1.5, -.08, -2]} size={[2.4, .15, 65]} surface="road" shadow={false}/>
-    <Block at={[-2.6, .51, -2]} size={[.07, .14, 65]} surface="steel" shadow={false}/>
-    {Array.from({length: 12}, (_, i) => <group key={i} position={[0, 0, -24 + i * 4]}>
+    <Block at={[-17, -.12, -2 - extra*2]} size={[30, .24, 65 + extra*4]} surface="field" shadow={false}/>
+    <Block at={[-1.5, -.08, -2 - extra*2]} size={[2.4, .15, 65 + extra*4]} surface="road" shadow={false}/>
+    <Block at={[-2.6, .51, -2 - extra*2]} size={[.07, .14, 65 + extra*4]} surface="steel" shadow={false}/>
+    {Array.from({length: 12 + extra}, (_, i) => <group key={i} position={[0, 0, -24 - extra*4 + i * 4]}>
       <Block at={[-2.6, .26, 0]} size={[.06, .53, .06]} surface="steel" shadow={false}/>
       <group position={[-6.2 - (i % 3) * .85, 0, .5]} rotation={[0, i * .7, 0]}>
         <Block at={[0, .91, 0]} size={[.18, 1.82, .18]} surface="bark" shadow={false}/>
@@ -48,10 +51,15 @@ const Exterior = () => {
 };
 
 /** Small background puppets share the same block scale and uniform language. */
-const Student = ({x, z, variant}: {x: number; z: number; variant: number}) => {
+const Student = ({x, z, variant, cinematic = false}: {x: number; z: number; variant: number; cinematic?: boolean}) => {
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
   const motion = Math.sin(frame / fps * 1.4 + variant * 1.9);
+  const t = frame/fps + variant*1.73;
+  const phase = t % 7;
+  const gesture = cinematic ? beat(phase,2,2.8)*(1-beat(phase,3.5,4.6)) : 0;
+  const look = cinematic ? vectorTrack([{time:0,value:[0,0,0]},{time:2.5,value:[.03,.10,-.02]},{time:4,value:[-.02,-.12,.02]},{time:7,value:[0,0,0]}],phase) : [0,0,0];
+  const blink = cinematic ? blinkAt(phase,[1.1,5.4]) : 0;
   const hair = variant % 2 ? 'brownHair' : 'darkHair';
   // Paired classmates face each other; the farther reader looks down.
   const yaw = [.68, -.65, -.34, .46, -.55][variant];
@@ -61,24 +69,24 @@ const Student = ({x, z, variant}: {x: number; z: number; variant: number}) => {
     <Block at={[0, .81, 0]} size={[.38, .43, .22]} surface="navy"/>
     <Block at={[0, .92, .118]} size={[.12, .18, .012]} surface="white"/>
     <Block at={[0, .91, .131]} size={[.032, .15, .012]} surface="tie"/>
-    <group position={[0, 1.045 - (variant % 3) * .018, 0]} rotation={[pitch + motion * .013, yaw + motion * .035, motion * .012]}>
+    <group position={[0, 1.045 - (variant % 3) * .018, 0]} rotation={[pitch + motion * .013 + look[0], yaw + motion * .035 + look[1], motion * .012 + look[2]]}>
       <Block at={[0, 0, 0]} size={[.13, .08, .13]} surface="skinShade"/>
       <Block at={[0, .18, 0]} size={[.35, .33, .30]} surface="skin"/>
       <Block at={[0, .354, -.014]} size={[.38, .06, .33]} surface={hair}/>
       <Block at={[0, .23, -.152]} size={[.36, .23, .04]} surface={hair}/>
-      <Block at={[-.09, .299, .15]} size={[.19, .08, .035]} surface={hair}/>
+      <Block at={[-.09, .299, .15]} size={[.19, .08 + (cinematic ? variant*.009 : 0), .035]} surface={hair}/>
       <Block at={[.09, .319, .15]} size={[.18, .055, .035]} surface={hair}/>
       {[-1, 1].map(s => <group key={s}>
         <Block at={[s * .177, .27, -.025]} size={[.031, .14, .25]} surface={hair}/>
-        <Block at={[s * .078, .204, .153]} size={[.065, .023, .004]} surface="white" shadow={false}/>
-        <Block at={[s * .078, .203, .156]} size={[.028, .022, .004]} surface="eyes" shadow={false}/>
+        <Block at={[s * .078, .204, .153]} size={[.065, .023*(1-blink*.94), .004]} surface="white" shadow={false}/>
+        <Block at={[s * .078, .203, .156]} size={[.028, .022*(1-blink*.94), .004]} surface="eyes" shadow={false}/>
         <Block at={[s * .078, .235, .153]} size={[.068, .008, .004]} surface={hair} shadow={false}/>
       </group>)}
       <Block at={[0, .149, .155]} size={[.025, .029, .018]} surface="skinLight"/>
       <Block at={[0, .101, .153]} size={[.043, .005, .004]} surface="skinShade" shadow={false}/>
       {variant === 2 && <Block at={[0, .21, -.235]} size={[.16, .22, .14]} surface={hair}/>}
     </group>
-    {[-1, 1].map(s => <group key={s} position={[s * .235, .99, 0]} rotation={[.14 + motion * .02, 0, s * .05]}>
+    {[-1, 1].map(s => <group key={s} position={[s * .235, .99, 0]} rotation={[.14 + motion * .02 - (s===1 ? gesture*.28 : 0), 0, s * .05]}>
       <Block at={[0, -.18, 0]} size={[.11, .34, .13]} surface="navy"/>
       <Block at={[0, -.35, .025]} size={[.09, .065, .08]} surface="skin"/>
     </group>)}
@@ -86,7 +94,7 @@ const Student = ({x, z, variant}: {x: number; z: number; variant: number}) => {
 };
 
 /** Enclosed cabin with receding rows. The camera stays inside the aisle. */
-export const BusInterior = () => <group name="Occupied school bus cabin">
+export const BusInterior = ({cinematic = false}: {cinematic?: boolean}) => <group name="Occupied school bus cabin">
   <Block at={[.45, -.04, -1.4]} size={[3.15, .08, 8]} surface="floor"/>
   <Block at={[.59, .006, -1.4]} size={[.47, .01, 8]} surface="rubber"/>
   {[.34, .84].map(x => <Block key={x} at={[x, .012, -1.4]} size={[.012, .01, 8]} surface="brass" shadow={false}/>)}
@@ -120,10 +128,10 @@ export const BusInterior = () => <group name="Occupied school bus cabin">
   </group>)}
   <Seat x={1.66} z={0} simple/>
   <Seat x={-.67} z={1.70} simple/>
-  <Student x={-.67} z={-1.45} variant={0}/>
-  <Student x={.02} z={-1.45} variant={1}/>
-  <Student x={.02} z={-2.90} variant={2}/>
-  <Student x={1.05} z={-2.90} variant={3}/>
-  <Student x={1.66} z={-2.90} variant={4}/>
-  <Exterior/>
+  <Student x={-.67} z={-1.45} variant={0} cinematic={cinematic}/>
+  <Student x={.02} z={-1.45} variant={1} cinematic={cinematic}/>
+  <Student x={.02} z={-2.90} variant={2} cinematic={cinematic}/>
+  <Student x={1.05} z={-2.90} variant={3} cinematic={cinematic}/>
+  <Student x={1.66} z={-2.90} variant={4} cinematic={cinematic}/>
+  <Exterior cinematic={cinematic}/>
 </group>;

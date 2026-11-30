@@ -18,6 +18,8 @@ This document is the visual and technical contract for reusing the approved V1 M
 | Skin generator/validator | `scripts/generate-minecraft-skins.py` | Reproducible skin painter & validator (0 transparent base pixels) |
 | Locked metrics & pose API | `src/threejs/characterV1.ts` | `CHARACTER_V1_LOCK`, `CHARACTER_V1_METRICS`, `MinecraftCharacterPose`, `standingPoseV1`, `seatedPoseV1`, `blendCharacterPoseV1` |
 | Reusable Three.js rig | `src/threejs/MinecraftSkinCharacter.tsx` | `<MinecraftSkinCharacter />` R3F component |
+| Keyframe motion library | `src/threejs/animation/characterV1Motion.ts` | `idleStandingV1`, `walkSegmentV1`, `stopAndTurnV1`, `sitDownV1`, `sitIdleV1`, `standUpV1`, `chairFrontStandPos` |
+| 10s motion test | `src/threejs/VoxelCharacterMotionTest.tsx` | `VoxelCharacterMotionTest` (1920×1080, 30 FPS, 300 frames, silent) |
 | Studio & seated previews | `src/threejs/VoxelCharacterRedesignPreview.tsx` | `VoxelCharacterRedesignPreview` & `VoxelSeatedPosePreview` |
 
 Legacy pipelines (`RiggedVoxelCharacter.tsx`, `CleanVoxelCharacter.tsx`, `VoxelBusCinematic30s.tsx`) are preserved untouched until V1 motion tests pass.

@@ -133,8 +133,8 @@ const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
  * APPROVED Character Design V1 Three.js Component.
  * - Uses locked 64x64 skins (asakura-yuu.png / tachibana-kairyu.png)
  * - No exposed neck peg (head sits flush on torso top)
- * - Supports static stance ('standing' | 'seated') OR articulated `pose` for animation
- *   (idle standing, walking, stopping, turning, sitting down, rising from a chair).
+ * - Seamless continuous leg articulation across standing, walking, turning,
+ *   sitting down, seated idle, and standing up with zero snap or knee gaps.
  */
 export const MinecraftSkinCharacter = ({
   character,
@@ -169,12 +169,12 @@ export const MinecraftSkinCharacter = ({
       armROverlay: makeMinecraftBoxGeometry(4, 12, 4, 40, 32, 0.28),
       armLBase: makeMinecraftBoxGeometry(4, 12, 4, 32, 48, 0),
       armLOverlay: makeMinecraftBoxGeometry(4, 12, 4, 48, 48, 0.28),
-      // Standing articulated two-segment legs (concealed knee overlap, 12px total height)
+      // Standing/walking articulated two-segment legs (concealed knee overlap)
       standThighR: makeLegSegmentGeometry(3.96, 6.8, 3.96, 0, 16, 0, 6.8, false),
       standThighL: makeLegSegmentGeometry(3.96, 6.8, 3.96, 16, 48, 0, 6.8, false),
       standShinR: makeLegSegmentGeometry(4.0, 7.6, 4.0, 0, 16, 4.4, 12, true),
       standShinL: makeLegSegmentGeometry(4.0, 7.6, 4.0, 16, 48, 4.4, 12, true),
-      // Approved V1 seated two-segment legs (zero z-fighting, exact cushion & floor contact)
+      // Seated & sit/stand transition legs (continuous 0..1 without snap)
       seatThighR: makeLegSegmentGeometry(3.76, 8.0, 3.76, 0, 16, 0, 6, false),
       seatThighL: makeLegSegmentGeometry(3.76, 8.0, 3.76, 16, 48, 0, 6, false),
       seatShinR: makeLegSegmentGeometry(3.8, 8.0, 3.8, 0, 16, 5, 12, true),
@@ -235,21 +235,17 @@ export const MinecraftSkinCharacter = ({
 
   const pelvisY = lerp(12.0 * MC_PX, 6.2 * MC_PX, sit) + p.pelvisOffsetY;
 
-  // Seated leg targets (approved V1)
-  const seatLegOffsetX = isKairyu ? 2.3 * MC_PX : 2.1 * MC_PX;
-  const seatLegSplay = isKairyu ? 0.09 : 0.02;
-  const thighCenterY = 7.7 * MC_PX;
-  const thighCenterZ = 2.08 * MC_PX;
-  const shinCenterY = 4.0 * MC_PX;
-  const shinCenterZ = 4.22 * MC_PX;
-
-  // Standing / transitional articulated legs (used when sit < 0.999)
-  const walkScale = 1 - sit;
-  const standHipX = lerp(2.0 * MC_PX, seatLegOffsetX, sit);
-  const standThighPitchR = p.thighR[0] * walkScale - (Math.PI / 2) * sit;
-  const standThighPitchL = p.thighL[0] * walkScale - (Math.PI / 2) * sit;
-  const standKneePitchR = p.kneeR * walkScale + (Math.PI / 2) * sit;
-  const standKneePitchL = p.kneeL * walkScale + (Math.PI / 2) * sit;
+  // Continuous sit/stand leg kinematics (used whenever sit > 0.001):
+  // Smoothly transitions from standing (sit=0, feet on y=0) to exact approved seated V1 (sit=1, feet on y=0).
+  const seatLegOffsetX = lerp(2.0 * MC_PX, isKairyu ? 2.3 * MC_PX : 2.1 * MC_PX, sit);
+  const seatLegSplay = lerp(0, isKairyu ? 0.09 : 0.02, sit);
+  const thighY = lerp(8.6 * MC_PX, 7.7 * MC_PX, sit) + p.pelvisOffsetY * 0.5;
+  const thighZ = lerp(0.0, 2.08 * MC_PX, sit);
+  const thighRotX = lerp(0, -Math.PI / 2, sit);
+  const thighScaleY = lerp(6.8 / 8.0, 1.0, sit);
+  const shinY = 4.0 * MC_PX; // bottom ALWAYS anchored flush at y = 0.000m during sit/stand!
+  const shinZ = lerp(0.0, 4.22 * MC_PX, sit);
+  const shinTiltX = Math.sin(sit * Math.PI) * -0.14; // slight natural forward shin lean mid-transition
 
   return (
     <group
@@ -258,22 +254,24 @@ export const MinecraftSkinCharacter = ({
       rotation={[0, p.yaw, 0]}
       scale={[heightScale, heightScale, heightScale]}
     >
-      {sit >= 0.999 ? (
-        /* Approved V1 Seated Leg Configuration (pixel-identical to approved sheets) */
+      {sit > 0.001 ? (
+        /* Seamless Seated & Sit/Stand Transition Legs (feet planted on y = 0 throughout) */
         <>
           <group position={[-seatLegOffsetX, 0, 0]} rotation={[0, -seatLegSplay, 0]}>
             <mesh
               geometry={geos.seatThighR}
               material={materials.base}
-              position={[0, thighCenterY, thighCenterZ]}
-              rotation={[-Math.PI / 2, 0, 0]}
+              position={[0, thighY, thighZ]}
+              rotation={[thighRotX, 0, 0]}
+              scale={[1, thighScaleY, 1]}
               castShadow
               receiveShadow
             />
             <mesh
               geometry={geos.seatShinR}
               material={materials.base}
-              position={[0, shinCenterY, shinCenterZ]}
+              position={[0, shinY, shinZ]}
+              rotation={[shinTiltX, 0, 0]}
               castShadow
               receiveShadow
             />
@@ -282,28 +280,27 @@ export const MinecraftSkinCharacter = ({
             <mesh
               geometry={geos.seatThighL}
               material={materials.base}
-              position={[0, thighCenterY, thighCenterZ]}
-              rotation={[-Math.PI / 2, 0, 0]}
+              position={[0, thighY, thighZ]}
+              rotation={[thighRotX, 0, 0]}
+              scale={[1, thighScaleY, 1]}
               castShadow
               receiveShadow
             />
             <mesh
               geometry={geos.seatShinL}
               material={materials.base}
-              position={[0, shinCenterY, shinCenterZ]}
+              position={[0, shinY, shinZ]}
+              rotation={[shinTiltX, 0, 0]}
               castShadow
               receiveShadow
             />
           </group>
         </>
       ) : (
-        /* Standing, Walking, Stopping, Turning & Sit/Stand Transition Legs */
+        /* Standing, Walking, Stopping & Turning Articulated Two-Segment Legs */
         <group position={[0, pelvisY, 0]}>
           {/* Right Leg (-X) */}
-          <group
-            position={[-standHipX, 0, 0]}
-            rotation={[standThighPitchR, p.thighR[1] * walkScale - seatLegSplay * sit, p.thighR[2] * walkScale]}
-          >
+          <group position={[-2.0 * MC_PX, 0, 0]} rotation={[p.thighR[0], p.thighR[1], p.thighR[2]]}>
             <mesh
               geometry={geos.standThighR}
               material={materials.base}
@@ -311,7 +308,7 @@ export const MinecraftSkinCharacter = ({
               castShadow
               receiveShadow
             />
-            <group position={[0, -6.0 * MC_PX, 0]} rotation={[standKneePitchR, 0, 0]}>
+            <group position={[0, -6.0 * MC_PX, 0]} rotation={[p.kneeR, 0, 0]}>
               <mesh
                 geometry={geos.standShinR}
                 material={materials.base}
@@ -323,10 +320,7 @@ export const MinecraftSkinCharacter = ({
           </group>
 
           {/* Left Leg (+X) */}
-          <group
-            position={[standHipX, 0, 0]}
-            rotation={[standThighPitchL, p.thighL[1] * walkScale + seatLegSplay * sit, p.thighL[2] * walkScale]}
-          >
+          <group position={[2.0 * MC_PX, 0, 0]} rotation={[p.thighL[0], p.thighL[1], p.thighL[2]]}>
             <mesh
               geometry={geos.standThighL}
               material={materials.base}
@@ -334,7 +328,7 @@ export const MinecraftSkinCharacter = ({
               castShadow
               receiveShadow
             />
-            <group position={[0, -6.0 * MC_PX, 0]} rotation={[standKneePitchL, 0, 0]}>
+            <group position={[0, -6.0 * MC_PX, 0]} rotation={[p.kneeL, 0, 0]}>
               <mesh
                 geometry={geos.standShinL}
                 material={materials.base}

@@ -7,6 +7,9 @@
     "preview": "remotion studio src/index.ts",
     "render": "remotion render src/index.ts IsekaiDemo out/isekai-demo.mp4 --codec=h264 --crf=18 --concurrency=1",
     "preview:voxel": "remotion studio src/voxel/index.tsx --port=3002",
+    "preview:threejs": "remotion studio src/threejs/index.tsx --port=3005",
+    "render:threejs:frames": "remotion render src/threejs/index.tsx VoxelThreeJsTest out/threejs-voxel/frames --frames=15,75,135 --image-format=png --width=960 --height=540 --concurrency=1 --gl=angle --is-production=false",
+    "render:threejs": "remotion render src/threejs/index.tsx VoxelThreeJsTest out/threejs-voxel/voxel-threejs-test.mp4 --codec=h264 --crf=18 --concurrency=1 --gl=angle --is-production=false",
     "render:voxel:frames": "remotion render src/voxel/index.tsx VoxelPipelineTest out/voxel-preview --frames=30,75,150 --image-format=png --concurrency=1 --is-production=false",
     "media:inspect": "node scripts/inspect-media.cjs",
     "check": "tsc --noEmit",
@@ -15,11 +18,19 @@
     "audio": "node scripts/make-audio.mjs"
   },
   "dependencies": {
+    "@react-three/fiber": "9.8.2",
     "@remotion/cli": "4.0.545",
     "@remotion/media": "4.0.545",
+    "@remotion/three": "4.0.545",
     "react": "19.2.0",
     "react-dom": "19.2.0",
-    "remotion": "4.0.545"
+    "remotion": "4.0.545",
+    "three": "0.187.0"
   },
-  "devDependencies": {"@types/react": "19.2.2", "@types/react-dom": "19.2.2", "typescript": "5.9.3"}
+  "devDependencies": {
+    "@types/react": "19.2.2",
+    "@types/react-dom": "19.2.2",
+    "@types/three": "0.187.0",
+    "typescript": "5.9.3"
+  }
 }

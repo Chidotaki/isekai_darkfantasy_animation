@@ -15,8 +15,8 @@ const ThreeJsRoot = () => <>
   <Composition id="VoxelCharacterRedesignPreview" component={VoxelCharacterRedesignPreview} width={1280} height={720} fps={30} durationInFrames={4}/>
   <Composition id="VoxelSeatedPosePreview" component={VoxelSeatedPosePreview} width={1280} height={720} fps={30} durationInFrames={3}/>
   <Composition id="VoxelCharacterMotionTest" component={VoxelCharacterMotionTest} width={1920} height={1080} fps={30} durationInFrames={300}/>
-  <Composition id="KairyuWalkTurnClip" component={KairyuWalkTurnClip} width={1280} height={720} fps={30} durationInFrames={135}/>
-  <Composition id="YuuSitStandClip" component={YuuSitStandClip} width={1280} height={720} fps={30} durationInFrames={135}/>
+  <Composition id="KairyuWalkTurnClip" component={KairyuWalkTurnClip} width={1280} height={720} fps={30} durationInFrames={120}/>
+  <Composition id="YuuSitStandClip" component={YuuSitStandClip} width={1280} height={720} fps={30} durationInFrames={120}/>
 </>;
 
 registerRoot(ThreeJsRoot);

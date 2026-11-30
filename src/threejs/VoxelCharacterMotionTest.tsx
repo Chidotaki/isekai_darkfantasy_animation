@@ -10,6 +10,7 @@ import {
   sitIdleV1,
   standUpV1,
   stopAndTurnV1,
+  turnFinalPos,
   walkSegmentV1,
 } from './animation/characterV1Motion';
 import {MC_SEAT_TOP_Y, type MinecraftCharacterPose, type Vec3} from './characterV1';
@@ -150,7 +151,7 @@ function evaluateKairyuPose(t: number): MinecraftCharacterPose {
       startTime: 2.0,
       endTime: 4.2,
       yaw: Math.PI / 2,
-      cycles: 2.0,
+      steps: 4,
     });
   }
   if (t < 6.0) {
@@ -162,7 +163,8 @@ function evaluateKairyuPose(t: number): MinecraftCharacterPose {
       endTime: 6.0,
     });
   }
-  return idleStandingV1('tachibana-kairyu', t, KAIRYU_STOP, 0.18);
+  const finalPos = turnFinalPos('tachibana-kairyu', KAIRYU_STOP, Math.PI / 2, 0.18);
+  return idleStandingV1('tachibana-kairyu', t, finalPos, 0.18);
 }
 
 function evaluateYuuPose(t: number): MinecraftCharacterPose {
@@ -232,39 +234,46 @@ export const VoxelCharacterMotionTest = () => {
   );
 };
 
-/** Focused 4.5s clip: Kairyu walking & two-step pivot turn from a clear 3/4 side view. */
+/**
+ * Focused 4.0s diagnostic test (120 frames @ 30 FPS):
+ * FIXED 3/4 camera — Kairyu walks 4 foot-planted steps + closing step, stops, and executes
+ * a two-step planted-foot pivot turn. Zero camera movement; full body stays in frame.
+ */
 export const KairyuWalkTurnClip = () => {
   const frame = useCurrentFrame();
   const {fps, width, height} = useVideoConfig();
   const t = frame / fps;
 
-  const startPos: Vec3 = [-0.85, 0, 0.0];
-  const stopPos: Vec3 = [0.55, 0, 0.0];
+  const startPos: Vec3 = [-0.80, 0, 0.0];
+  const stopPos: Vec3 = [0.60, 0, 0.0];
+  const endYaw = 0.22;
+  const finalPos = turnFinalPos('tachibana-kairyu', stopPos, Math.PI / 2, endYaw);
+
   const pose =
-    t < 0.25
+    t < 0.20
       ? idleStandingV1('tachibana-kairyu', t, startPos, Math.PI / 2)
-      : t < 2.45
+      : t < 2.35
         ? walkSegmentV1('tachibana-kairyu', t, {
             startPos,
             endPos: stopPos,
-            startTime: 0.25,
-            endTime: 2.45,
+            startTime: 0.20,
+            endTime: 2.35,
             yaw: Math.PI / 2,
-            cycles: 2.0,
+            steps: 4,
           })
-        : t < 4.15
+        : t < 3.75
           ? stopAndTurnV1('tachibana-kairyu', t, {
               pos: stopPos,
               startYaw: Math.PI / 2,
-              endYaw: 0.2,
-              startTime: 2.45,
-              endTime: 4.15,
+              endYaw,
+              startTime: 2.35,
+              endTime: 3.75,
             })
-          : idleStandingV1('tachibana-kairyu', t, stopPos, 0.2);
+          : idleStandingV1('tachibana-kairyu', t, finalPos, endYaw);
 
-  const track = smoothstep((t - 0.25) / 2.2);
-  const camPos: Vec3 = [lerp(-0.25, 0.45, track), 1.14, 4.15];
-  const lookAt: Vec3 = [lerp(-0.25, 0.45, track), 0.82, 0.0];
+  // FIXED 3/4 diagnostic camera — no tracking, no cuts, entire body + floor grid visible
+  const camPos: Vec3 = [0.95, 1.38, 4.55];
+  const lookAt: Vec3 = [-0.05, 0.80, 0.0];
 
   return (
     <AbsoluteFill style={{backgroundColor: '#2a303a'}}>
@@ -281,39 +290,44 @@ export const KairyuWalkTurnClip = () => {
   );
 };
 
-/** Focused 4.5s clip: Yuu sitting down, seated hold, and standing up from a clear 3/4 view. */
+/**
+ * Focused 4.0s diagnostic test (120 frames @ 30 FPS):
+ * FIXED 3/4 camera — Yuu sits down onto chair, holds approved seated pose, and stands up.
+ * Zero camera movement; entire character, chair, and floor contact visible throughout.
+ */
 export const YuuSitStandClip = () => {
   const frame = useCurrentFrame();
   const {fps, width, height} = useVideoConfig();
   const t = frame / fps;
 
-  const chairPos: Vec3 = [0.0, 0, -0.10];
-  const chairYaw = -0.68;
+  const chairPos: Vec3 = [0.0, 0, -0.08];
+  const chairYaw = -0.35;
   const standPos = chairFrontStandPos(chairPos, chairYaw);
 
   const pose =
-    t < 0.35
+    t < 0.25
       ? idleStandingV1('asakura-yuu', t, standPos, chairYaw)
-      : t < 1.85
+      : t < 1.65
         ? sitDownV1('asakura-yuu', t, {
             chairPos,
             chairYaw,
-            startTime: 0.35,
-            endTime: 1.85,
+            startTime: 0.25,
+            endTime: 1.65,
           })
-        : t < 2.45
+        : t < 2.20
           ? sitIdleV1('asakura-yuu', t, chairPos, chairYaw)
-          : t < 3.95
+          : t < 3.65
             ? standUpV1('asakura-yuu', t, {
                 chairPos,
                 chairYaw,
-                startTime: 2.45,
-                endTime: 3.95,
+                startTime: 2.20,
+                endTime: 3.65,
               })
             : idleStandingV1('asakura-yuu', t, standPos, chairYaw);
 
-  const camPos: Vec3 = [0.0, 1.14, 4.25];
-  const lookAt: Vec3 = [0.0, 0.82, 0.0];
+  // FIXED 3/4 diagnostic camera showing clear side/3-4 profile of hips, knees, chair & feet
+  const camPos: Vec3 = [1.55, 1.24, 3.85];
+  const lookAt: Vec3 = [0.0, 0.78, 0.02];
 
   return (
     <AbsoluteFill style={{backgroundColor: '#2a303a'}}>

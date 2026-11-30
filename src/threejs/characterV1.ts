@@ -77,6 +77,10 @@ export type MinecraftCharacterPose = {
   readonly sitBlend: number;
   /** Optional vertical body weight offset (meters) for walk bob or sit/rise dip. */
   readonly pelvisOffsetY: number;
+  /** Optional lateral weight shift (meters along local X) over stance foot. */
+  readonly pelvisOffsetX?: number;
+  /** Optional hip yaw counter-rotation (radians) during walking stride. */
+  readonly pelvisYaw?: number;
   readonly torso: Euler3;
   readonly head: Euler3;
   readonly armR: Euler3;
@@ -152,6 +156,8 @@ export const blendCharacterPoseV1 = (
     yaw: lerp(from.yaw, to.yaw, s),
     sitBlend: lerp(from.sitBlend, to.sitBlend, s),
     pelvisOffsetY: lerp(from.pelvisOffsetY, to.pelvisOffsetY, s),
+    pelvisOffsetX: lerp(from.pelvisOffsetX ?? 0, to.pelvisOffsetX ?? 0, s),
+    pelvisYaw: lerp(from.pelvisYaw ?? 0, to.pelvisYaw ?? 0, s),
     torso: lerp3(from.torso, to.torso, s),
     head: lerp3(from.head, to.head, s),
     armR: lerp3(from.armR, to.armR, s),

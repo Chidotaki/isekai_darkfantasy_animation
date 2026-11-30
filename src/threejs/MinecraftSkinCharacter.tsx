@@ -234,9 +234,11 @@ export const MinecraftSkinCharacter = ({
   const heightScale = CHARACTER_V1_LOCK.characters[character].scale * scale;
 
   const pelvisY = lerp(12.0 * MC_PX, 6.2 * MC_PX, sit) + p.pelvisOffsetY;
+  const pelvisX = p.pelvisOffsetX ?? 0;
+  const pelvisYaw = p.pelvisYaw ?? 0;
 
   // Continuous sit/stand leg kinematics (used whenever sit > 0.001):
-  // Smoothly transitions from standing (sit=0, feet on y=0) to exact approved seated V1 (sit=1, feet on y=0).
+  // Feet stay grounded on y = 0 while hips move backward/downward onto the seat cushion.
   const seatLegOffsetX = lerp(2.0 * MC_PX, isKairyu ? 2.3 * MC_PX : 2.1 * MC_PX, sit);
   const seatLegSplay = lerp(0, isKairyu ? 0.09 : 0.02, sit);
   const thighY = lerp(8.6 * MC_PX, 7.7 * MC_PX, sit) + p.pelvisOffsetY * 0.5;
@@ -245,7 +247,7 @@ export const MinecraftSkinCharacter = ({
   const thighScaleY = lerp(6.8 / 8.0, 1.0, sit);
   const shinY = 4.0 * MC_PX; // bottom ALWAYS anchored flush at y = 0.000m during sit/stand!
   const shinZ = lerp(0.0, 4.22 * MC_PX, sit);
-  const shinTiltX = Math.sin(sit * Math.PI) * -0.14; // slight natural forward shin lean mid-transition
+  const shinTiltX = Math.sin(sit * Math.PI) * -0.18; // natural forward shin angle during squat/rise
 
   return (
     <group
@@ -298,7 +300,7 @@ export const MinecraftSkinCharacter = ({
         </>
       ) : (
         /* Standing, Walking, Stopping & Turning Articulated Two-Segment Legs */
-        <group position={[0, pelvisY, 0]}>
+        <group position={[pelvisX, pelvisY, 0]} rotation={[0, pelvisYaw, 0]}>
           {/* Right Leg (-X) */}
           <group position={[-2.0 * MC_PX, 0, 0]} rotation={[p.thighR[0], p.thighR[1], p.thighR[2]]}>
             <mesh
@@ -342,7 +344,7 @@ export const MinecraftSkinCharacter = ({
       )}
 
       {/* Upper Body (Torso + Arms + Head flush on collar — ZERO exposed neck peg) */}
-      <group position={[0, pelvisY, 0]} rotation={[p.torso[0], p.torso[1], p.torso[2]]}>
+      <group position={[pelvisX, pelvisY, 0]} rotation={[p.torso[0], p.torso[1] + pelvisYaw * 0.35, p.torso[2]]}>
         <group position={[0, 6 * MC_PX, 0]}>
           <mesh geometry={geos.torsoBase} material={materials.base} castShadow receiveShadow />
           <mesh geometry={geos.torsoOverlay} material={materials.overlay} />

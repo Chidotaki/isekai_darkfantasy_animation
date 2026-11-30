@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const assert = require('node:assert/strict');
 const ts = require('typescript');
-const {Vector3} = require('three');
+const {Vector3, Quaternion} = require('three');
 const directory = path.resolve(__dirname, '../src/threejs/animation');
 require.extensions['.ts'] = (module, filename) => {
   assert.ok(filename.startsWith(directory + path.sep), 'Only local animation sources may be loaded');
@@ -23,6 +23,8 @@ for (const sample of [classmatePerformance, yuuPerformance]) {
     const performance = sample(frame / 30);
     const {pose, feet} = performance;
     expected.push(capture(performance));
+    assert.ok(pose.rotations.neck.angleTo(new Quaternion()) < 1e-8, 'Neck must remain quiet');
+    assert.ok(pose.rotations.head.angleTo(new Quaternion()) < .55, `Excessive independent head swivel at ${frame}`);
     if (previous) largestRootStep = Math.max(largestRootStep, new Vector3(...pose.root).distanceTo(new Vector3(...previous.pose.root)));
     if (previous) for (const joint of ['head','neck','torso']) {
       const delta = previous.pose.rotations[joint].angleTo(pose.rotations[joint]);

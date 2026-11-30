@@ -53,8 +53,8 @@ export function vectorTrack(keys: VecKey[], time: number, continuous = false): V
   // Cubic Hermite root path: shared tangents keep velocity continuous across footsteps.
   const prev = keys[Math.max(0, i - 2)], next = keys[Math.min(keys.length - 1, i + 1)];
   return a.value.map((value, axis) => {
-    const m0 = i === 1 ? 0 : (b.value[axis] - prev.value[axis]) / (b.time - prev.time);
-    const m1 = i === keys.length - 1 ? 0 : (next.value[axis] - a.value[axis]) / (next.time - a.time);
+    const m0 = i === 1 || a.value[axis] === prev.value[axis] || a.value[axis] === b.value[axis] ? 0 : (b.value[axis] - prev.value[axis]) / (b.time - prev.time);
+    const m1 = i === keys.length - 1 || b.value[axis] === next.value[axis] || a.value[axis] === b.value[axis] ? 0 : (next.value[axis] - a.value[axis]) / (next.time - a.time);
     return (2*t*t*t - 3*t*t + 1)*value + (t*t*t - 2*t*t + t)*dt*m0
       + (-2*t*t*t + 3*t*t)*b.value[axis] + (t*t*t - t*t)*dt*m1;
   }) as Vec;

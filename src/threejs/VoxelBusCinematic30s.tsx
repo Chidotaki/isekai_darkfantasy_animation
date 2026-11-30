@@ -6,8 +6,9 @@ import {ACESFilmicToneMapping, PerspectiveCamera} from 'three';
 import {BusInterior} from './BusInterior';
 import {BusLighting} from './BusLighting';
 import {RiggedVoxelCharacter} from './RiggedVoxelCharacter';
+import {CleanCharacterMaterials} from './CleanVoxelCharacter';
 import {VoxelResources} from './voxel';
-import {classmatePerformance, yuuPerformance} from './animation/busPerformance';
+import {kairyuPerformance, yuuPerformance} from './animation/busPerformance';
 import {beat, tuple, v, type Vec} from './animation/pose';
 
 type Shot = {start: number; end: number; name: string; position: Vec; target: Vec; fov: number; push?: Vec};
@@ -40,7 +41,7 @@ const CinematicCamera = ({time, gate}: {time: number; gate: boolean}) => {
 const ContinuousBusScene = ({time}: {time: number}) => <>
   <BusInterior cinematic/>
   <RiggedVoxelCharacter character="yuu" performance={yuuPerformance(time)}/>
-  <RiggedVoxelCharacter character="classmate" performance={classmatePerformance(time)}/>
+  <RiggedVoxelCharacter character="kairyu" performance={kairyuPerformance(time)}/>
 </>;
 
 const Cinematic = ({gate = false}: {gate?: boolean}) => {
@@ -54,7 +55,7 @@ const Cinematic = ({gate = false}: {gate?: boolean}) => {
       frameloop="demand" shadows="percentage" camera={{fov:42,near:.05,far:90,position:[.72,1.29,2.4]}}
       gl={{antialias:true,alpha:false,toneMapping:ACESFilmicToneMapping,toneMappingExposure:1.15}}>
       <BusLighting/>
-      <VoxelResources><ContinuousBusScene time={time}/></VoxelResources>
+      <VoxelResources><CleanCharacterMaterials><ContinuousBusScene time={time}/></CleanCharacterMaterials></VoxelResources>
       <CinematicCamera time={time} gate={gate}/>
     </ThreeCanvas>
   </AbsoluteFill>;

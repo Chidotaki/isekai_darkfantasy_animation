@@ -1,5 +1,6 @@
 import {useCurrentFrame, useVideoConfig} from 'remotion';
 import {Block} from './voxel';
+import {CleanHead, CleanJacket} from './CleanVoxelCharacter';
 import {beat, vectorTrack} from './animation/pose';
 import {blinkAt} from './animation/busPerformance';
 
@@ -66,10 +67,15 @@ const Student = ({x, z, variant, cinematic = false}: {x: number; z: number; vari
   const pitch = [.07, .12, .32, .04, .18][variant];
   return <group name="Background classmate" position={[x, 0, z]}>
     <Block at={[0, .55, .16]} size={[.34, .14, .41]} surface="trousers"/>
+    {cinematic ? <group position={[0,.608,0]}><CleanJacket/>
+      <Block at={[0,.414,0]} size={[.13,.045,.13]} surface="skin"/>
+    </group> : <>
     <Block at={[0, .81, 0]} size={[.38, .43, .22]} surface="navy"/>
     <Block at={[0, .92, .118]} size={[.12, .18, .012]} surface="white"/>
     <Block at={[0, .91, .131]} size={[.032, .15, .012]} surface="tie"/>
+    </>}
     <group position={[0, 1.045 - (variant % 3) * .018, 0]} rotation={[pitch + motion * .013 + look[0], yaw + motion * .035 + look[1], motion * .012 + look[2]]}>
+      {cinematic ? <CleanHead identity={variant%2?'kairyu':'yuu'} blink={blink} gaze={variant%3-1}/> : <>
       <Block at={[0, 0, 0]} size={[.13, .08, .13]} surface="skinShade"/>
       <Block at={[0, .18, 0]} size={[.35, .33, .30]} surface="skin"/>
       <Block at={[0, .354, -.014]} size={[.38, .06, .33]} surface={hair}/>
@@ -84,7 +90,8 @@ const Student = ({x, z, variant, cinematic = false}: {x: number; z: number; vari
       </group>)}
       <Block at={[0, .149, .155]} size={[.025, .029, .018]} surface="skinLight"/>
       <Block at={[0, .101, .153]} size={[.043, .005, .004]} surface="skinShade" shadow={false}/>
-      {variant === 2 && <Block at={[0, .21, -.235]} size={[.16, .22, .14]} surface={hair}/>}
+      {variant === 2 && <Block at={[0, .21, -.235]} size={[.16, .22, .14]} surface={hair}/>}</>}
+
     </group>
     {[-1, 1].map(s => <group key={s} position={[s * .235, .99, 0]} rotation={[.14 + motion * .02 - (s===1 ? gesture*.28 : 0), 0, s * .05]}>
       <Block at={[0, -.18, 0]} size={[.11, .34, .13]} surface="navy"/>

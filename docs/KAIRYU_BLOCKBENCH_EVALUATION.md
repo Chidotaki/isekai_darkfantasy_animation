@@ -66,3 +66,28 @@
 **Adopt Blockbench (`free` Generic Model `.bbmodel` → `.glb` → Three.js `AnimationMixer`) as the primary authoring workflow for expressive character shots**, using:
 - **Blockbench 5.2.4 GUI** for human keyframe blocking, timing tweaks, and expressive upper-body acting/gestures.
 - **`.bbmodel` → `.glb` → Three.js + Remotion** as the standardized playback and video-rendering pipeline (keeping our existing Remotion + Three.js pipeline untouched).
+
+---
+
+## 5. V2 Visual Motion Correction — Controlled Upright Turn-Only Pass
+
+### What Was Corrected
+After reviewing the initial Blockbench vs. V5 comparison, we identified excessive knee crouching (`pelvisY` dropping to `11.42 px`) and forward torso lean (`3–4°`). We created a dedicated **2.6-second turn-only** animation ([kairyu-turn-only.bbmodel](file:///d:/AnimationEngineProject/out/threejs-voxel-poc/assets/blockbench/kairyu-turn-only.bbmodel) → [kairyu-turn-only.glb](file:///d:/AnimationEngineProject/out/threejs-voxel-poc/public/assets/voxel-models/kairyu-turn-only.glb)) via [build-kairyu-turn-only-bbmodel.mjs](file:///d:/AnimationEngineProject/out/threejs-voxel-poc/scripts/build-kairyu-turn-only-bbmodel.mjs):
+- **Upright posture restored:** `maxTorsoPitchDeg = 0.8°`, `maxStanceKneeDeg = 12.87°` (supporting leg stays nearly straight; no squat/hunch).
+- **Clear intentional footsteps:** Swing foot lifts `~0.68–0.72 px` (`~3.7 cm`), keeping `minFootYmm = -0.09 mm` (flush ground contact in side profile).
+- **Coordinated turn sequence:** Calm upright start → head & shoulders lead toward `+Z` → subtle weight shift onto Left → Right steps cleanly toward `+Z` → double-support transfer → Left repositions beside Right → calm upright settle.
+
+### Dual-Angle Turn-Only Previews (Local `out/motion-test/`, gitignored)
+- **Normal speed (3/4 + Side Profile, 1080p, 2.6s):** [kairyu-bb-turn-normal.mp4](file:///d:/AnimationEngineProject/out/threejs-voxel-poc/out/motion-test/kairyu-bb-turn-normal.mp4)
+- **Half speed (3/4 + Side Profile, 720p, 5.2s, 0.5×):** [kairyu-bb-turn-halfspeed.mp4](file:///d:/AnimationEngineProject/out/threejs-voxel-poc/out/motion-test/kairyu-bb-turn-halfspeed.mp4)
+- **Direct V5 vs. Blockbench V2 Comparison (720p, 2.6s):** [kairyu-bb-turn-vs-v5.mp4](file:///d:/AnimationEngineProject/out/threejs-voxel-poc/out/motion-test/kairyu-bb-turn-vs-v5.mp4)
+
+### Honest Ceiling & Comparison Against Dedicated Cinematic Animation Tools
+While V2 eliminates the crouch/hunch and reads cleanly in both 3/4 and side profile, **code-authored keyframes without live interactive GUI scrubbing hit a natural ceiling**: subtle ease-in/ease-out tangents, overlapping secondary motion, and organic timing are much harder to judge numerically than interactively at 30 FPS. Rather than continuing repeated numerical adjustments in scripts, here is the practical tool comparison:
+
+| Tool | Strengths | Limitations | When to Choose |
+|------|-----------|-------------|----------------|
+| **Blockbench 5.2.4 (Interactive GUI)** | Already installed, native Minecraft rig/UVs, fast timeline scrubbing, direct `.glb` export. | No built-in full-body FK/IK switching or physics center-of-mass solver; no native headless CLI. | **Immediate best choice for human-polished Minecraft locomotion, turns, and dialogue beats** (open `kairyu-turn-only.bbmodel` directly). |
+| **Blender (Dedicated Cinematic Tool)** | Full FK/IK rig with foot-lock constraints, F-Curve Graph Editor, Dope Sheet overlap, NLA blending, native `.glb` export into Three.js + Remotion. | Heavier setup; requires one-time clean Character V1 rig template in `.blend`. | **Recommended if future episodes require cinematic acting, multi-character interaction, or dark-fantasy combat.** |
+| **Cascadeur** | Physics-assisted center-of-mass, momentum, and ballistic arcs. | Extra external tool + retargeting overhead; unnecessary for calm dialogue/walking shots. | **Only for acrobatic/combat action sequences.** |
+

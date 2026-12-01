@@ -25,6 +25,11 @@ import {
   KairyuBlockbenchPreview,
   KairyuBlockbenchVsV5,
 } from './KairyuBlockbenchTest';
+import {
+  KairyuBlockbenchTurnHalfSpeed,
+  KairyuBlockbenchTurnNormal,
+  KairyuBlockbenchTurnVsV5,
+} from './KairyuBlockbenchTurnTest';
 
 const ThreeJsRoot = () => <>
   <Composition id="VoxelThreeJsTest" component={VoxelThreeJsTest} width={1920} height={1080} fps={30} durationInFrames={150}/>
@@ -47,6 +52,9 @@ const ThreeJsRoot = () => <>
   <Composition id="KairyuReferenceVsV5" component={KairyuReferenceVsV5} width={1280} height={720} fps={30} durationInFrames={75}/>
   <Composition id="KairyuBlockbenchPreview" component={KairyuBlockbenchPreview} width={1920} height={1080} fps={30} durationInFrames={168}/>
   <Composition id="KairyuBlockbenchVsV5" component={KairyuBlockbenchVsV5} width={1280} height={720} fps={30} durationInFrames={75}/>
+  <Composition id="KairyuBlockbenchTurnNormal" component={KairyuBlockbenchTurnNormal} width={1920} height={1080} fps={30} durationInFrames={78}/>
+  <Composition id="KairyuBlockbenchTurnHalfSpeed" component={KairyuBlockbenchTurnHalfSpeed} width={1280} height={720} fps={30} durationInFrames={156}/>
+  <Composition id="KairyuBlockbenchTurnVsV5" component={KairyuBlockbenchTurnVsV5} width={1280} height={720} fps={30} durationInFrames={78}/>
 </>;
 
 registerRoot(ThreeJsRoot);

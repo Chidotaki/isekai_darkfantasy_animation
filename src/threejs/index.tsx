@@ -30,6 +30,10 @@ import {
   KairyuBlockbenchTurnNormal,
   KairyuBlockbenchTurnVsV5,
 } from './KairyuBlockbenchTurnTest';
+import {
+  KairyuRetargetNormal,
+  KairyuRetargetVsProcedural,
+} from './KairyuRetargetTest';
 
 const ThreeJsRoot = () => <>
   <Composition id="VoxelThreeJsTest" component={VoxelThreeJsTest} width={1920} height={1080} fps={30} durationInFrames={150}/>
@@ -55,6 +59,8 @@ const ThreeJsRoot = () => <>
   <Composition id="KairyuBlockbenchTurnNormal" component={KairyuBlockbenchTurnNormal} width={1920} height={1080} fps={30} durationInFrames={78}/>
   <Composition id="KairyuBlockbenchTurnHalfSpeed" component={KairyuBlockbenchTurnHalfSpeed} width={1280} height={720} fps={30} durationInFrames={156}/>
   <Composition id="KairyuBlockbenchTurnVsV5" component={KairyuBlockbenchTurnVsV5} width={1280} height={720} fps={30} durationInFrames={78}/>
+  <Composition id="KairyuRetargetNormal" component={KairyuRetargetNormal} width={1920} height={1080} fps={30} durationInFrames={90}/>
+  <Composition id="KairyuRetargetVsProcedural" component={KairyuRetargetVsProcedural} width={1280} height={720} fps={30} durationInFrames={90}/>
 </>;
 
 registerRoot(ThreeJsRoot);

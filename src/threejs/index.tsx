@@ -8,6 +8,12 @@ import {
   VoxelCharacterMotionTest,
   YuuSitStandClip,
 } from './VoxelCharacterMotionTest';
+import {
+  KairyuTurnDebug,
+  KairyuTurnHalfSpeed,
+  KairyuTurnNormal,
+  KairyuTurnV4vsV5,
+} from './KairyuSteppingTurnTest';
 
 const ThreeJsRoot = () => <>
   <Composition id="VoxelThreeJsTest" component={VoxelThreeJsTest} width={1920} height={1080} fps={30} durationInFrames={150}/>
@@ -19,6 +25,10 @@ const ThreeJsRoot = () => <>
   <Composition id="KairyuWalkTurnClip" component={KairyuWalkTurnClip} width={1280} height={720} fps={30} durationInFrames={120}/>
   <Composition id="KairyuWalkTurnDebugClip" component={KairyuWalkTurnDebugClip} width={1280} height={720} fps={30} durationInFrames={120}/>
   <Composition id="YuuSitStandClip" component={YuuSitStandClip} width={1280} height={720} fps={30} durationInFrames={120}/>
+  <Composition id="KairyuTurnNormal" component={KairyuTurnNormal} width={1280} height={720} fps={30} durationInFrames={75}/>
+  <Composition id="KairyuTurnHalfSpeed" component={KairyuTurnHalfSpeed} width={1280} height={720} fps={30} durationInFrames={150}/>
+  <Composition id="KairyuTurnDebug" component={KairyuTurnDebug} width={1280} height={720} fps={30} durationInFrames={75}/>
+  <Composition id="KairyuTurnV4vsV5" component={KairyuTurnV4vsV5} width={1280} height={720} fps={30} durationInFrames={75}/>
 </>;
 
 registerRoot(ThreeJsRoot);

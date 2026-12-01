@@ -21,6 +21,10 @@ import {
   KairyuReferenceMotionTest,
   KairyuReferenceVsV5,
 } from './KairyuReferenceMotionTest';
+import {
+  KairyuBlockbenchPreview,
+  KairyuBlockbenchVsV5,
+} from './KairyuBlockbenchTest';
 
 const ThreeJsRoot = () => <>
   <Composition id="VoxelThreeJsTest" component={VoxelThreeJsTest} width={1920} height={1080} fps={30} durationInFrames={150}/>
@@ -41,6 +45,8 @@ const ThreeJsRoot = () => <>
   <Composition id="KairyuReferenceMotionDebug" component={KairyuReferenceMotionDebug} width={1280} height={720} fps={30} durationInFrames={180}/>
   <Composition id="KairyuReferenceContactSheet" component={KairyuReferenceContactSheet} width={1920} height={1080} fps={30} durationInFrames={1}/>
   <Composition id="KairyuReferenceVsV5" component={KairyuReferenceVsV5} width={1280} height={720} fps={30} durationInFrames={75}/>
+  <Composition id="KairyuBlockbenchPreview" component={KairyuBlockbenchPreview} width={1920} height={1080} fps={30} durationInFrames={168}/>
+  <Composition id="KairyuBlockbenchVsV5" component={KairyuBlockbenchVsV5} width={1280} height={720} fps={30} durationInFrames={75}/>
 </>;
 
 registerRoot(ThreeJsRoot);

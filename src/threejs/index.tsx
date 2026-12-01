@@ -34,6 +34,12 @@ import {
   KairyuRetargetNormal,
   KairyuRetargetVsProcedural,
 } from './KairyuRetargetTest';
+import {
+  KairyuJogStopRetargetP2,
+  KairyuWalkRefinedP2,
+  RetargetPhase2Sheet,
+  YuuSitStandRetargetP2,
+} from './RetargetPhase2Tests';
 
 const ThreeJsRoot = () => <>
   <Composition id="VoxelThreeJsTest" component={VoxelThreeJsTest} width={1920} height={1080} fps={30} durationInFrames={150}/>
@@ -61,6 +67,10 @@ const ThreeJsRoot = () => <>
   <Composition id="KairyuBlockbenchTurnVsV5" component={KairyuBlockbenchTurnVsV5} width={1280} height={720} fps={30} durationInFrames={78}/>
   <Composition id="KairyuRetargetNormal" component={KairyuRetargetNormal} width={1920} height={1080} fps={30} durationInFrames={90}/>
   <Composition id="KairyuRetargetVsProcedural" component={KairyuRetargetVsProcedural} width={1280} height={720} fps={30} durationInFrames={90}/>
+  <Composition id="KairyuWalkRefinedP2" component={KairyuWalkRefinedP2} width={1920} height={1080} fps={30} durationInFrames={90}/>
+  <Composition id="YuuSitStandRetargetP2" component={YuuSitStandRetargetP2} width={1920} height={1080} fps={30} durationInFrames={120}/>
+  <Composition id="KairyuJogStopRetargetP2" component={KairyuJogStopRetargetP2} width={1920} height={1080} fps={30} durationInFrames={90}/>
+  <Composition id="RetargetPhase2Sheet" component={RetargetPhase2Sheet} width={1920} height={1080} fps={30} durationInFrames={1}/>
 </>;
 
 registerRoot(ThreeJsRoot);

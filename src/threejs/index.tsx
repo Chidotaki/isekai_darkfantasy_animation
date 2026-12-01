@@ -4,6 +4,7 @@ import {VoxelBusCinematic30s, VoxelRigMotionTest} from './VoxelBusCinematic30s';
 import {VoxelCharacterRedesignPreview, VoxelSeatedPosePreview} from './VoxelCharacterRedesignPreview';
 import {
   KairyuWalkTurnClip,
+  KairyuWalkTurnDebugClip,
   VoxelCharacterMotionTest,
   YuuSitStandClip,
 } from './VoxelCharacterMotionTest';
@@ -16,6 +17,7 @@ const ThreeJsRoot = () => <>
   <Composition id="VoxelSeatedPosePreview" component={VoxelSeatedPosePreview} width={1280} height={720} fps={30} durationInFrames={3}/>
   <Composition id="VoxelCharacterMotionTest" component={VoxelCharacterMotionTest} width={1920} height={1080} fps={30} durationInFrames={300}/>
   <Composition id="KairyuWalkTurnClip" component={KairyuWalkTurnClip} width={1280} height={720} fps={30} durationInFrames={120}/>
+  <Composition id="KairyuWalkTurnDebugClip" component={KairyuWalkTurnDebugClip} width={1280} height={720} fps={30} durationInFrames={120}/>
   <Composition id="YuuSitStandClip" component={YuuSitStandClip} width={1280} height={720} fps={30} durationInFrames={120}/>
 </>;
 

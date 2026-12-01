@@ -5,6 +5,7 @@ import {AbsoluteFill, useCurrentFrame, useVideoConfig} from 'remotion';
 import {DataTexture, NearestFilter, RepeatWrapping, RGBAFormat, SRGBColorSpace} from 'three';
 import {
   chairFrontStandPos,
+  computeFootTelemetry,
   idleStandingV1,
   sitDownV1,
   sitIdleV1,
@@ -234,44 +235,44 @@ export const VoxelCharacterMotionTest = () => {
   );
 };
 
+function evaluateKairyuWalkTurn4s(t: number): MinecraftCharacterPose {
+  const startPos: Vec3 = [-0.80, 0, 0.0];
+  const stopPos: Vec3 = [0.60, 0, 0.0]; // 1.40m across 5 restrained steps = 0.28m/step
+  const endYaw = 0.22;
+  const finalPos = turnFinalPos('tachibana-kairyu', stopPos, Math.PI / 2, endYaw);
+
+  if (t < 0.18) return idleStandingV1('tachibana-kairyu', t, startPos, Math.PI / 2);
+  if (t < 2.40) {
+    return walkSegmentV1('tachibana-kairyu', t, {
+      startPos,
+      endPos: stopPos,
+      startTime: 0.18,
+      endTime: 2.40,
+      yaw: Math.PI / 2,
+      steps: 5,
+    });
+  }
+  if (t < 3.80) {
+    return stopAndTurnV1('tachibana-kairyu', t, {
+      pos: stopPos,
+      startYaw: Math.PI / 2,
+      endYaw,
+      startTime: 2.40,
+      endTime: 3.80,
+    });
+  }
+  return idleStandingV1('tachibana-kairyu', t, finalPos, endYaw);
+}
+
 /**
- * Focused 4.0s diagnostic test (120 frames @ 30 FPS):
- * FIXED 3/4 camera — Kairyu walks 4 foot-planted steps + closing step, stops, and executes
- * a two-step planted-foot pivot turn. Zero camera movement; full body stays in frame.
+ * Clean 4.0s diagnostic test (120 frames @ 30 FPS):
+ * FIXED 3/4 camera — NO debug markers. Full body stays in frame throughout.
  */
 export const KairyuWalkTurnClip = () => {
   const frame = useCurrentFrame();
   const {fps, width, height} = useVideoConfig();
-  const t = frame / fps;
+  const pose = evaluateKairyuWalkTurn4s(frame / fps);
 
-  const startPos: Vec3 = [-0.80, 0, 0.0];
-  const stopPos: Vec3 = [0.60, 0, 0.0];
-  const endYaw = 0.22;
-  const finalPos = turnFinalPos('tachibana-kairyu', stopPos, Math.PI / 2, endYaw);
-
-  const pose =
-    t < 0.20
-      ? idleStandingV1('tachibana-kairyu', t, startPos, Math.PI / 2)
-      : t < 2.35
-        ? walkSegmentV1('tachibana-kairyu', t, {
-            startPos,
-            endPos: stopPos,
-            startTime: 0.20,
-            endTime: 2.35,
-            yaw: Math.PI / 2,
-            steps: 4,
-          })
-        : t < 3.75
-          ? stopAndTurnV1('tachibana-kairyu', t, {
-              pos: stopPos,
-              startYaw: Math.PI / 2,
-              endYaw,
-              startTime: 2.35,
-              endTime: 3.75,
-            })
-          : idleStandingV1('tachibana-kairyu', t, finalPos, endYaw);
-
-  // FIXED 3/4 diagnostic camera — no tracking, no cuts, entire body + floor grid visible
   const camPos: Vec3 = [0.95, 1.38, 4.55];
   const lookAt: Vec3 = [-0.05, 0.80, 0.0];
 
@@ -286,6 +287,73 @@ export const KairyuWalkTurnClip = () => {
         <StudioStageAndCamera camPos={camPos} lookAt={lookAt} />
         <MinecraftSkinCharacter character="tachibana-kairyu" pose={pose} />
       </ThreeCanvas>
+    </AbsoluteFill>
+  );
+};
+
+/**
+ * Separate DEBUG preview (not the final video): overlays ground foot-contact markers
+ * (green = planted Right foot, cyan = planted Left foot, dim gray = swing) and root trajectory.
+ */
+export const KairyuWalkTurnDebugClip = () => {
+  const frame = useCurrentFrame();
+  const {fps, width, height} = useVideoConfig();
+  const t = frame / fps;
+  const pose = evaluateKairyuWalkTurn4s(t);
+  const foot = computeFootTelemetry('tachibana-kairyu', pose);
+
+  const camPos: Vec3 = [0.95, 1.38, 4.55];
+  const lookAt: Vec3 = [-0.05, 0.80, 0.0];
+
+  const rPlanted = foot.planted === 'both' || foot.planted === 'right';
+  const lPlanted = foot.planted === 'both' || foot.planted === 'left';
+
+  return (
+    <AbsoluteFill style={{backgroundColor: '#2a303a'}}>
+      <ThreeCanvas
+        width={width}
+        height={height}
+        shadows
+        camera={{position: [camPos[0], camPos[1], camPos[2]], fov: 30, near: 0.1, far: 30}}
+      >
+        <StudioStageAndCamera camPos={camPos} lookAt={lookAt} />
+        {/* Root path line on floor */}
+        <mesh position={[-0.10, 0.003, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+          <planeGeometry args={[1.45, 0.018]} />
+          <meshBasicMaterial color="#e6b84c" />
+        </mesh>
+        {/* Root ground projection dot */}
+        <mesh position={[pose.root[0], 0.005, pose.root[2]]} rotation={[-Math.PI / 2, 0, 0]}>
+          <circleGeometry args={[0.045, 16]} />
+          <meshBasicMaterial color="#ffcf4d" />
+        </mesh>
+        {/* Right foot contact marker */}
+        <mesh position={[foot.footR[0], 0.006, foot.footR[2]]} rotation={[-Math.PI / 2, 0, 0]}>
+          <ringGeometry args={[0.065, 0.105, 20]} />
+          <meshBasicMaterial color={rPlanted ? '#3be37a' : '#5e6b78'} />
+        </mesh>
+        {/* Left foot contact marker */}
+        <mesh position={[foot.footL[0], 0.006, foot.footL[2]]} rotation={[-Math.PI / 2, 0, 0]}>
+          <ringGeometry args={[0.065, 0.105, 20]} />
+          <meshBasicMaterial color={lPlanted ? '#38d9f5' : '#5e6b78'} />
+        </mesh>
+        <MinecraftSkinCharacter character="tachibana-kairyu" pose={pose} />
+      </ThreeCanvas>
+      <div
+        style={{
+          position: 'absolute',
+          top: 20,
+          left: 28,
+          fontFamily: 'Consolas, monospace',
+          fontSize: 16,
+          color: '#dce5f0',
+          background: 'rgba(20,25,33,0.72)',
+          padding: '6px 12px',
+          borderRadius: 6,
+        }}
+      >
+        DEBUG · t={t.toFixed(2)}s · planted={foot.planted} · yaw={(pose.yaw * 57.3).toFixed(0)}°
+      </div>
     </AbsoluteFill>
   );
 };

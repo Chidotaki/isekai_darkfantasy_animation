@@ -65,12 +65,12 @@ export function idleStandingV1(
 }
 
 /**
- * 2. V3 World-Space Foot-Planted Walk Solver:
- *    - Solves stance thigh angle directly from `asin((rootDist - plantedFootDist) / legLen)`
- *      so every planted foot stays STATIONARY in world space during its contact phase.
- *    - Computes exact inverted-pendulum pelvis drop `legLen * (cos(theta) - 1)` so planted
- *      feet never sink or float.
- *    - Includes a natural deceleration closing step so stopping never freezes mid-stride.
+ * 2. V4 Explicit Contact / Swing Walk Solver:
+ *    - Restrained step length (~0.28m/step, max +/-0.22 rad) — no exaggerated pendulum swing.
+ *    - Supporting leg stays straight (`stanceKnee = 0`) with exact `asin((rootDist - footDist) / legLen)`
+ *      so the planted foot is mathematically stationary in world space during stance.
+ *    - Explicit double-support transfer (0..0.12) + clean concealed-knee swing (0.12..0.92).
+ *    - Subtle upper-body lateral weight shift & shoulder counter-rotation without sliding feet.
  */
 export function walkSegmentV1(
   character: CharacterV1Id,
@@ -84,7 +84,7 @@ export function walkSegmentV1(
     steps?: number;
   },
 ): MinecraftCharacterPose {
-  const {startPos, endPos, startTime, endTime, yaw, steps = 4} = opts;
+  const {startPos, endPos, startTime, endTime, yaw, steps = 5} = opts;
   const dur = Math.max(0.01, endTime - startTime);
   const u = clamp01((time - startTime) / dur);
 
@@ -95,19 +95,19 @@ export function walkSegmentV1(
   const dirZ = totalDist > 1e-5 ? dzTotal / totalDist : Math.cos(yaw);
 
   const charScale = CHARACTER_V1_LOCK.characters[character].scale;
-  const legLen = 12.0 * MC_PX * charScale; // ~0.6365m for Kairyu
+  const legLen = 12.0 * MC_PX * charScale;
 
-  // Total step slots = `steps` full strides + 1 short closing step to bring trailing foot square
+  // `steps` full strides + 1 short deceleration closing step
   const totalSlots = steps + 1;
   const stepDist = totalDist / steps;
 
-  // Map normalized time u -> continuous slot progress (ease in on step 0, decelerate on closing step)
+  // Smooth acceleration on step 0, steady rhythm, clear deceleration on final + closing step
   const slotTime = evalTrack(
     [
       [0.0, 0.0],
-      [0.18, 0.85],
-      [0.78, steps - 0.15],
-      [0.92, steps + 0.65],
+      [0.16, 0.78],
+      [0.74, steps - 0.25],
+      [0.90, steps + 0.62],
       [1.0, totalSlots],
     ],
     u,
@@ -115,19 +115,18 @@ export function walkSegmentV1(
   const slotIdx = Math.min(totalSlots - 1, Math.floor(slotTime));
   const s = clamp01(slotTime - slotIdx);
 
-  // Alternate swing leg: even slots swing Right foot, odd slots swing Left foot
   const rightSwings = slotIdx % 2 === 0;
   const isFirst = slotIdx === 0;
   const isClosing = slotIdx === steps;
 
-  // World distances (along walk axis) of stance foot (FIXED during this slot!) and swing foot
+  // Fixed world-space footprint of the supporting foot during this slot
   const stanceFootDist = isFirst ? 0 : isClosing ? totalDist : slotIdx * stepDist;
   const swingFromDist = isFirst ? 0 : (slotIdx - 1) * stepDist;
   const swingToDist = isClosing ? totalDist : Math.min(totalDist, (slotIdx + 1) * stepDist);
 
-  // Root advances smoothly across the planted stance foot
-  const rootFrom = isFirst ? 0 : isClosing ? totalDist - stepDist * 0.35 : (slotIdx - 0.35) * stepDist;
-  const rootTo = isClosing ? totalDist : Math.min(totalDist, (slotIdx + 0.65) * stepDist);
+  // Symmetric root travel across the planted foot (-0.5*stepDist -> +0.5*stepDist)
+  const rootFrom = isFirst ? 0 : isClosing ? totalDist - stepDist * 0.5 : (slotIdx - 0.5) * stepDist;
+  const rootTo = isClosing ? totalDist : Math.min(totalDist, (slotIdx + 0.5) * stepDist);
   const rootDist = lerp(rootFrom, rootTo, smoothstep(s));
 
   const root: Vec3 = [
@@ -136,71 +135,64 @@ export function walkSegmentV1(
     startPos[2] + dirZ * rootDist,
   ];
 
-  // EXACT stance-leg angle locking the planted foot at `stanceFootDist`!
-  // Positive thigh pitch moves foot backward (-Z local); negative moves foot forward (+Z local).
+  // EXACT supporting-leg angle: stanceKnee = 0 during contact so planted shoe NEVER slides!
   const stanceOffset = rootDist - stanceFootDist;
-  const stanceThigh = Math.asin(clamp(stanceOffset / legLen, -0.42, 0.42));
-  const stanceKnee = evalTrack(
-    [
-      [0.0, 0.05],
-      [0.20, 0.12], // Weight-load cushion
-      [0.55, 0.03], // Straight passing
-      [1.0, 0.06],
-    ],
-    s,
-  );
+  const stanceThigh = Math.asin(clamp(stanceOffset / legLen, -0.32, 0.32));
+  const stanceKnee = 0;
 
-  // Swing foot travels smoothly from `swingFromDist` to `swingToDist` with clear knee lift & reach
-  const swingFootDist = lerp(swingFromDist, swingToDist, smoothstep(s));
+  // Explicit contact (0..0.12) -> swing (0.12..0.90) -> contact (0.90..1.0)
+  const swingProgress = smoothstep((s - 0.12) / 0.78);
+  const swingFootDist = lerp(swingFromDist, swingToDist, swingProgress);
   const swingOffset = rootDist - swingFootDist;
-  const swingThighBase = Math.asin(clamp(swingOffset / legLen, -0.45, 0.45));
-  const swingLiftReach = evalTrack(
+  const swingThighBase = Math.asin(clamp(swingOffset / legLen, -0.34, 0.34));
+  const swingReach = evalTrack(
     [
       [0.0, 0.0],
-      [0.25, -0.06],
-      [0.65, -0.10], // Forward reach before heel contact
-      [0.92, -0.02],
+      [0.12, 0.0],
+      [0.45, -0.05],
+      [0.75, -0.07],
+      [0.92, 0.0],
       [1.0, 0.0],
     ],
     s,
   );
-  const swingThigh = swingThighBase + swingLiftReach;
+  const swingThigh = swingThighBase + swingReach;
   const swingKnee =
     evalTrack(
       [
-        [0.0, 0.08],  // Push-off
-        [0.28, 0.42], // Passing clearance lift (concealed)
-        [0.60, 0.36],
-        [0.88, 0.08], // Extending for heel contact
-        [1.0, 0.04],
+        [0.0, 0.0],   // Double-support contact
+        [0.12, 0.0],  // Toe-off start
+        [0.36, 0.32], // Restrained passing knee lift (concealed)
+        [0.64, 0.28],
+        [0.88, 0.02], // Extending cleanly for heel contact
+        [0.92, 0.0],  // Planted contact
+        [1.0, 0.0],
       ],
       s,
-    ) * (isClosing ? 0.65 : 1.0);
+    ) * (isClosing ? 0.6 : 1.0);
 
   const thighR = rightSwings ? swingThigh : stanceThigh;
   const thighL = rightSwings ? stanceThigh : swingThigh;
   const kneeR = rightSwings ? swingKnee : stanceKnee;
   const kneeL = rightSwings ? stanceKnee : swingKnee;
 
-  // Inverted-pendulum vertical pelvis height (keeps planted shoe sole flush on y = 0!)
-  const pendulumDrop = (legLen * (Math.cos(stanceThigh) - 1)) / charScale;
-  const weightDip = -Math.sin(s * Math.PI) * (isClosing ? 0.005 : 0.009);
-  const pelvisOffsetY = pendulumDrop + weightDip;
+  // Exact inverted-pendulum pelvis drop keeps planted shoe sole locked at y = 0.000m
+  const pelvisOffsetY = (legLen * (Math.cos(stanceThigh) - 1)) / charScale;
 
-  // Lateral weight shift onto the planted stance leg (+X = Left stance, -X = Right stance)
+  // Subtle upper-body lateral weight shift over the supporting leg (+X = Left, -X = Right)
   const stanceSide = rightSwings ? 1 : -1;
-  const swayEnvelope = Math.sin(s * Math.PI) * (isClosing ? 0.5 : 1.0);
-  const pelvisOffsetX = stanceSide * 0.026 * swayEnvelope;
+  const swayEnvelope = Math.sin(s * Math.PI) * (isClosing ? 0.45 : 1.0);
+  const pelvisOffsetX = stanceSide * 0.018 * swayEnvelope;
 
-  // Coordinated hip yaw, shoulder counter-rotation, torso lean, and restrained arm swing
-  const pelvisYaw = (thighL - thighR) * 0.22;
-  const torsoYaw = -pelvisYaw * 1.25;
-  const torsoRoll = -pelvisOffsetX * 1.3;
-  const moveAmp = Math.min(smoothstep(u / 0.12), smoothstep((1 - u) / 0.18));
-  const torsoPitch = 0.055 * moveAmp;
+  // Coordinated hip/shoulder counter-rotation & restrained arm swing
+  const moveAmp = Math.min(smoothstep(u / 0.14), smoothstep((1 - u) / 0.20));
+  const pelvisYaw = (thighL - thighR) * 0.18;
+  const torsoYaw = -pelvisYaw * 1.15;
+  const torsoRoll = -pelvisOffsetX * 1.1;
+  const torsoPitch = 0.045 * moveAmp;
 
-  const armR = 0.04 + thighL * 0.82;
-  const armL = 0.04 + thighR * 0.82;
+  const armR = 0.04 + thighL * 0.78;
+  const armL = 0.04 + thighR * 0.78;
 
   const base = standingPoseV1(character, root, yaw);
   return {
@@ -209,9 +201,9 @@ export function walkSegmentV1(
     pelvisOffsetX,
     pelvisYaw,
     torso: [torsoPitch, torsoYaw, torsoRoll],
-    head: [-0.025 * moveAmp, -torsoYaw * 0.55, -torsoRoll * 0.4],
-    armR: [armR, 0, 0.07],
-    armL: [armL, 0, -0.07],
+    head: [-0.02 * moveAmp, -torsoYaw * 0.55, -torsoRoll * 0.35],
+    armR: [armR, 0, 0.06],
+    armL: [armL, 0, -0.06],
     thighR: [thighR, 0, 0],
     thighL: [thighL, 0, 0],
     kneeR,
@@ -220,14 +212,15 @@ export function walkSegmentV1(
 }
 
 /**
- * 3 & 4. V3 True Planted-Foot Pivot Turn:
- *    - Never rotates uniformly around the center root!
- *    - Stage 1 (0..0.28): Head & shoulders anticipate BEFORE feet move.
- *    - Stage 2 (0.28..0.64): Right foot stays FIXED in world space as the pivot anchor while
- *      root orbits around it and Left foot lifts & steps into the new heading.
- *    - Stage 3 (0.64..0.94): Left foot becomes the FIXED world-space anchor while Right foot
- *      lifts & squares up beside it.
- *    - Stage 4 (0.94..1.0): Clean balanced standing settle.
+ * 3 & 4. V4 True Stepping Turn (eliminates central-pivot spinning):
+ *    - 0.00..0.14: Brief deceleration settle with both feet planted stationary.
+ *    - 0.14..0.34: Head & upper torso rotate toward the new direction while feet stay planted.
+ *    - 0.32..0.64: Right foot stays FIXED as supporting foot; free Left foot lifts and
+ *      VISIBLY STEPS OUT & AROUND (yaw + forward/outward placement) into the new direction
+ *      as weight shifts onto it.
+ *    - 0.64..0.90: Left foot stays FIXED on its new spot; Right foot lifts and performs a
+ *      small corrective step to square up cleanly.
+ *    - 0.90..1.00: Balanced final standing settle.
  */
 export function stopAndTurnV1(
   character: CharacterV1Id,
@@ -246,85 +239,91 @@ export function stopAndTurnV1(
   const dir = Math.sign(deltaYaw) || 1;
 
   const charScale = CHARACTER_V1_LOCK.characters[character].scale;
-  const footHalfW = 2.0 * MC_PX * charScale; // ~0.106m from center to each foot
+  const footHalfW = 2.0 * MC_PX * charScale;
 
-  const midYaw = lerp(startYaw, endYaw, 0.65);
+  // Step 1 turns 55% around fixed Right foot; Step 2 completes remaining 45% around fixed Left foot
+  const midYaw = lerp(startYaw, endYaw, 0.55);
 
-  // World position of Right foot (-X local) at startYaw:
-  // Local (-footHalfW, 0, 0) rotated by yaw -> (-cos(yaw)*footHalfW, 0, +sin(yaw)*footHalfW)
   const pivotRX = pos[0] - Math.cos(startYaw) * footHalfW;
   const pivotRZ = pos[2] + Math.sin(startYaw) * footHalfW;
 
-  // Root at end of Step 1 (after orbiting around fixed Right foot to midYaw):
   const midRootX = pivotRX + Math.cos(midYaw) * footHalfW;
   const midRootZ = pivotRZ - Math.sin(midYaw) * footHalfW;
 
-  // World position of Left foot (+X local) when it plants at midYaw:
   const pivotLX = midRootX + Math.cos(midYaw) * footHalfW;
   const pivotLZ = midRootZ - Math.sin(midYaw) * footHalfW;
+
+  const endRootX = pivotLX - Math.cos(endYaw) * footHalfW;
+  const endRootZ = pivotLZ + Math.sin(endYaw) * footHalfW;
 
   let yaw = startYaw;
   let rootX = pos[0];
   let rootZ = pos[2];
 
-  if (u < 0.28) {
+  if (u < 0.36) {
+    // Feet stay 100% stationary during settle + head/torso anticipation + initial free-foot lift
     yaw = startYaw;
     rootX = pos[0];
     rootZ = pos[2];
   } else if (u < 0.64) {
-    // Step 1: orbit cleanly around FIXED Right foot
-    const s1 = smoothstep((u - 0.28) / 0.36);
+    // Weight transfers as hips pivot around FIXED Right supporting foot
+    const s1 = smoothstep((u - 0.36) / 0.28);
     yaw = lerp(startYaw, midYaw, s1);
     rootX = pivotRX + Math.cos(yaw) * footHalfW;
     rootZ = pivotRZ - Math.sin(yaw) * footHalfW;
-  } else if (u < 0.94) {
-    // Step 2: orbit cleanly around FIXED Left foot
-    const s2 = smoothstep((u - 0.64) / 0.30);
+  } else if (u < 0.90) {
+    // Corrective step: hips finish aligning around FIXED Left supporting foot
+    const s2 = smoothstep((u - 0.64) / 0.26);
     yaw = lerp(midYaw, endYaw, s2);
     rootX = pivotLX - Math.cos(yaw) * footHalfW;
     rootZ = pivotLZ + Math.sin(yaw) * footHalfW;
   } else {
     yaw = endYaw;
-    rootX = pivotLX - Math.cos(endYaw) * footHalfW;
-    rootZ = pivotLZ + Math.sin(endYaw) * footHalfW;
+    rootX = endRootX;
+    rootZ = endRootZ;
   }
 
-  // Head clearly anticipates first, then shoulders follow, then hips catch up
+  // Head anticipates clearly BEFORE hips move, then smoothly aligns
   const headLead =
     evalTrack(
       [
         [0.0, 0.0],
-        [0.24, 0.46],
-        [0.50, 0.30],
-        [0.78, 0.10],
+        [0.12, 0.0],
+        [0.30, 0.44],
+        [0.56, 0.26],
+        [0.82, 0.06],
         [1.0, 0.0],
       ],
       u,
     ) * dir;
 
+  // Upper torso follows head and leads the pelvis
   const torsoLead =
     evalTrack(
       [
         [0.0, 0.0],
-        [0.14, 0.06],
-        [0.32, 0.26],
-        [0.66, 0.12],
-        [0.92, 0.0],
+        [0.16, 0.0],
+        [0.34, 0.24],
+        [0.64, 0.12],
+        [0.88, 0.0],
         [1.0, 0.0],
       ],
       u,
     ) * dir;
 
-  const stepL = Math.sin(clamp01((u - 0.28) / 0.36) * Math.PI);
-  const stepR = Math.sin(clamp01((u - 0.64) / 0.30) * Math.PI);
+  // Free Left leg lifts and visibly steps OUT & AROUND into the new direction (0.30..0.64)
+  const stepL = Math.sin(clamp01((u - 0.30) / 0.34) * Math.PI);
+  // Corrective Right leg lifts and steps cleanly beside the Left foot (0.64..0.90)
+  const stepR = Math.sin(clamp01((u - 0.64) / 0.26) * Math.PI);
 
+  // Upper-body weight shift over supporting foot (does NOT slide planted feet!)
   const weightShiftX = evalTrack(
     [
       [0.0, 0.0],
-      [0.24, -0.036], // Shift weight squarely onto Right pivot foot
-      [0.58, -0.026],
-      [0.68, 0.030],  // Shift weight squarely onto Left pivot foot
-      [0.90, 0.014],
+      [0.28, -0.022], // Weight over planted Right supporting foot
+      [0.58, -0.012],
+      [0.68, 0.022],  // Weight transfers onto newly planted Left foot
+      [0.88, 0.008],
       [1.0, 0.0],
     ],
     u,
@@ -332,13 +331,12 @@ export function stopAndTurnV1(
 
   const pelvisBob = evalTrack(
     [
-      [0.0, -0.008],
-      [0.14, 0.0],
-      [0.30, -0.014], // Load right pivot foot
-      [0.46, 0.006],  // Passing step 1
-      [0.64, -0.014], // Plant left foot
-      [0.79, 0.005],  // Passing step 2
-      [0.94, -0.006], // Settle
+      [0.0, 0.0],
+      [0.28, -0.010], // Subtle load onto Right supporting foot
+      [0.48, 0.004],  // Left step passing
+      [0.64, -0.010], // Left foot plant & weight transfer
+      [0.77, 0.004],  // Right corrective step passing
+      [0.90, -0.005], // Final plant settle
       [1.0, 0.0],
     ],
     u,
@@ -350,14 +348,15 @@ export function stopAndTurnV1(
     pelvisOffsetY: pelvisBob,
     pelvisOffsetX: weightShiftX,
     pelvisYaw: 0,
-    torso: [0.035 * (stepL + stepR), torsoLead, -weightShiftX * 1.15],
+    torso: [0.025 * (stepL + stepR), torsoLead, -weightShiftX * 1.1],
     head: [-0.01, headLead, 0],
-    armR: [0.04 + stepL * 0.16 - stepR * 0.12, 0, 0.08],
-    armL: [0.04 - stepL * 0.14 + stepR * 0.12, 0, -0.08],
-    thighR: [-stepR * 0.26, 0, 0],
-    thighL: [-stepL * 0.30, 0, 0],
-    kneeR: stepR * 0.34,
-    kneeL: stepL * 0.40,
+    armR: [0.04 + stepL * 0.14 - stepR * 0.10, 0, 0.07],
+    armL: [0.04 - stepL * 0.12 + stepR * 0.10, 0, -0.07],
+    // Free foot visibly opens/turns toward the new heading while stepping!
+    thighR: [-stepR * 0.20, stepR * 0.18 * -dir, -stepR * 0.05],
+    thighL: [-stepL * 0.24, stepL * 0.28 * dir, stepL * 0.08],
+    kneeR: stepR * 0.28,
+    kneeL: stepL * 0.34,
   };
 }
 
@@ -370,7 +369,7 @@ export function turnFinalPos(
 ): Vec3 {
   const charScale = CHARACTER_V1_LOCK.characters[character].scale;
   const footHalfW = 2.0 * MC_PX * charScale;
-  const midYaw = lerp(startYaw, endYaw, 0.65);
+  const midYaw = lerp(startYaw, endYaw, 0.55);
   const pivotRX = pos[0] - Math.cos(startYaw) * footHalfW;
   const pivotRZ = pos[2] + Math.sin(startYaw) * footHalfW;
   const midRootX = pivotRX + Math.cos(midYaw) * footHalfW;
@@ -382,6 +381,41 @@ export function turnFinalPos(
     pos[1],
     pivotLZ + Math.sin(endYaw) * footHalfW,
   ];
+}
+
+export type FootContactTelemetry = {
+  readonly planted: 'both' | 'right' | 'left';
+  readonly footR: Vec3;
+  readonly footL: Vec3;
+};
+
+/** Computes exact world-space foot contact coordinates for optional debug verification overlays. */
+export function computeFootTelemetry(
+  character: CharacterV1Id,
+  pose: MinecraftCharacterPose,
+): FootContactTelemetry {
+  const charScale = CHARACTER_V1_LOCK.characters[character].scale;
+  const footHalfW = 2.0 * MC_PX * charScale;
+  const legLen = 12.0 * MC_PX * charScale;
+  const cosY = Math.cos(pose.yaw);
+  const sinY = Math.sin(pose.yaw);
+
+  const footLocalZ = (thighPitch: number) => -Math.sin(thighPitch) * legLen;
+  const toWorld = (lx: number, lz: number): Vec3 => [
+    pose.root[0] + lx * cosY + lz * sinY,
+    0.004,
+    pose.root[2] - lx * sinY + lz * cosY,
+  ];
+
+  const rLifted = pose.kneeR > 0.06;
+  const lLifted = pose.kneeL > 0.06;
+  const planted = !rLifted && !lLifted ? 'both' : rLifted ? 'left' : 'right';
+
+  return {
+    planted,
+    footR: toWorld(-footHalfW, footLocalZ(pose.thighR[0])),
+    footL: toWorld(footHalfW, footLocalZ(pose.thighL[0])),
+  };
 }
 
 /**

@@ -299,8 +299,9 @@ export const MinecraftSkinCharacter = ({
           </group>
         </>
       ) : (
-        /* Standing, Walking, Stopping & Turning Articulated Two-Segment Legs */
-        <group position={[pelvisX, pelvisY, 0]} rotation={[0, pelvisYaw, 0]}>
+        /* Standing, Walking, Stopping & Turning Articulated Two-Segment Legs
+         * Kept at local X = 0, yaw = 0 so upper-body weight shift never slides planted feet! */
+        <group position={[0, pelvisY, 0]}>
           {/* Right Leg (-X) */}
           <group position={[-2.0 * MC_PX, 0, 0]} rotation={[p.thighR[0], p.thighR[1], p.thighR[2]]}>
             <mesh

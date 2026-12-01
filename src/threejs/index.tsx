@@ -14,6 +14,13 @@ import {
   KairyuTurnNormal,
   KairyuTurnV4vsV5,
 } from './KairyuSteppingTurnTest';
+import {
+  KairyuReferenceContactSheet,
+  KairyuReferenceMotionDebug,
+  KairyuReferenceMotionHalfSpeed,
+  KairyuReferenceMotionTest,
+  KairyuReferenceVsV5,
+} from './KairyuReferenceMotionTest';
 
 const ThreeJsRoot = () => <>
   <Composition id="VoxelThreeJsTest" component={VoxelThreeJsTest} width={1920} height={1080} fps={30} durationInFrames={150}/>
@@ -29,6 +36,11 @@ const ThreeJsRoot = () => <>
   <Composition id="KairyuTurnHalfSpeed" component={KairyuTurnHalfSpeed} width={1280} height={720} fps={30} durationInFrames={150}/>
   <Composition id="KairyuTurnDebug" component={KairyuTurnDebug} width={1280} height={720} fps={30} durationInFrames={75}/>
   <Composition id="KairyuTurnV4vsV5" component={KairyuTurnV4vsV5} width={1280} height={720} fps={30} durationInFrames={75}/>
+  <Composition id="KairyuReferenceMotionTest" component={KairyuReferenceMotionTest} width={1920} height={1080} fps={30} durationInFrames={180}/>
+  <Composition id="KairyuReferenceMotionHalfSpeed" component={KairyuReferenceMotionHalfSpeed} width={1280} height={720} fps={30} durationInFrames={360}/>
+  <Composition id="KairyuReferenceMotionDebug" component={KairyuReferenceMotionDebug} width={1280} height={720} fps={30} durationInFrames={180}/>
+  <Composition id="KairyuReferenceContactSheet" component={KairyuReferenceContactSheet} width={1920} height={1080} fps={30} durationInFrames={1}/>
+  <Composition id="KairyuReferenceVsV5" component={KairyuReferenceVsV5} width={1280} height={720} fps={30} durationInFrames={75}/>
 </>;
 
 registerRoot(ThreeJsRoot);

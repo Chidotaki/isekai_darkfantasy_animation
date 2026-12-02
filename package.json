@@ -15,7 +15,12 @@
     "check": "tsc --noEmit",
     "check:production": "node scripts/check-production.cjs",
     "check:assets": "node scripts/check-assets.cjs",
-    "audio": "node scripts/make-audio.mjs"
+    "audio": "node scripts/make-audio.mjs",
+    "check:threejs-motion": "node scripts/check-threejs-motion.cjs",
+    "render:bus30:gate": "remotion render src/threejs/index.tsx VoxelRigMotionTest out/threejs-bus30/motion-gate.mp4 --codec=h264 --crf=18 --width=960 --height=540 --concurrency=1 --gl=angle --is-production=false",
+    "render:bus30:frames": "remotion render src/threejs/index.tsx VoxelBusCinematic30s out/threejs-bus30/frames --frames=45,270,390,480,570,630,690,810,885 --image-format=png --width=960 --height=540 --concurrency=1 --gl=angle --is-production=false",
+    "render:bus30:preview": "remotion render src/threejs/index.tsx VoxelBusCinematic30s out/threejs-bus30/preview.mp4 --codec=h264 --crf=20 --width=960 --height=540 --concurrency=1 --gl=angle --is-production=false",
+    "render:bus30": "remotion render src/threejs/index.tsx VoxelBusCinematic30s out/threejs-bus30/voxel-bus-cinematic-30s.mp4 --codec=h264 --crf=18 --concurrency=1 --gl=angle --is-production=false"
   },
   "dependencies": {
     "@react-three/fiber": "9.8.2",

@@ -40,6 +40,10 @@ import {
   RetargetPhase2Sheet,
   YuuSitStandRetargetP2,
 } from './RetargetPhase2Tests';
+import {
+  BusInteraction12s,
+  BusInteraction12sSheet,
+} from './BusInteraction12s';
 
 const ThreeJsRoot = () => <>
   <Composition id="VoxelThreeJsTest" component={VoxelThreeJsTest} width={1920} height={1080} fps={30} durationInFrames={150}/>
@@ -71,6 +75,9 @@ const ThreeJsRoot = () => <>
   <Composition id="YuuSitStandRetargetP2" component={YuuSitStandRetargetP2} width={1920} height={1080} fps={30} durationInFrames={120}/>
   <Composition id="KairyuJogStopRetargetP2" component={KairyuJogStopRetargetP2} width={1920} height={1080} fps={30} durationInFrames={90}/>
   <Composition id="RetargetPhase2Sheet" component={RetargetPhase2Sheet} width={1920} height={1080} fps={30} durationInFrames={1}/>
+  <Composition id="BusInteraction12sLowRes" component={BusInteraction12s} width={854} height={480} fps={30} durationInFrames={360}/>
+  <Composition id="BusInteraction12s" component={BusInteraction12s} width={1920} height={1080} fps={30} durationInFrames={360}/>
+  <Composition id="BusInteraction12sSheet" component={BusInteraction12sSheet} width={1920} height={1080} fps={30} durationInFrames={1}/>
 </>;
 
 registerRoot(ThreeJsRoot);

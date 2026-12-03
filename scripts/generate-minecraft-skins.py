@@ -264,6 +264,131 @@ def paint_yuu() -> Skin64:
     return s
 
 
+def paint_unnamed_classmate() -> Skin64:
+    """Distinct unnamed male classmate (NOT Kairyu) in locked Character Design V1 style."""
+    s = Skin64()
+
+    # Cool ash-sandy short hair, neutral slate-green eyes, school uniform with charcoal vest peek
+    skin_hi, skin_base, skin_sh, skin_dp = "#f2d8c0", "#e4c2a3", "#c9a282", "#ad8668"
+    hair_dp, hair_base, hair_mid, hair_hi = "#695d4e", "#8a7c68", "#a89882", "#c2b29b"
+    eye_sclera, eye_iris = "#f2f5f7", "#4a5f5a"
+    blazer_dp, blazer_base, blazer_hi = "#1a2536", "#25344d", "#344869"
+    vest_dp, vest_base = "#2d333d", "#3d4552"
+    shirt_hi, shirt_sh = "#f2f4f7", "#d5dce3"
+    tie_hi, tie_dp = "#8a2f3a", "#631f27"
+    pants_dp, pants_base, pants_hi = "#242a33", "#313845", "#404959"
+    shoe_dp, shoe_hi = "#1c1c21", "#31323b"
+
+    # === 1. HEAD BASE (8x8x8 at 0,0) ===
+    s.fill_box(0, 0, 8, 8, 8, hair_base, skin_sh, skin_base, hair_base, skin_base, skin_base)
+    s.rect(8, 0, 8, 8, hair_base)
+    s.rect(9, 1, 6, 4, hair_mid)
+    s.rect(10, 2, 3, 2, hair_hi)
+    s.rect(8, 6, 8, 2, hair_dp)
+
+    # Bottom of head (clean jaw shadow)
+    s.rect(16, 0, 8, 8, skin_sh)
+    s.rect(16, 0, 8, 2, hair_dp)
+    s.rect(17, 2, 6, 5, skin_dp)
+
+    # Front face (8,8,8,8): short neat parted bangs
+    s.rect(8, 8, 8, 2, hair_base)
+    s.rect(8, 8, 5, 1, hair_mid)
+    s.dot(10, 8, hair_hi)
+    s.dot(8, 10, hair_dp)
+    s.dot(15, 10, hair_dp)
+
+    # Subtle cheek contour
+    s.rect(8, 11, 1, 5, skin_sh)
+    s.rect(15, 11, 1, 5, skin_sh)
+    s.rect(9, 15, 6, 1, skin_sh)
+
+    # Eyebrows & neutral eyes
+    s.rect(9, 11, 2, 1, hair_dp)
+    s.rect(13, 11, 2, 1, hair_dp)
+    s.dot(9, 12, eye_sclera)
+    s.dot(10, 12, eye_iris)
+    s.dot(13, 12, eye_iris)
+    s.dot(14, 12, eye_sclera)
+    s.dot(9, 13, skin_hi)
+    s.dot(14, 13, skin_hi)
+    s.rect(11, 14, 2, 1, skin_sh)
+
+    # Sides & back of head
+    for sx in [0, 16]:
+        s.rect(sx, 8, 8, 3, hair_base)
+        s.rect(sx, 8, 8, 1, hair_mid)
+        s.rect(sx + (0 if sx == 0 else 5), 11, 3, 3, hair_dp)
+        s.rect(sx + (3 if sx == 0 else 0), 11, 5, 5, skin_base)
+        s.rect(sx + (3 if sx == 0 else 4), 15, 4, 1, skin_sh)
+    s.rect(24, 8, 8, 6, hair_base)
+    s.rect(25, 8, 6, 2, hair_mid)
+    s.rect(24, 13, 8, 2, hair_dp)
+    s.rect(24, 15, 8, 1, skin_sh)
+
+    # === 2. HEAD OVERLAY (32,0) — light short fringe ===
+    s.rect(40, 8, 8, 1, hair_mid)
+    s.dot(41, 9, hair_base)
+    s.dot(42, 9, hair_hi)
+    s.dot(46, 9, hair_base)
+
+    # === 3. TORSO (8x12x4 at 16,16) — buttoned navy blazer + charcoal vest V-neck ===
+    s.fill_box(16, 16, 8, 12, 4, blazer_hi, blazer_dp, blazer_base, blazer_base, blazer_base, blazer_dp)
+    s.rect(20, 20, 8, 12, blazer_base)
+    s.rect(20, 20, 1, 12, blazer_dp)
+    s.rect(27, 20, 1, 12, blazer_dp)
+    s.rect(22, 20, 4, 2, shirt_hi)
+    s.rect(23, 22, 2, 2, shirt_sh)
+    s.rect(22, 22, 1, 4, vest_base)
+    s.rect(25, 22, 1, 4, vest_base)
+    s.rect(23, 24, 2, 2, vest_dp)
+    s.rect(23, 20, 2, 1, tie_dp)
+    s.rect(23, 21, 2, 3, tie_hi)
+    s.dot(21, 21, blazer_hi)
+    s.dot(26, 21, blazer_hi)
+    s.rect(23, 26, 1, 5, blazer_dp)
+    s.dot(24, 27, blazer_hi)
+    s.rect(20, 31, 8, 1, blazer_dp)
+
+    # Back torso
+    s.rect(32, 20, 8, 12, blazer_base)
+    s.rect(33, 20, 6, 1, blazer_hi)
+    s.rect(32, 20, 1, 12, blazer_dp)
+    s.rect(39, 20, 1, 12, blazer_dp)
+    s.rect(35, 22, 2, 8, blazer_dp)
+    s.rect(32, 31, 8, 1, blazer_dp)
+
+    # Restrained jacket overlay
+    s.rect(21, 36, 1, 3, blazer_hi)
+    s.rect(26, 36, 1, 3, blazer_hi)
+    s.rect(20, 46, 8, 2, blazer_base)
+
+    # === 4. ARMS (4x12x4) ===
+    s.fill_box(40, 16, 4, 12, 4, blazer_hi, skin_sh, blazer_base, blazer_base, blazer_base, blazer_dp)
+    for fx in [40, 44, 48, 52]:
+        s.rect(fx, 20, 4, 1, blazer_hi)
+        s.rect(fx, 27, 4, 1, blazer_dp)
+        s.rect(fx, 28, 4, 1, shirt_sh)
+        s.rect(fx, 29, 4, 3, skin_base)
+        s.rect(fx, 31, 4, 1, skin_sh)
+    for fx in [40, 44, 48, 52]:
+        s.rect(fx, 42, 4, 2, blazer_base)
+    s.mirror_box_x(40, 16, 32, 48, 4, 12, 4)
+    s.mirror_box_x(40, 32, 48, 48, 4, 12, 4)
+
+    # === 5. LEGS (4x12x4) ===
+    s.fill_box(0, 16, 4, 12, 4, pants_dp, shoe_dp, pants_base, pants_base, pants_base, pants_dp)
+    for fx in [0, 4, 8, 12]:
+        s.rect(fx, 20, 4, 1, pants_dp)
+        s.rect(fx + 1, 21, 2, 8, pants_hi)
+        s.rect(fx, 29, 4, 1, pants_dp)
+        s.rect(fx, 30, 4, 2, shoe_dp)
+    s.rect(4, 30, 4, 1, shoe_hi)
+    s.mirror_box_x(0, 16, 16, 48, 4, 12, 4)
+
+    return s
+
+
 def paint_kairyu() -> Skin64:
     s = Skin64()
 
@@ -442,6 +567,131 @@ def paint_kairyu() -> Skin64:
     return s
 
 
+def paint_unnamed_classmate() -> Skin64:
+    """Distinct unnamed male classmate (NOT Kairyu) in locked Character Design V1 style."""
+    s = Skin64()
+
+    # Cool ash-sandy short hair, neutral slate-green eyes, school uniform with charcoal vest peek
+    skin_hi, skin_base, skin_sh, skin_dp = "#f2d8c0", "#e4c2a3", "#c9a282", "#ad8668"
+    hair_dp, hair_base, hair_mid, hair_hi = "#695d4e", "#8a7c68", "#a89882", "#c2b29b"
+    eye_sclera, eye_iris = "#f2f5f7", "#4a5f5a"
+    blazer_dp, blazer_base, blazer_hi = "#1a2536", "#25344d", "#344869"
+    vest_dp, vest_base = "#2d333d", "#3d4552"
+    shirt_hi, shirt_sh = "#f2f4f7", "#d5dce3"
+    tie_hi, tie_dp = "#8a2f3a", "#631f27"
+    pants_dp, pants_base, pants_hi = "#242a33", "#313845", "#404959"
+    shoe_dp, shoe_hi = "#1c1c21", "#31323b"
+
+    # === 1. HEAD BASE (8x8x8 at 0,0) ===
+    s.fill_box(0, 0, 8, 8, 8, hair_base, skin_sh, skin_base, hair_base, skin_base, skin_base)
+    s.rect(8, 0, 8, 8, hair_base)
+    s.rect(9, 1, 6, 4, hair_mid)
+    s.rect(10, 2, 3, 2, hair_hi)
+    s.rect(8, 6, 8, 2, hair_dp)
+
+    # Bottom of head (clean jaw shadow)
+    s.rect(16, 0, 8, 8, skin_sh)
+    s.rect(16, 0, 8, 2, hair_dp)
+    s.rect(17, 2, 6, 5, skin_dp)
+
+    # Front face (8,8,8,8): short neat parted bangs
+    s.rect(8, 8, 8, 2, hair_base)
+    s.rect(8, 8, 5, 1, hair_mid)
+    s.dot(10, 8, hair_hi)
+    s.dot(8, 10, hair_dp)
+    s.dot(15, 10, hair_dp)
+
+    # Subtle cheek contour
+    s.rect(8, 11, 1, 5, skin_sh)
+    s.rect(15, 11, 1, 5, skin_sh)
+    s.rect(9, 15, 6, 1, skin_sh)
+
+    # Eyebrows & neutral eyes
+    s.rect(9, 11, 2, 1, hair_dp)
+    s.rect(13, 11, 2, 1, hair_dp)
+    s.dot(9, 12, eye_sclera)
+    s.dot(10, 12, eye_iris)
+    s.dot(13, 12, eye_iris)
+    s.dot(14, 12, eye_sclera)
+    s.dot(9, 13, skin_hi)
+    s.dot(14, 13, skin_hi)
+    s.rect(11, 14, 2, 1, skin_sh)
+
+    # Sides & back of head
+    for sx in [0, 16]:
+        s.rect(sx, 8, 8, 3, hair_base)
+        s.rect(sx, 8, 8, 1, hair_mid)
+        s.rect(sx + (0 if sx == 0 else 5), 11, 3, 3, hair_dp)
+        s.rect(sx + (3 if sx == 0 else 0), 11, 5, 5, skin_base)
+        s.rect(sx + (3 if sx == 0 else 4), 15, 4, 1, skin_sh)
+    s.rect(24, 8, 8, 6, hair_base)
+    s.rect(25, 8, 6, 2, hair_mid)
+    s.rect(24, 13, 8, 2, hair_dp)
+    s.rect(24, 15, 8, 1, skin_sh)
+
+    # === 2. HEAD OVERLAY (32,0) — light short fringe ===
+    s.rect(40, 8, 8, 1, hair_mid)
+    s.dot(41, 9, hair_base)
+    s.dot(42, 9, hair_hi)
+    s.dot(46, 9, hair_base)
+
+    # === 3. TORSO (8x12x4 at 16,16) — buttoned navy blazer + charcoal vest V-neck ===
+    s.fill_box(16, 16, 8, 12, 4, blazer_hi, blazer_dp, blazer_base, blazer_base, blazer_base, blazer_dp)
+    s.rect(20, 20, 8, 12, blazer_base)
+    s.rect(20, 20, 1, 12, blazer_dp)
+    s.rect(27, 20, 1, 12, blazer_dp)
+    s.rect(22, 20, 4, 2, shirt_hi)
+    s.rect(23, 22, 2, 2, shirt_sh)
+    s.rect(22, 22, 1, 4, vest_base)
+    s.rect(25, 22, 1, 4, vest_base)
+    s.rect(23, 24, 2, 2, vest_dp)
+    s.rect(23, 20, 2, 1, tie_dp)
+    s.rect(23, 21, 2, 3, tie_hi)
+    s.dot(21, 21, blazer_hi)
+    s.dot(26, 21, blazer_hi)
+    s.rect(23, 26, 1, 5, blazer_dp)
+    s.dot(24, 27, blazer_hi)
+    s.rect(20, 31, 8, 1, blazer_dp)
+
+    # Back torso
+    s.rect(32, 20, 8, 12, blazer_base)
+    s.rect(33, 20, 6, 1, blazer_hi)
+    s.rect(32, 20, 1, 12, blazer_dp)
+    s.rect(39, 20, 1, 12, blazer_dp)
+    s.rect(35, 22, 2, 8, blazer_dp)
+    s.rect(32, 31, 8, 1, blazer_dp)
+
+    # Restrained jacket overlay
+    s.rect(21, 36, 1, 3, blazer_hi)
+    s.rect(26, 36, 1, 3, blazer_hi)
+    s.rect(20, 46, 8, 2, blazer_base)
+
+    # === 4. ARMS (4x12x4) ===
+    s.fill_box(40, 16, 4, 12, 4, blazer_hi, skin_sh, blazer_base, blazer_base, blazer_base, blazer_dp)
+    for fx in [40, 44, 48, 52]:
+        s.rect(fx, 20, 4, 1, blazer_hi)
+        s.rect(fx, 27, 4, 1, blazer_dp)
+        s.rect(fx, 28, 4, 1, shirt_sh)
+        s.rect(fx, 29, 4, 3, skin_base)
+        s.rect(fx, 31, 4, 1, skin_sh)
+    for fx in [40, 44, 48, 52]:
+        s.rect(fx, 42, 4, 2, blazer_base)
+    s.mirror_box_x(40, 16, 32, 48, 4, 12, 4)
+    s.mirror_box_x(40, 32, 48, 48, 4, 12, 4)
+
+    # === 5. LEGS (4x12x4) ===
+    s.fill_box(0, 16, 4, 12, 4, pants_dp, shoe_dp, pants_base, pants_base, pants_base, pants_dp)
+    for fx in [0, 4, 8, 12]:
+        s.rect(fx, 20, 4, 1, pants_dp)
+        s.rect(fx + 1, 21, 2, 8, pants_hi)
+        s.rect(fx, 29, 4, 1, pants_dp)
+        s.rect(fx, 30, 4, 2, shoe_dp)
+    s.rect(4, 30, 4, 1, shoe_hi)
+    s.mirror_box_x(0, 16, 16, 48, 4, 12, 4)
+
+    return s
+
+
 def validate_skin(img: Image.Image, name: str) -> None:
     assert img.size == (64, 64), f"{name}: expected 64x64, got {img.size}"
     assert img.mode == "RGBA", f"{name}: expected RGBA, got {img.mode}"
@@ -471,7 +721,11 @@ def validate_skin(img: Image.Image, name: str) -> None:
 
 def main() -> None:
     ts_entries: list[str] = []
-    for name, fn in [("asakura-yuu", paint_yuu), ("tachibana-kairyu", paint_kairyu)]:
+    for name, fn in [
+        ("asakura-yuu", paint_yuu),
+        ("tachibana-kairyu", paint_kairyu),
+        ("unnamed-classmate", paint_unnamed_classmate),
+    ]:
         skin = fn()
         validate_skin(skin.img, name)
         out_png = OUT_DIR / f"{name}.png"

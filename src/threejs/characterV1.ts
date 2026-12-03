@@ -7,7 +7,7 @@
  * floor plane is y = 0; +X is character's left, -X is character's right.
  */
 
-export type CharacterV1Id = 'asakura-yuu' | 'tachibana-kairyu';
+export type CharacterV1Id = 'asakura-yuu' | 'tachibana-kairyu' | 'unnamed-classmate';
 export type CharacterV1Stance = 'standing' | 'seated';
 export type Euler3 = readonly [number, number, number];
 export type Vec3 = readonly [number, number, number];
@@ -36,6 +36,13 @@ export const CHARACTER_V1_LOCK = {
       sha256: '3D5D84638568F19905F6579E50329DFD3D17FC9B02F784BEE3ED5EFD78868DB7',
       scale: 1.02,
       notes: 'Warm brown hair, hazel-brown eyes, open navy blazer over cream vest, open posture.',
+    },
+    'unnamed-classmate': {
+      displayName: 'Unnamed Classmate',
+      skinPath: 'assets/voxel-skins/unnamed-classmate.png',
+      sha256: '64DC6684A70FE3648BDE212750B0396BFE32C1C9023F539CACC5300E64ECA6B1',
+      scale: 1.01,
+      notes: 'Short ash-sandy hair, slate-green eyes, buttoned navy blazer with charcoal vest peek (distinct from Kairyu).',
     },
   },
 } as const;

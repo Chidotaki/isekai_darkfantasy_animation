@@ -145,71 +145,88 @@ const V1BackgroundStudent = ({
   const character: NpcStudentId = npcId ?? NPC_STUDENT_IDS[variant % NPC_STUDENT_IDS.length];
   const t = frame / fps;
 
-  // Distinct, non-synchronized subtle behaviors per seat (no repetitive crowd bobbing)
+  // Distinct, non-synchronized subtle behaviors per seat using long prime-like periods
+  // so 6s and 30s scenes stay naturally alive without repetitive crowd bobbing or synchronized loops.
   let headYaw = 0;
   let headPitch = 0.06;
   let torsoYaw = 0;
   let armR: readonly [number, number, number] = [-0.22, -0.04, 0.08];
   let armL: readonly [number, number, number] = [-0.14, 0.04, -0.08];
   let cues: FacialCue[] = [];
-  let speechCues: CharacterSpeechCue[] = [];
+  const speechCues: CharacterSpeechCue[] = [];
 
   if (variant === 0) {
-    // Row 2 window (NPC 01): quietly interacting with seatmate on his left (+X)
-    const listen = beat(t, 1.2, 2.2) * (1 - beat(t, 4.4, 5.4));
-    headYaw = 0.34 + 0.14 * listen;
-    headPitch = 0.04 + 0.06 * beat(t, 2.4, 2.8) * (1 - beat(t, 2.8, 3.3));
-    torsoYaw = 0.12;
+    // Row 2 window (NPC 01): quietly listening & occasionally nodding toward seatmate (+X), period 13s
+    const p = t % 13;
+    const listen = beat(p, 1.4, 2.5) * (1 - beat(p, 6.2, 7.6));
+    const nod = beat(p, 3.4, 3.85) * (1 - beat(p, 3.85, 4.4));
+    headYaw = 0.30 + 0.14 * listen;
+    headPitch = 0.05 + 0.07 * nod;
+    torsoYaw = 0.10 + 0.03 * listen;
     cues = [
-      {fromFrame: 30, toFrame: 110, preset: 'attentive', gaze: 'right'},
-      {fromFrame: 110, toFrame: 165, preset: 'subtle_smile', gaze: 'right'},
+      {fromFrame: 30, toFrame: 180, preset: 'attentive', gaze: 'right'},
+      {fromFrame: 180, toFrame: 310, preset: 'subtle_smile', gaze: 'right'},
+      {fromFrame: 460, toFrame: 660, preset: 'attentive', gaze: 'right'},
+      {fromFrame: 720, toFrame: 860, preset: 'subtle_smile', gaze: 'right'},
     ];
   } else if (variant === 1) {
-    // Row 2 aisle (NPC 02): quietly chatting toward seatmate (-X) with subtle hand/mouth motion
-    const speakWave = beat(t, 0.9, 1.6) * (1 - beat(t, 3.8, 4.6));
-    headYaw = -0.38 - 0.10 * speakWave;
+    // Row 2 aisle (NPC 02): quiet seated conversation toward seatmate (-X) with occasional small hand gesture, period 17s
+    const p = t % 17;
+    const gesture = beat(p, 1.2, 2.2) * (1 - beat(p, 5.2, 6.6));
+    const glanceAisle = beat(p, 10.4, 11.4) * (1 - beat(p, 13.0, 14.2));
+    headYaw = -0.36 - 0.08 * gesture + 0.24 * glanceAisle;
     headPitch = 0.05;
-    torsoYaw = -0.14;
-    armR = [-0.24 - 0.18 * speakWave, 0.08, 0.10];
+    torsoYaw = -0.12;
+    armR = [-0.24 - 0.16 * gesture, 0.08, 0.10];
     cues = [
-      {fromFrame: 20, toFrame: 120, preset: 'attentive', gaze: 'left'},
-      {fromFrame: 120, toFrame: 175, preset: 'subtle_smile', gaze: 'left'},
-    ];
-    speechCues = [
-      {
-        actor: character,
-        fromFrame: 35,
-        toFrame: 95,
-        envelope: Array.from({length: 60}, (_, i) => (i % 7 < 4 ? 0.28 + ((i * 13) % 10) * 0.025 : 0.04)),
-      },
+      {fromFrame: 20, toFrame: 210, preset: 'attentive', gaze: 'left'},
+      {fromFrame: 210, toFrame: 340, preset: 'subtle_smile', gaze: 'left'},
+      {fromFrame: 500, toFrame: 680, preset: 'attentive', gaze: 'left'},
+      {fromFrame: 710, toFrame: 840, preset: 'subtle_smile', gaze: 'left'},
     ];
   } else if (variant === 2) {
-    // Row 3 aisle (NPC 03): briefly turns head toward aisle/back, then settles forward
-    const glance = beat(t, 2.0, 2.9) * (1 - beat(t, 4.2, 5.1));
-    headYaw = -0.10 + 0.42 * glance;
-    headPitch = 0.10 - 0.06 * glance;
-    torsoYaw = 0.08 * glance;
-    cues = [{fromFrame: 60, toFrame: 145, preset: 'attentive', gaze: 'right'}];
+    // Row 3 aisle (NPC 03): settled idle with occasional calm glance toward aisle, period 19s
+    const p = t % 19;
+    const glance = beat(p, 2.6, 3.7) * (1 - beat(p, 5.8, 7.0));
+    headYaw = -0.08 + 0.36 * glance;
+    headPitch = 0.09 - 0.05 * glance;
+    torsoYaw = 0.06 * glance;
+    cues = [
+      {fromFrame: 75, toFrame: 200, preset: 'attentive', gaze: 'right'},
+      {fromFrame: 580, toFrame: 710, preset: 'attentive', gaze: 'right'},
+    ];
   } else if (variant === 3) {
-    // Row 3 right-aisle (NPC 04): calmly looking out right window (+X)
-    const lookOut = beat(t, 0.5, 1.8) * (1 - beat(t, 5.0, 5.9));
-    headYaw = 0.36 + 0.16 * lookOut;
+    // Row 3 right-aisle (NPC 04): calmly looking out right window (+X), period 23s
+    const p = t % 23;
+    const lookOut = beat(p, 0.8, 2.4) * (1 - beat(p, 13.5, 15.5));
+    headYaw = 0.32 + 0.16 * lookOut;
     headPitch = 0.04;
-    torsoYaw = 0.08;
-    cues = [{fromFrame: 15, toFrame: 170, preset: 'neutral', gaze: 'right'}];
+    torsoYaw = 0.07;
+    cues = [
+      {fromFrame: 20, toFrame: 420, preset: 'neutral', gaze: 'right'},
+      {fromFrame: 520, toFrame: 860, preset: 'neutral', gaze: 'right'},
+    ];
   } else if (variant === 4) {
-    // Row 3 right-window (NPC 05): quiet attentive posture slightly turned toward seatmate
-    const adjust = beat(t, 2.8, 3.6) * (1 - beat(t, 4.8, 5.6));
-    headYaw = -0.34 - 0.10 * adjust;
-    headPitch = 0.08;
+    // Row 3 right-window (NPC 05): quiet attentive posture slightly turned toward seatmate, period 11s
+    const p = t % 11;
+    const adjust = beat(p, 3.2, 4.3) * (1 - beat(p, 6.4, 7.6));
+    headYaw = -0.32 - 0.09 * adjust;
+    headPitch = 0.07;
     torsoYaw = -0.08;
-    cues = [{fromFrame: 80, toFrame: 160, preset: 'attentive', gaze: 'left'}];
+    cues = [
+      {fromFrame: 90, toFrame: 260, preset: 'attentive', gaze: 'left'},
+      {fromFrame: 420, toFrame: 600, preset: 'attentive', gaze: 'left'},
+    ];
   } else {
-    // Row 2 right-window (NPC 06): quiet window-gazing female extra
-    const windowDrift = beat(t, 1.0, 2.4) * (1 - beat(t, 4.6, 5.7));
+    // Row 2 right-window (NPC 06): calm window-gazing female extra, period 29s
+    const p = t % 29;
+    const windowDrift = beat(p, 1.4, 3.2) * (1 - beat(p, 18.0, 20.5));
     headYaw = 0.36 + 0.14 * windowDrift;
     headPitch = 0.05;
-    cues = [{fromFrame: 40, toFrame: 150, preset: 'subtle_smile', gaze: 'right'}];
+    cues = [
+      {fromFrame: 40, toFrame: 280, preset: 'subtle_smile', gaze: 'right'},
+      {fromFrame: 540, toFrame: 780, preset: 'subtle_smile', gaze: 'right'},
+    ];
   }
 
   const faceState = evaluateFaceState({

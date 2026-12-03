@@ -54,6 +54,10 @@ import {
   MinecraftNpcCrowdTest,
   MinecraftNpcLibraryPreview,
 } from './NpcLibraryAndCrowdTest';
+import {
+  BusCinematic30sV1,
+  BusCinematic30sV1Sheet,
+} from './BusCinematic30sV1';
 
 const ThreeJsRoot = () => <>
   <Composition id="VoxelThreeJsTest" component={VoxelThreeJsTest} width={1920} height={1080} fps={30} durationInFrames={150}/>
@@ -95,6 +99,9 @@ const ThreeJsRoot = () => <>
   <Composition id="MinecraftNpcLibraryPreview" component={MinecraftNpcLibraryPreview} width={1920} height={1080} fps={30} durationInFrames={1}/>
   <Composition id="MinecraftNpcCrowdTestLowRes" component={MinecraftNpcCrowdTest} width={854} height={480} fps={30} durationInFrames={180}/>
   <Composition id="MinecraftNpcCrowdTest" component={MinecraftNpcCrowdTest} width={1920} height={1080} fps={30} durationInFrames={180}/>
+  <Composition id="BusCinematic30sV1LowRes" component={BusCinematic30sV1} width={854} height={480} fps={30} durationInFrames={900}/>
+  <Composition id="BusCinematic30sV1" component={BusCinematic30sV1} width={1920} height={1080} fps={30} durationInFrames={900}/>
+  <Composition id="BusCinematic30sV1Sheet" component={BusCinematic30sV1Sheet} width={1920} height={1080} fps={30} durationInFrames={1}/>
 </>;
 
 registerRoot(ThreeJsRoot);

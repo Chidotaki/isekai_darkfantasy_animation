@@ -18,6 +18,11 @@ import {
   type CharacterV1Stance,
   type MinecraftCharacterPose,
 } from './characterV1';
+import {
+  getCachedFaceTexture,
+  isNeutralFaceState,
+  type ResolvedFaceState,
+} from './animation/facialExpressions';
 import {VOXEL_SKIN_RGBA_B64} from './voxelSkinData';
 
 export {MC_PX, MC_SEAT_TOP_Y};
@@ -146,6 +151,7 @@ export const MinecraftSkinCharacter = ({
   scale = 1,
   pose,
   heldProp,
+  faceState,
 }: {
   character: CharacterV1Id;
   position?: [number, number, number];
@@ -158,9 +164,16 @@ export const MinecraftSkinCharacter = ({
   pose?: Partial<MinecraftCharacterPose>;
   /** Optional handheld prop parented cleanly to right hand. */
   heldProp?: 'phone';
+  /** Optional deterministic facial expression state (swaps only headBase material map). */
+  faceState?: ResolvedFaceState;
 }) => {
   const texture = useMemo(() => decodeSkinTexture(character), [character]);
   useEffect(() => () => texture.dispose(), [texture]);
+
+  // Synchronous shared cached texture for headBase when an expression is active (zero per-frame alloc)
+  const headFaceTexture = isNeutralFaceState(faceState)
+    ? texture
+    : getCachedFaceTexture(character, faceState);
 
   const geos = useMemo(
     () => ({
@@ -199,6 +212,11 @@ export const MinecraftSkinCharacter = ({
       roughness: 0.92,
       metalness: 0.0,
     });
+    const headBaseMat = new MeshStandardMaterial({
+      map: texture,
+      roughness: 0.92,
+      metalness: 0.0,
+    });
     const overlay = new MeshStandardMaterial({
       map: texture,
       roughness: 0.92,
@@ -207,12 +225,19 @@ export const MinecraftSkinCharacter = ({
       alphaTest: 0.5,
       side: DoubleSide,
     });
-    return {base, overlay};
+    return {base, headBaseMat, overlay};
   }, [texture]);
+
+  // Synchronously bind the cached expression texture to headBaseMat only (body/limbs stay on shared base)
+  if (materials.headBaseMat.map !== headFaceTexture) {
+    materials.headBaseMat.map = headFaceTexture;
+    materials.headBaseMat.needsUpdate = true;
+  }
 
   useEffect(
     () => () => {
       materials.base.dispose();
+      materials.headBaseMat.dispose();
       materials.overlay.dispose();
     },
     [materials],
@@ -404,7 +429,7 @@ export const MinecraftSkinCharacter = ({
         <group position={[0, 12 * MC_PX - 0.004, 0]} rotation={[p.head[0], p.head[1], p.head[2]]}>
           <mesh
             geometry={geos.headBase}
-            material={materials.base}
+            material={materials.headBaseMat}
             position={[0, 4 * MC_PX, 0]}
             castShadow
             receiveShadow

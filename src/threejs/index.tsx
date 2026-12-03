@@ -44,6 +44,11 @@ import {
   BusInteraction12s,
   BusInteraction12sSheet,
 } from './BusInteraction12s';
+import {
+  FacialExpressionSheet,
+  FacialNeutralComparison,
+  MinecraftFacialExpressionTest,
+} from './FacialExpressionTest';
 
 const ThreeJsRoot = () => <>
   <Composition id="VoxelThreeJsTest" component={VoxelThreeJsTest} width={1920} height={1080} fps={30} durationInFrames={150}/>
@@ -78,6 +83,9 @@ const ThreeJsRoot = () => <>
   <Composition id="BusInteraction12sLowRes" component={BusInteraction12s} width={854} height={480} fps={30} durationInFrames={360}/>
   <Composition id="BusInteraction12s" component={BusInteraction12s} width={1920} height={1080} fps={30} durationInFrames={360}/>
   <Composition id="BusInteraction12sSheet" component={BusInteraction12sSheet} width={1920} height={1080} fps={30} durationInFrames={1}/>
+  <Composition id="FacialExpressionSheet" component={FacialExpressionSheet} width={1920} height={1080} fps={30} durationInFrames={1}/>
+  <Composition id="FacialNeutralComparison" component={FacialNeutralComparison} width={1280} height={720} fps={30} durationInFrames={1}/>
+  <Composition id="MinecraftFacialExpressionTest" component={MinecraftFacialExpressionTest} width={1920} height={1080} fps={30} durationInFrames={180}/>
 </>;
 
 registerRoot(ThreeJsRoot);

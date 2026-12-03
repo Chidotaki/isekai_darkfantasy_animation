@@ -7,7 +7,28 @@
  * floor plane is y = 0; +X is character's left, -X is character's right.
  */
 
-export type CharacterV1Id = 'asakura-yuu' | 'tachibana-kairyu' | 'unnamed-classmate';
+export type NpcStudentId =
+  | 'npc-student-01'
+  | 'npc-student-02'
+  | 'npc-student-03'
+  | 'npc-student-04'
+  | 'npc-student-05'
+  | 'npc-student-06';
+
+export const NPC_STUDENT_IDS: readonly NpcStudentId[] = [
+  'npc-student-01',
+  'npc-student-02',
+  'npc-student-03',
+  'npc-student-04',
+  'npc-student-05',
+  'npc-student-06',
+] as const;
+
+export type CharacterV1Id =
+  | 'asakura-yuu'
+  | 'tachibana-kairyu'
+  | 'unnamed-classmate'
+  | NpcStudentId;
 export type CharacterV1Stance = 'standing' | 'seated';
 export type Euler3 = readonly [number, number, number];
 export type Vec3 = readonly [number, number, number];
@@ -43,6 +64,48 @@ export const CHARACTER_V1_LOCK = {
       sha256: '64DC6684A70FE3648BDE212750B0396BFE32C1C9023F539CACC5300E64ECA6B1',
       scale: 1.01,
       notes: 'Short ash-sandy hair, slate-green eyes, buttoned navy blazer with charcoal vest peek (distinct from Kairyu).',
+    },
+    'npc-student-01': {
+      displayName: 'NPC 01 (Male)',
+      skinPath: 'assets/voxel-skins/npc-student-01.png',
+      sha256: '17F503D638E62A5492F9B47169D9F451DC0D360015E2D69D99EE496E020ACD22',
+      scale: 0.99,
+      notes: 'Short dark charcoal hair, steel-blue eyes, navy blazer with slate-gray tie, reserved posture.',
+    },
+    'npc-student-02': {
+      displayName: 'NPC 02 (Female)',
+      skinPath: 'assets/voxel-skins/npc-student-02.png',
+      sha256: 'EAA443FCE96EFC0BAA380945C62AB822DED6B8E0B3060472BB87646B99B5131E',
+      scale: 0.96,
+      notes: 'Dark-brown bob haircut, warm amber eyes, navy blazer with burgundy ribbon and skirt.',
+    },
+    'npc-student-03': {
+      displayName: 'NPC 03 (Male)',
+      skinPath: 'assets/voxel-skins/npc-student-03.png',
+      sha256: 'AEAF318B509348EB4F791E55392031BA1DE5FC0008B6EB51495D38679499CF8A',
+      scale: 1.01,
+      notes: 'Warm chestnut parted hair, olive-brown eyes, pale-blue shirt with navy tie, relaxed posture.',
+    },
+    'npc-student-04': {
+      displayName: 'NPC 04 (Female)',
+      skinPath: 'assets/voxel-skins/npc-student-04.png',
+      sha256: 'C6255C72C5B2BD8CDDE8DF60E4D5B85FDF972BB3E5247E46A5C8B726ECED9969',
+      scale: 0.97,
+      notes: 'Black shoulder-length hair, deep-slate eyes, navy blazer with crimson ribbon and white socks.',
+    },
+    'npc-student-05': {
+      displayName: 'NPC 05 (Male)',
+      skinPath: 'assets/voxel-skins/npc-student-05.png',
+      sha256: '83A2A36090BE7F9C9A182E8CBE62BEF388DE5CA03F5D3B7E22DBA94A99805D83',
+      scale: 1.0,
+      notes: 'Dark ash-brown cropped hair, cool-gray eyes, charcoal vest under blazer with teal tie.',
+    },
+    'npc-student-06': {
+      displayName: 'NPC 06 (Female)',
+      skinPath: 'assets/voxel-skins/npc-student-06.png',
+      sha256: '4303F102898B9EC08C6A387D1F6D5336C7D3C34706F3AD7E27FC139A2038EFD2',
+      scale: 0.96,
+      notes: 'Side-tucked mid-brown hair, hazel-green eyes, cream vest under blazer with burgundy ribbon.',
     },
   },
 } as const;

@@ -50,6 +50,10 @@ import {
   FacialNeutralComparison,
   MinecraftFacialExpressionTest,
 } from './FacialExpressionTest';
+import {
+  MinecraftNpcCrowdTest,
+  MinecraftNpcLibraryPreview,
+} from './NpcLibraryAndCrowdTest';
 
 const ThreeJsRoot = () => <>
   <Composition id="VoxelThreeJsTest" component={VoxelThreeJsTest} width={1920} height={1080} fps={30} durationInFrames={150}/>
@@ -88,6 +92,9 @@ const ThreeJsRoot = () => <>
   <Composition id="FacialNeutralComparison" component={FacialNeutralComparison} width={1280} height={720} fps={30} durationInFrames={1}/>
   <Composition id="MinecraftFacialExpressionTest" component={MinecraftFacialExpressionTest} width={1920} height={1080} fps={30} durationInFrames={180}/>
   <Composition id="FacialBusDistanceCheck" component={FacialBusDistanceCheck} width={1280} height={720} fps={30} durationInFrames={1}/>
+  <Composition id="MinecraftNpcLibraryPreview" component={MinecraftNpcLibraryPreview} width={1920} height={1080} fps={30} durationInFrames={1}/>
+  <Composition id="MinecraftNpcCrowdTestLowRes" component={MinecraftNpcCrowdTest} width={854} height={480} fps={30} durationInFrames={180}/>
+  <Composition id="MinecraftNpcCrowdTest" component={MinecraftNpcCrowdTest} width={1920} height={1080} fps={30} durationInFrames={180}/>
 </>;
 
 registerRoot(ThreeJsRoot);

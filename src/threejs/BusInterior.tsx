@@ -2,6 +2,8 @@ import {useCurrentFrame, useVideoConfig} from 'remotion';
 import {Block} from './voxel';
 import {CleanHead, CleanJacket} from './CleanVoxelCharacter';
 import {MinecraftSkinCharacter} from './MinecraftSkinCharacter';
+import {NPC_STUDENT_IDS, type NpcStudentId} from './characterV1';
+import {evaluateFaceState, type CharacterSpeechCue, type FacialCue} from './animation/facialExpressions';
 import {beat, vectorTrack} from './animation/pose';
 import {blinkAt} from './animation/busPerformance';
 
@@ -122,24 +124,114 @@ const Student = ({x, z, variant, cinematic = false}: {x: number; z: number; vari
   </group>;
 };
 
-/** V1-consistent background classmate seated cleanly on a V1-height bus seat. */
-const V1BackgroundStudent = ({x, z, variant}: {x: number; z: number; variant: number}) => {
+/**
+ * V1-consistent background student NPC seated cleanly on a V1-height bus seat.
+ * Uses unique NPC Library V1 skins (NEVER reuses Yuu or Kairyu) with deterministic
+ * non-synchronized blinking, subtle facial expressions, and restrained seated behavior.
+ */
+const V1BackgroundStudent = ({
+  x,
+  z,
+  variant,
+  npcId,
+}: {
+  x: number;
+  z: number;
+  variant: number;
+  npcId?: NpcStudentId;
+}) => {
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
-  const t = frame / fps + variant * 1.4;
-  const subtleNod = Math.sin(t * 1.3) * 0.04;
-  const yaw = [0.42, -0.45, -0.18, 0.36, -0.40][variant] ?? 0;
-  const pitch = [0.06, 0.08, 0.16, 0.04, 0.10][variant] ?? 0.06;
+  const character: NpcStudentId = npcId ?? NPC_STUDENT_IDS[variant % NPC_STUDENT_IDS.length];
+  const t = frame / fps;
+
+  // Distinct, non-synchronized subtle behaviors per seat (no repetitive crowd bobbing)
+  let headYaw = 0;
+  let headPitch = 0.06;
+  let torsoYaw = 0;
+  let armR: readonly [number, number, number] = [-0.22, -0.04, 0.08];
+  let armL: readonly [number, number, number] = [-0.14, 0.04, -0.08];
+  let cues: FacialCue[] = [];
+  let speechCues: CharacterSpeechCue[] = [];
+
+  if (variant === 0) {
+    // Row 2 window (NPC 01): quietly interacting with seatmate on his left (+X)
+    const listen = beat(t, 1.2, 2.2) * (1 - beat(t, 4.4, 5.4));
+    headYaw = 0.34 + 0.14 * listen;
+    headPitch = 0.04 + 0.06 * beat(t, 2.4, 2.8) * (1 - beat(t, 2.8, 3.3));
+    torsoYaw = 0.12;
+    cues = [
+      {fromFrame: 30, toFrame: 110, preset: 'attentive', gaze: 'right'},
+      {fromFrame: 110, toFrame: 165, preset: 'subtle_smile', gaze: 'right'},
+    ];
+  } else if (variant === 1) {
+    // Row 2 aisle (NPC 02): quietly chatting toward seatmate (-X) with subtle hand/mouth motion
+    const speakWave = beat(t, 0.9, 1.6) * (1 - beat(t, 3.8, 4.6));
+    headYaw = -0.38 - 0.10 * speakWave;
+    headPitch = 0.05;
+    torsoYaw = -0.14;
+    armR = [-0.24 - 0.18 * speakWave, 0.08, 0.10];
+    cues = [
+      {fromFrame: 20, toFrame: 120, preset: 'attentive', gaze: 'left'},
+      {fromFrame: 120, toFrame: 175, preset: 'subtle_smile', gaze: 'left'},
+    ];
+    speechCues = [
+      {
+        actor: character,
+        fromFrame: 35,
+        toFrame: 95,
+        envelope: Array.from({length: 60}, (_, i) => (i % 7 < 4 ? 0.28 + ((i * 13) % 10) * 0.025 : 0.04)),
+      },
+    ];
+  } else if (variant === 2) {
+    // Row 3 aisle (NPC 03): briefly turns head toward aisle/back, then settles forward
+    const glance = beat(t, 2.0, 2.9) * (1 - beat(t, 4.2, 5.1));
+    headYaw = -0.10 + 0.42 * glance;
+    headPitch = 0.10 - 0.06 * glance;
+    torsoYaw = 0.08 * glance;
+    cues = [{fromFrame: 60, toFrame: 145, preset: 'attentive', gaze: 'right'}];
+  } else if (variant === 3) {
+    // Row 3 right-aisle (NPC 04): calmly looking out right window (+X)
+    const lookOut = beat(t, 0.5, 1.8) * (1 - beat(t, 5.0, 5.9));
+    headYaw = 0.36 + 0.16 * lookOut;
+    headPitch = 0.04;
+    torsoYaw = 0.08;
+    cues = [{fromFrame: 15, toFrame: 170, preset: 'neutral', gaze: 'right'}];
+  } else if (variant === 4) {
+    // Row 3 right-window (NPC 05): quiet attentive posture slightly turned toward seatmate
+    const adjust = beat(t, 2.8, 3.6) * (1 - beat(t, 4.8, 5.6));
+    headYaw = -0.34 - 0.10 * adjust;
+    headPitch = 0.08;
+    torsoYaw = -0.08;
+    cues = [{fromFrame: 80, toFrame: 160, preset: 'attentive', gaze: 'left'}];
+  } else {
+    // Row 2 right-window (NPC 06): quiet window-gazing female extra
+    const windowDrift = beat(t, 1.0, 2.4) * (1 - beat(t, 4.6, 5.7));
+    headYaw = 0.36 + 0.14 * windowDrift;
+    headPitch = 0.05;
+    cues = [{fromFrame: 40, toFrame: 150, preset: 'subtle_smile', gaze: 'right'}];
+  }
+
+  const faceState = evaluateFaceState({
+    character,
+    frame,
+    fps,
+    cues,
+    speechCues,
+  });
+
   return (
     <MinecraftSkinCharacter
-      character={variant % 2 === 0 ? 'asakura-yuu' : 'unnamed-classmate'}
+      character={character}
       stance="seated"
       position={[x, 0, z + 0.02]}
-      scale={0.98}
       pose={{
-        head: [pitch + subtleNod, yaw, 0],
-        torso: [-0.03, yaw * 0.25, 0],
+        head: [headPitch, headYaw, 0],
+        torso: [-0.03, torsoYaw, 0],
+        armR,
+        armL,
       }}
+      faceState={faceState}
     />
   );
 };
@@ -181,11 +273,12 @@ export const BusInterior = ({cinematic = false, v1Mode = false}: {cinematic?: bo
   <Seat x={-.67} z={1.70} simple v1Height={v1Mode}/>
   {v1Mode ? (
     <>
-      <V1BackgroundStudent x={-.67} z={-1.45} variant={0}/>
-      <V1BackgroundStudent x={.02} z={-1.45} variant={1}/>
-      <V1BackgroundStudent x={.02} z={-2.90} variant={2}/>
-      <V1BackgroundStudent x={1.05} z={-2.90} variant={3}/>
-      <V1BackgroundStudent x={1.66} z={-2.90} variant={4}/>
+      <V1BackgroundStudent x={-.67} z={-1.45} variant={0} npcId="npc-student-01"/>
+      <V1BackgroundStudent x={.02} z={-1.45} variant={1} npcId="npc-student-02"/>
+      <V1BackgroundStudent x={.02} z={-2.90} variant={2} npcId="npc-student-03"/>
+      <V1BackgroundStudent x={1.05} z={-2.90} variant={3} npcId="npc-student-04"/>
+      <V1BackgroundStudent x={1.66} z={-2.90} variant={4} npcId="npc-student-05"/>
+      <V1BackgroundStudent x={1.66} z={-1.45} variant={5} npcId="npc-student-06"/>
     </>
   ) : (
     <>

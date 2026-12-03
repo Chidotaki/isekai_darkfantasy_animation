@@ -136,6 +136,36 @@ const CHARACTER_PROFILE_META: Record<
     defaultBlinkSeed: 307,
     allowBrowLiftRow2: true,
   },
+  'npc-student-01': {
+    expressiveness: 'reserved',
+    defaultBlinkSeed: 409,
+    allowBrowLiftRow2: true,
+  },
+  'npc-student-02': {
+    expressiveness: 'open',
+    defaultBlinkSeed: 521,
+    allowBrowLiftRow2: true,
+  },
+  'npc-student-03': {
+    expressiveness: 'open',
+    defaultBlinkSeed: 613,
+    allowBrowLiftRow2: true,
+  },
+  'npc-student-04': {
+    expressiveness: 'neutral',
+    defaultBlinkSeed: 727,
+    allowBrowLiftRow2: true,
+  },
+  'npc-student-05': {
+    expressiveness: 'neutral',
+    defaultBlinkSeed: 829,
+    allowBrowLiftRow2: true,
+  },
+  'npc-student-06': {
+    expressiveness: 'reserved',
+    defaultBlinkSeed: 941,
+    allowBrowLiftRow2: true,
+  },
 };
 
 /** Auto-samples each character's own verified skin/eye/brow/mouth palette from its locked 64x64 skin. */
@@ -402,48 +432,45 @@ export function patchFace8x8(
     setFacePixel(out, 13, 13, skinHi);
     setFacePixel(out, 14, 13, skinHi);
   } else if (state.preset === 'concerned') {
-    // Classic / \ worried brow tilt + subtle shadowed outer eyes + bridge tension
+    // Restrained worried expression: inward-angled/slightly lowered brows, NO row-2 surprised lift, CLOSED subtle mouth
     setFacePixel(out, 9, 11, skinBase);
     setFacePixel(out, 14, 11, skinBase);
-    setFacePixel(out, 10, 11, browDark);
-    setFacePixel(out, 13, 11, browDark);
-    setFacePixel(out, 11, 11, blendRgb(skinBase, skinShade, 0.55));
-    setFacePixel(out, 12, 11, blendRgb(skinBase, skinShade, 0.55));
-    if (allowBrowLiftRow2) {
-      setFacePixel(out, 10, 10, browSoft);
-      setFacePixel(out, 13, 10, browSoft);
-    }
+    setFacePixel(out, 10, 11, browColor);
+    setFacePixel(out, 13, 11, browColor);
+    setFacePixel(out, 11, 11, blendRgb(skinBase, skinShade, 0.38));
+    setFacePixel(out, 12, 11, blendRgb(skinBase, skinShade, 0.38));
     if (state.blink === 'open' && state.gaze === 'center') {
-      // Slightly softer outer sclera when looking center (never overwrite a shifted gaze iris!)
-      setFacePixel(out, 9, 12, blendRgb(scleraColor, skinShade, 0.25));
-      setFacePixel(out, 14, 12, blendRgb(scleraColor, skinShade, 0.25));
+      setFacePixel(out, 9, 12, blendRgb(scleraColor, skinShade, 0.18));
+      setFacePixel(out, 14, 12, blendRgb(scleraColor, skinShade, 0.18));
     }
     setFacePixel(out, 9, 13, skinBase);
     setFacePixel(out, 14, 13, skinBase);
   } else if (state.preset === 'annoyed') {
-    // Classic \ / furrowed brow + knitted bridge + stern half-lidded eyes + flat cheeks
-    setFacePixel(out, 9, 11, browDark);
+    // Mild displeasure (NO shouting): lowered brows, slightly narrowed eyes, closed compressed mouth
+    setFacePixel(out, 9, 11, browColor);
     setFacePixel(out, 10, 11, browDark);
-    setFacePixel(out, 11, 11, blendRgb(browColor, skinShade, 0.45));
-    setFacePixel(out, 12, 11, blendRgb(browColor, skinShade, 0.45));
+    setFacePixel(out, 11, 11, blendRgb(browColor, skinShade, 0.38));
+    setFacePixel(out, 12, 11, blendRgb(browColor, skinShade, 0.38));
     setFacePixel(out, 13, 11, browDark);
-    setFacePixel(out, 14, 11, browDark);
+    setFacePixel(out, 14, 11, browColor);
     if (state.blink === 'open') {
-      setFacePixel(out, 9, 12, blendRgb(scleraColor, skinShade, 0.28));
-      setFacePixel(out, 10, 12, blendRgb(browDark, irisColor, 0.52));
-      setFacePixel(out, 13, 12, blendRgb(browDark, irisColor, 0.52));
-      setFacePixel(out, 14, 12, blendRgb(scleraColor, skinShade, 0.28));
+      setFacePixel(out, 9, 12, blendRgb(scleraColor, skinShade, 0.24));
+      setFacePixel(out, 10, 12, blendRgb(browDark, irisColor, 0.44));
+      setFacePixel(out, 13, 12, blendRgb(browDark, irisColor, 0.44));
+      setFacePixel(out, 14, 12, blendRgb(scleraColor, skinShade, 0.24));
     }
     setFacePixel(out, 9, 13, skinBase);
     setFacePixel(out, 14, 13, skinBase);
   } else if (state.preset === 'subtle_smile') {
-    // Relaxed outer brows + warm brightened smiling cheeks
-    setFacePixel(out, 9, 11, blendRgb(browColor, skinBase, 0.32));
-    setFacePixel(out, 14, 11, blendRgb(browColor, skinBase, 0.32));
+    // Relaxed brows + warm cheek lift (restrained, never a flat mouth stripe)
+    setFacePixel(out, 9, 11, blendRgb(browColor, skinBase, 0.28));
+    setFacePixel(out, 14, 11, blendRgb(browColor, skinBase, 0.28));
     setFacePixel(out, 9, 13, skinHi);
-    setFacePixel(out, 10, 13, skinHi);
-    setFacePixel(out, 13, 13, skinHi);
     setFacePixel(out, 14, 13, skinHi);
+    if (expressiveness !== 'reserved') {
+      setFacePixel(out, 10, 13, skinHi);
+      setFacePixel(out, 13, 13, skinHi);
+    }
   }
 
   // === 3. COORDINATED MOUTH SHAPES (row 6: y=14, row 7 chin nuance: y=15) ===
@@ -468,31 +495,29 @@ export function patchFace8x8(
   } else {
     // Closed mouth coordinated with preset
     if (state.preset === 'subtle_smile') {
-      // Clear warm upturned smile (restrained on Yuu, clearer on Classmate/Kairyu)
-      setFacePixel(out, 11, 14, mouthWarm);
-      setFacePixel(out, 12, 14, mouthWarm);
-      setFacePixel(out, 11, 15, skinBase);
-      setFacePixel(out, 12, 15, skinBase);
-      if (expressiveness !== 'reserved') {
-        setFacePixel(out, 10, 14, blendRgb(mouthWarm, skinBase, 0.35));
-        setFacePixel(out, 13, 14, blendRgb(mouthWarm, skinBase, 0.35));
-      } else {
-        setFacePixel(out, 10, 14, blendRgb(mouthWarm, skinBase, 0.55));
-        setFacePixel(out, 13, 14, blendRgb(mouthWarm, skinBase, 0.55));
-      }
+      // Small readable smile: warm centered lip + minimal 1px upturned cheek/corner lift (NO 4px flat stripe!)
+      const smileCenter = blendRgb(mouthClosed, mouthWarm, expressiveness === 'reserved' ? 0.35 : 0.65);
+      const cornerLift = blendRgb(skinBase, mouthWarm, expressiveness === 'reserved' ? 0.16 : 0.32);
+      setFacePixel(out, 11, 14, smileCenter);
+      setFacePixel(out, 12, 14, smileCenter);
+      setFacePixel(out, 10, 13, blendRgb(skinHi, cornerLift, 0.35));
+      setFacePixel(out, 13, 13, blendRgb(skinHi, cornerLift, 0.35));
+      // Keep y=14 outer corners clean skinBase so mouth stays compact and upturned
+      setFacePixel(out, 10, 14, skinBase);
+      setFacePixel(out, 13, 14, skinBase);
+      setFacePixel(out, 11, 15, blendRgb(skinShade, skinBase, 0.45));
+      setFacePixel(out, 12, 15, blendRgb(skinShade, skinBase, 0.45));
     } else if (state.preset === 'concerned') {
-      // Tightened worried mouth + subtle downward corner tension
-      setFacePixel(out, 11, 14, mouthInner);
-      setFacePixel(out, 12, 14, mouthInner);
-      if (expressiveness !== 'reserved') {
-        setFacePixel(out, 10, 15, blendRgb(skinShade, mouthClosed, 0.45));
-        setFacePixel(out, 13, 15, blendRgb(skinShade, mouthClosed, 0.45));
-      }
+      // Small closed / subtly uneven worried mouth (NEVER wide-open!)
+      const worriedLip = blendRgb(mouthClosed, skinShade, 0.45);
+      setFacePixel(out, 11, 14, worriedLip);
+      setFacePixel(out, 12, 14, blendRgb(worriedLip, skinBase, 0.35));
+      setFacePixel(out, 10, 15, blendRgb(skinShade, worriedLip, 0.25));
     } else if (state.preset === 'annoyed') {
-      // Firm flat closed mouth
-      const line = expressiveness === 'reserved' ? mouthInner : mouthDeep;
-      setFacePixel(out, 11, 14, line);
-      setFacePixel(out, 12, 14, line);
+      // Closed, minimally compressed mouth (NO shouting dark box!)
+      const compressedLip = blendRgb(mouthClosed, mouthInner, expressiveness === 'reserved' ? 0.22 : 0.35);
+      setFacePixel(out, 11, 14, compressedLip);
+      setFacePixel(out, 12, 14, compressedLip);
       setFacePixel(out, 11, 15, skinShade);
       setFacePixel(out, 12, 15, skinShade);
     }

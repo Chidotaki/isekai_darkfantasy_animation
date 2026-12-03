@@ -1,30 +1,52 @@
 import {useCurrentFrame, useVideoConfig} from 'remotion';
 import {Block} from './voxel';
 import {CleanHead, CleanJacket} from './CleanVoxelCharacter';
+import {MinecraftSkinCharacter} from './MinecraftSkinCharacter';
 import {beat, vectorTrack} from './animation/pose';
 import {blinkAt} from './animation/busPerformance';
 
-const Seat = ({x, z = 0, simple = false}: {x: number; z?: number; simple?: boolean}) => <group name="Upholstered bus seat" position={[x, 0, z]}>
-  <Block at={[0, .19, -.035]} size={[.075, .36, .10]} surface="steel"/>
-  <Block at={[0, .025, -.035]} size={[.32, .045, .23]} surface="steel"/>
-  <Block at={[0, .395, .1]} size={[.57, .055, .58]} surface="shell"/>
-  <Block at={[0, .432, .11]} size={[.56, .09, .55]} surface="seat"/>
-  <Block at={[0, .481, .11]} size={[.485, .018, .46]} surface="seatLight"/>
-  <group position={[0, .5, -.16]} rotation={[-.07, 0, 0]}>
-    <Block at={[0, .33, -.04]} size={[.59, .69, .11]} surface="shell"/>
-    <Block at={[0, .33, .024]} size={[.55, .66, .095]} surface="seat"/>
-    <Block at={[0, .32, .079]} size={[.44, .55, .025]} surface="seatLight"/>
-    <Block at={[0, .652, .024]} size={[.55, .105, .145]} surface="seat"/>
-    <Block at={[0, .672, .102]} size={[.36, .108, .018]} surface="white"/>
-    {[-.23, .23].map(x => <Block key={x} at={[x, .31, .082]} size={[.008, .57, .008]} surface="piping"/>)}
-    {!simple && [-.12, 0, .12].map(x => <Block key={x} at={[x, .30, .094]} size={[.006, .40, .004]} surface="seat" shadow={false}/>)}
-  </group>
-  {(simple ? [.31] : [-.31, .31]).map(x => <group key={x}>
-    <Block at={[x, .53, .09]} size={[.022, .22, .025]} surface="steel"/>
-    <Block at={[x, .651, .10]} size={[.055, .042, .32]} surface="shell"/>
-    <Block at={[x, .675, .10]} size={[.057, .012, .31]} surface="seat"/>
-  </group>)}
-</group>;
+const Seat = ({
+  x,
+  z = 0,
+  simple = false,
+  v1Height = false,
+}: {
+  x: number;
+  z?: number;
+  simple?: boolean;
+  v1Height?: boolean;
+}) => {
+  // When v1Height=true, seat cushion top aligns exactly to approved MC_SEAT_TOP_Y = 0.302m (-0.188m)
+  // while steel pedestal stays flush on y = 0.000m bus floor.
+  const drop = v1Height ? -0.188 : 0;
+  const pedH = v1Height ? 0.21 : 0.36;
+  const pedY = v1Height ? 0.115 : 0.19;
+  return (
+    <group name="Upholstered bus seat" position={[x, 0, z]}>
+      <Block at={[0, pedY, -.035]} size={[.075, pedH, .10]} surface="steel"/>
+      <Block at={[0, .025, -.035]} size={[.32, .045, .23]} surface="steel"/>
+      <group position={[0, drop, 0]}>
+        <Block at={[0, .395, .1]} size={[.57, .055, .58]} surface="shell"/>
+        <Block at={[0, .432, .11]} size={[.56, .09, .55]} surface="seat"/>
+        <Block at={[0, .481, .11]} size={[.485, .018, .46]} surface="seatLight"/>
+        <group position={[0, .5, -.16]} rotation={[-.07, 0, 0]}>
+          <Block at={[0, .33, -.04]} size={[.59, .69, .11]} surface="shell"/>
+          <Block at={[0, .33, .024]} size={[.55, .66, .095]} surface="seat"/>
+          <Block at={[0, .32, .079]} size={[.44, .55, .025]} surface="seatLight"/>
+          <Block at={[0, .652, .024]} size={[.55, .105, .145]} surface="seat"/>
+          <Block at={[0, .672, .102]} size={[.36, .108, .018]} surface="white"/>
+          {[-.23, .23].map(x => <Block key={x} at={[x, .31, .082]} size={[.008, .57, .008]} surface="piping"/>)}
+          {!simple && [-.12, 0, .12].map(x => <Block key={x} at={[x, .30, .094]} size={[.006, .40, .004]} surface="seat" shadow={false}/>)}
+        </group>
+        {(simple ? [.31] : [-.31, .31]).map(x => <group key={x}>
+          <Block at={[x, .53, .09]} size={[.022, .22, .025]} surface="steel"/>
+          <Block at={[x, .651, .10]} size={[.055, .042, .32]} surface="shell"/>
+          <Block at={[x, .675, .10]} size={[.057, .012, .31]} surface="seat"/>
+        </group>)}
+      </group>
+    </group>
+  );
+};
 
 const Exterior = ({cinematic = false}: {cinematic?: boolean}) => {
   const frame = useCurrentFrame();
@@ -100,8 +122,30 @@ const Student = ({x, z, variant, cinematic = false}: {x: number; z: number; vari
   </group>;
 };
 
+/** V1-consistent background classmate seated cleanly on a V1-height bus seat. */
+const V1BackgroundStudent = ({x, z, variant}: {x: number; z: number; variant: number}) => {
+  const frame = useCurrentFrame();
+  const {fps} = useVideoConfig();
+  const t = frame / fps + variant * 1.4;
+  const subtleNod = Math.sin(t * 1.3) * 0.04;
+  const yaw = [0.42, -0.45, -0.18, 0.36, -0.40][variant] ?? 0;
+  const pitch = [0.06, 0.08, 0.16, 0.04, 0.10][variant] ?? 0.06;
+  return (
+    <MinecraftSkinCharacter
+      character={variant % 2 === 0 ? 'asakura-yuu' : 'unnamed-classmate'}
+      stance="seated"
+      position={[x, 0, z + 0.02]}
+      scale={0.98}
+      pose={{
+        head: [pitch + subtleNod, yaw, 0],
+        torso: [-0.03, yaw * 0.25, 0],
+      }}
+    />
+  );
+};
+
 /** Enclosed cabin with receding rows. The camera stays inside the aisle. */
-export const BusInterior = ({cinematic = false}: {cinematic?: boolean}) => <group name="Occupied school bus cabin">
+export const BusInterior = ({cinematic = false, v1Mode = false}: {cinematic?: boolean; v1Mode?: boolean}) => <group name="Occupied school bus cabin">
   <Block at={[.45, -.04, -1.4]} size={[3.15, .08, 8]} surface="floor"/>
   <Block at={[.59, .006, -1.4]} size={[.47, .01, 8]} surface="rubber"/>
   {[.34, .84].map(x => <Block key={x} at={[x, .012, -1.4]} size={[.012, .01, 8]} surface="brass" shadow={false}/>)}
@@ -128,17 +172,29 @@ export const BusInterior = ({cinematic = false}: {cinematic?: boolean}) => <grou
     <Block at={[-.55, 1.98, z]} size={[.29, .03, .18]} surface="steel"/>
     {[-.08, -.04, 0, .04, .08].map(x => <Block key={x} at={[-.55 + x, 1.961, z]} size={[.012, .008, .13]} surface="rubber" shadow={false}/>)}
   </group>)}
-  <Seat x={-.67}/>
-  <Seat x={.02}/>
+  <Seat x={-.67} v1Height={v1Mode}/>
+  <Seat x={.02} v1Height={v1Mode}/>
   {[-1.45, -2.90, -4.35].map(z => <group key={z}>
-    {[-.67, .02, 1.05, 1.66].map(x => <Seat key={x} x={x} z={z} simple/>)}
+    {[-.67, .02, 1.05, 1.66].map(x => <Seat key={x} x={x} z={z} simple v1Height={v1Mode}/>)}
   </group>)}
-  <Seat x={1.66} z={0} simple/>
-  <Seat x={-.67} z={1.70} simple/>
-  <Student x={-.67} z={-1.45} variant={0} cinematic={cinematic}/>
-  <Student x={.02} z={-1.45} variant={1} cinematic={cinematic}/>
-  <Student x={.02} z={-2.90} variant={2} cinematic={cinematic}/>
-  <Student x={1.05} z={-2.90} variant={3} cinematic={cinematic}/>
-  <Student x={1.66} z={-2.90} variant={4} cinematic={cinematic}/>
+  <Seat x={1.66} z={0} simple v1Height={v1Mode}/>
+  <Seat x={-.67} z={1.70} simple v1Height={v1Mode}/>
+  {v1Mode ? (
+    <>
+      <V1BackgroundStudent x={-.67} z={-1.45} variant={0}/>
+      <V1BackgroundStudent x={.02} z={-1.45} variant={1}/>
+      <V1BackgroundStudent x={.02} z={-2.90} variant={2}/>
+      <V1BackgroundStudent x={1.05} z={-2.90} variant={3}/>
+      <V1BackgroundStudent x={1.66} z={-2.90} variant={4}/>
+    </>
+  ) : (
+    <>
+      <Student x={-.67} z={-1.45} variant={0} cinematic={cinematic}/>
+      <Student x={.02} z={-1.45} variant={1} cinematic={cinematic}/>
+      <Student x={.02} z={-2.90} variant={2} cinematic={cinematic}/>
+      <Student x={1.05} z={-2.90} variant={3} cinematic={cinematic}/>
+      <Student x={1.66} z={-2.90} variant={4} cinematic={cinematic}/>
+    </>
+  )}
   <Exterior cinematic={cinematic}/>
 </group>;

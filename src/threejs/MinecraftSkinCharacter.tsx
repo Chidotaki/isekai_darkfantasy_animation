@@ -145,6 +145,7 @@ export const MinecraftSkinCharacter = ({
   headPitch,
   scale = 1,
   pose,
+  heldProp,
 }: {
   character: CharacterV1Id;
   position?: [number, number, number];
@@ -155,6 +156,8 @@ export const MinecraftSkinCharacter = ({
   scale?: number;
   /** Optional articulated V1 pose for locomotion / sitting / standing animation. */
   pose?: Partial<MinecraftCharacterPose>;
+  /** Optional handheld prop parented cleanly to right hand. */
+  heldProp?: 'phone';
 }) => {
   const texture = useMemo(() => decodeSkinTexture(character), [character]);
   useEffect(() => () => texture.dispose(), [texture]);
@@ -364,6 +367,23 @@ export const MinecraftSkinCharacter = ({
             material={materials.overlay}
             position={[0, -4 * MC_PX, 0]}
           />
+          {heldProp === 'phone' && (
+            <group position={[0.4 * MC_PX, -9.2 * MC_PX, 2.0 * MC_PX]} rotation={[-0.78, 0.2, 0.08]}>
+              <mesh castShadow>
+                <boxGeometry args={[1.65 * MC_PX, 2.75 * MC_PX, 0.28 * MC_PX]} />
+                <meshStandardMaterial color="#181c24" roughness={0.45} metalness={0.3} />
+              </mesh>
+              <mesh position={[0, 0, -0.15 * MC_PX]}>
+                <planeGeometry args={[1.38 * MC_PX, 2.38 * MC_PX]} />
+                <meshStandardMaterial
+                  color="#c9dcf0"
+                  emissive="#8fb6de"
+                  emissiveIntensity={0.45}
+                  roughness={0.25}
+                />
+              </mesh>
+            </group>
+          )}
         </group>
 
         <group position={[6 * MC_PX, 10 * MC_PX, 0]} rotation={[p.armL[0], p.armL[1], p.armL[2]]}>

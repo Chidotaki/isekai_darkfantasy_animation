@@ -1,12 +1,14 @@
 /**
- * Phase 3: 12-Second Canonical Bus Interaction Retargeter (360 frames @ 30 FPS)
+ * Phase 3 Final Polish: 12-Second Canonical Bus Interaction Retargeter (360 frames @ 30 FPS)
  * Source: Quaternius Universal Animation Library (CC0 1.0)
  *         assets/external/quaternius-ual/AnimationLibrary_Godot_Standard.gltf
  * Clips used:
- *   - Asakura Yuu (seated by window): Sitting_Idle_Loop + restrained head/torso notice
- *   - Unnamed Male Classmate (aisle): Walk_Loop -> Idle_Loop -> Idle_Talking_Loop (subtle hesitation) -> Walk_Loop
- *
- * Output: src/threejs/animation/busInteraction12sData.ts
+ *   - Asakura Yuu (V1 seated on MC_SEAT_TOP_Y = 0.302m, feet flush on y = 0.000m, holding phone):
+ *       Sitting_Idle_Loop + canonical notice / brief reply / return-to-phone acting
+ *   - Unnamed Male Classmate (aisle x = 0.58):
+ *       Walk_Loop -> Idle_Loop + Idle_Talking_Loop (asks about seat, listens, glances back at
+ *       other students, hesitates & leaves) -> Walk_Loop, with explicit two-step corrective
+ *       foot lifts during turn transitions (honestly documented as corrective stepping, not mocap turn).
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -26,10 +28,10 @@ const OUT_TS = path.join(ROOT_DIR, 'src/threejs/animation/busInteraction12sData.
 const MC_PX = 0.052;
 const YUU_SCALE = 1.0;
 const CLASSMATE_SCALE = 1.01;
-const BUS_SEAT_TOP_Y = 0.490; // Exact cushion top in BusInterior.tsx
+const V1_SEAT_TOP_Y = 5.8 * MC_PX; // 0.3016m (exact Character Design V1 seated cushion top)
 
 const FPS = 30;
-const TOTAL_FRAMES = 360; // 12.00s
+const TOTAL_FRAMES = 360;
 
 const round4 = (n) => Math.round(n * 10000) / 10000;
 const round3 = (n) => Math.round(n * 1000) / 1000;
@@ -41,6 +43,7 @@ const smoothstep = (t) => {
   return u * u * (3 - 2 * u);
 };
 const beat = (t, a, b) => smoothstep((t - a) / Math.max(1e-5, b - a));
+const pulse = (t, a, peak, b) => beat(t, a, peak) * (1 - beat(t, peak, b));
 
 async function loadQuaterniusGltf() {
   const gltfJson = JSON.parse(fs.readFileSync(GLTF_PATH, 'utf8'));
@@ -69,15 +72,15 @@ function sampleSkeletonFrame(bones, rest, opts) {
     charScale,
     torsoPitchScale = 0.42,
     torsoYawScale = 0.78,
-    torsoRollScale = 0.32,
+    torsoRollScale = 0.30,
     headPitchScale = 0.30,
-    headYawScale = 0.68,
+    headYawScale = 0.65,
     headRollScale = 0.22,
-    thighScale = 0.85,
-    kneeScale = 0.66,
+    thighScale = 0.84,
+    kneeScale = 0.65,
     maxKneeRad = 0.76,
-    armPitchScale = 1.0,
-    armOutwardMin = 0.06,
+    armPitchScale = 0.88,
+    armOutwardMin = 0.05,
   } = opts;
 
   const charLegLen = 12.0 * MC_PX * charScale;
@@ -231,67 +234,63 @@ async function main() {
   };
   idleAct.stop();
 
-  // === 1. ASAKURA YUU (Seated by window at x = -0.67, z = 0.06, flush on y = 0.490m cushion) ===
+  // === 1. ASAKURA YUU (Approved Character V1 sitBlend = 1 on V1-height bus seat, shoes flush on y = 0.000m!) ===
   const yuuSitIdle = sampleClip(mixer, root, clips, bones, rest, 'Sitting_Idle_Loop', {
     charScale: YUU_SCALE,
-    torsoPitchScale: 0.45,
-    torsoYawScale: 0.50,
-    torsoRollScale: 0.25,
-    headPitchScale: 0.35,
-    headYawScale: 0.50,
-    headRollScale: 0.20,
+    torsoPitchScale: 0.35,
+    torsoYawScale: 0.40,
+    torsoRollScale: 0.20,
+    headPitchScale: 0.30,
+    headYawScale: 0.40,
+    headRollScale: 0.15,
     thighScale: 1.0,
     kneeScale: 0.98,
     maxKneeRad: 1.55,
-    armPitchScale: 0.72,
+    armPitchScale: 0.5,
     armOutwardMin: 0.07,
   });
-
-  // Pelvis sits cleanly on the canonical bus seat cushion (y = 0.490m):
-  // Underside of horizontal 4px thigh = pelvisY - 1.98 * MC_PX = 0.490m -> pelvisY = 0.593m.
-  const YUU_PELVIS_WORLD_Y = BUS_SEAT_TOP_Y + 1.98 * MC_PX; // 0.59296m
-  const yuuPelvisOffsetY = round4(YUU_PELVIS_WORLD_Y - 12.0 * MC_PX); // -0.03104m
-  let yuuShoeBottomY = 0;
 
   const yuuFrames = [];
   for (let f = 0; f < TOTAL_FRAMES; f++) {
     const t = f / FPS;
     const base = yuuSitIdle[f];
-    // Quietly looking out window (-X) -> notices classmate (+X) at 4.0..5.1s -> holds -> returns to window at 8.4..10.2s
-    const notice = beat(t, 4.0, 5.1) * (1 - beat(t, 8.4, 10.2));
-    const trackAway = beat(t, 7.6, 8.6) * (1 - beat(t, 8.6, 10.2));
-    const headYaw = lerp(-0.38, 0.58, notice) - 0.16 * trackAway;
-    const headPitch = lerp(0.06, -0.14, notice);
-    const torsoYaw = lerp(-0.06, 0.11, notice);
 
-    if (f === 0) {
-      const ft = computeMcFootLocal(
-        base.thighR[0],
-        base.thighR[2],
-        base.kneeR,
-        12.0 * MC_PX + yuuPelvisOffsetY,
-        -1,
-        YUU_SCALE,
-      );
-      yuuShoeBottomY = round4(ft.y);
-    }
+    // Story beats:
+    //  0.0..4.0s : Quietly looking at phone held in right hand
+    //  4.0..5.0s : Notices classmate asking about seat -> lowers phone slightly, looks up toward him
+    //  5.2..6.1s : Brief calm reply nod + subtle glance toward empty seat
+    //  8.2..9.8s : Quietly returns gaze & phone back to resting reading pose
+    const notice = beat(t, 4.0, 4.95) * (1 - beat(t, 8.2, 9.7));
+    const replyNod = pulse(t, 5.25, 5.60, 6.05);
+    const seatGlance = pulse(t, 5.50, 5.85, 6.35);
+
+    const headPitch = lerp(0.22, -0.10, notice) + 0.11 * replyNod;
+    const headYaw = lerp(-0.12, 0.54, notice) - 0.18 * seatGlance;
+    const torsoYaw = lerp(-0.04, 0.12, notice);
+
+    // Right hand holds phone cleanly inward over Yuu's lap (clearing seat armrests); lowers slightly while answering
+    const phoneRaise = 1 - 0.38 * notice;
+    const armRX = lerp(-0.36, -0.56, phoneRaise);
+    const armRY = lerp(0.14, 0.22, phoneRaise);
+    const armRZ = lerp(0.14, 0.20, phoneRaise); // positive rotZ brings right arm (-X) inward over lap!
 
     yuuFrames.push({
       frame: f,
       time: round4(t),
-      root: [-0.67, 0, 0.06],
+      root: [-0.67, 0, 0.02],
       yaw: 0,
-      pelvisOffsetY: yuuPelvisOffsetY,
-      pelvisOffsetX: base.pelvisOffsetX,
-      pelvisYaw: base.pelvisYaw,
-      torso: [base.torso[0], round4(base.torso[1] + torsoYaw), base.torso[2]],
+      sitBlend: 1, // Approved V1 seated rig: pelvis flush on y=0.302m cushion, shoes flush on y=0.000m floor!
+      pelvisOffsetY: 0,
+      pelvisOffsetX: 0,
+      pelvisYaw: 0,
+      torso: [round4(base.torso[0] - 0.03), round4(base.torso[1] + torsoYaw), base.torso[2]],
       head: [round4(base.head[0] + headPitch), round4(base.head[1] + headYaw), base.head[2]],
-      armR: [round4(base.armR[0] * 0.75 - 0.12), 0, -0.07],
-      armL: [round4(base.armL[0] * 0.75 - 0.08), 0, 0.07],
-      thighR: base.thighR,
-      thighL: base.thighL,
-      kneeR: base.kneeR,
-      kneeL: base.kneeL,
+      armR: [round4(armRX), round4(armRY), round4(armRZ)],
+      armL: [-0.26, -0.14, -0.10], // negative rotZ brings left arm (+X) inward onto thigh, clearing armrest!
+      thighR: [0, 0, 0],
+      thighL: [0, 0, 0],
+      kneeR: 0,
+      kneeL: 0,
     });
   }
 
@@ -307,7 +306,7 @@ async function main() {
     thighScale: 0.84,
     kneeScale: 0.65,
     maxKneeRad: 0.76,
-    armPitchScale: 0.88, // Restrained arm swing in narrow bus aisle (no seat clipping)
+    armPitchScale: 0.88,
     armOutwardMin: 0.05,
   };
   const idleOpts = {...walkOpts, thighScale: 0.30, kneeScale: 0.22, maxKneeRad: 0.12, armPitchScale: 0.70};
@@ -319,12 +318,6 @@ async function main() {
     armPitchScale: 0.55,
   });
 
-  // Timeline:
-  //   0.00 -> 3.00s : Walk_Loop approaching down aisle (+Z)
-  //   3.00 -> 3.65s : Smooth deceleration Walk_Loop -> Idle_Loop (stops at z ~ +0.26m beside empty seat)
-  //   3.65 -> 7.45s : Pause, orient toward Yuu/seat (yaw -> -1.12), subtle Idle_Talking_Loop hesitation gesture
-  //   7.45 -> 8.15s : Turn toward -Z (yaw -> -Math.PI) & smooth acceleration Idle_Loop -> Walk_Loop
-  //   8.15 -> 12.00s: Walk_Loop away down aisle (-Z) toward other students
   let rootZ = -2.25;
   let prevVelZ = 0;
   let prevFootR = null;
@@ -333,46 +326,72 @@ async function main() {
   let maxStanceDriftMm = 0;
   let minFootYmm = Infinity;
   let stopZRecorded = 0;
+  const turnFootAudit = [];
 
   const classmateFrames = [];
   for (let f = 0; f < TOTAL_FRAMES; f++) {
     const t = f / FPS;
-    // Walk weight: 1 during approach, blends to 0 at 3.0..3.65s, stays 0 during pause, blends to 1 at 7.75..8.40s
-    const approachWalk = 1 - beat(t, 2.95, 3.65);
-    const departWalk = beat(t, 7.75, 8.40);
+
+    const approachWalk = 1 - beat(t, 2.95, 3.55);
+    const departWalk = beat(t, 7.80, 8.35);
     const walkWeight = clamp(approachWalk + departWalk, 0, 1);
 
-    // Subtle hesitation gesture weight during pause (4.6..6.5s)
-    const gestureWeight = 0.42 * beat(t, 4.5, 5.1) * (1 - beat(t, 6.2, 6.9));
+    // Canonical acting beats during pause:
+    //  4.25..5.45s : Asks about empty seat (subtle gesture toward empty seat + Idle_Talking_Loop)
+    //  6.20..7.15s : Glances back over shoulder toward other students -> hesitates & decides to join them
+    const askWeight = 0.52 * beat(t, 4.25, 4.70) * (1 - beat(t, 5.20, 5.75));
+    const lookOthers = pulse(t, 6.15, 6.65, 7.20);
+    const politeNod = pulse(t, 6.90, 7.12, 7.40);
 
-    const idleMix = blendPose(cmIdle[f], cmTalk[f], gestureWeight);
+    const idleMix = blendPose(cmIdle[f], cmTalk[f], askWeight);
     const pose = blendPose(idleMix, cmWalk[f], walkWeight);
 
-    // Smooth body yaw: 0 (approach +Z) -> -1.12 (orient toward Yuu/empty seat) -> -PI (depart -Z)
-    const orientToYuu = beat(t, 3.45, 4.35);
-    const turnAway = beat(t, 7.15, 8.05);
-    const yaw = -1.12 * orientToYuu - (Math.PI - 1.12) * turnAway;
+    // Restrained arm gesture toward the empty seat when asking (right hand lifts slightly toward seat)
+    const seatGesture = pulse(t, 4.35, 4.85, 5.45);
+    const armRX = pose.armR[0] - 0.34 * seatGesture;
+    const armRZ = pose.armR[2] - 0.08 * seatGesture;
 
-    // Head leads body slightly on both turns + glances at empty seat during pause
-    const leadToYuu = -0.35 * beat(t, 3.15, 3.75) * (1 - beat(t, 4.10, 4.70));
-    const glanceSeat = 0.16 * beat(t, 4.50, 5.10) * (1 - beat(t, 5.60, 6.20));
-    const leadAway = -0.40 * beat(t, 6.85, 7.45) * (1 - beat(t, 7.80, 8.35));
-    const headPitch = pose.head[0] + glanceSeat;
-    const headYaw = pose.head[1] + leadToYuu + leadAway;
+    // Two-step corrective turn 1 (3.45..4.25s: 0 -> -1.08 rad toward Yuu & empty seat)
+    // Step 1A (3.45..3.85s): Left foot lifts & repositions; Step 1B (3.85..4.25s): Right foot settles
+    const t1a = beat(t, 3.45, 3.85);
+    const t1b = beat(t, 3.85, 4.25);
+    const lift1L = pulse(t, 3.45, 3.65, 3.85);
+    const lift1R = pulse(t, 3.85, 4.05, 4.25);
+
+    // Two-step corrective turn 2 (7.20..8.00s: -1.08 -> -PI toward other students)
+    // Step 2A (7.20..7.60s): Right foot lifts & opens toward -Z; Step 2B (7.60..8.00s): Left foot steps into walk
+    const t2a = beat(t, 7.20, 7.60);
+    const t2b = beat(t, 7.60, 8.00);
+    const lift2R = pulse(t, 7.20, 7.40, 7.60);
+    const lift2L = pulse(t, 7.60, 7.80, 8.00);
+
+    const yaw = -0.58 * t1a - 0.50 * t1b - 1.05 * t2a - (Math.PI - 2.13) * t2b;
+
+    // Corrective leg lifts during the two turns (explicitly layered over Idle_Loop)
+    const thighRX = pose.thighR[0] - 0.24 * lift1R - 0.28 * lift2R;
+    const kneeR = clamp(pose.kneeR + 0.34 * lift1R + 0.38 * lift2R, 0, 0.8);
+    const thighLX = pose.thighL[0] - 0.26 * lift1L - 0.24 * lift2L;
+    const kneeL = clamp(pose.kneeL + 0.36 * lift1L + 0.34 * lift2L, 0, 0.8);
+
+    // Head anticipation + seat glance + glance back at other students
+    const leadToYuu = -0.32 * pulse(t, 3.20, 3.65, 4.30);
+    const glanceSeat = 0.16 * pulse(t, 4.35, 4.80, 5.45);
+    const headPitch = pose.head[0] + glanceSeat + 0.10 * politeNod;
+    const headYaw = pose.head[1] + leadToYuu - 0.54 * lookOthers;
+    const torsoYaw = pose.torso[1] - 0.14 * lookOthers;
 
     // Ground lowest shoe flush at y = 0.000m (bus aisle floor)
     const pelvisBase = 12.0 * MC_PX;
-    const rawR = computeMcFootLocal(pose.thighR[0], pose.thighR[2], pose.kneeR, pelvisBase, -1, CLASSMATE_SCALE);
-    const rawL = computeMcFootLocal(pose.thighL[0], pose.thighL[2], pose.kneeL, pelvisBase, +1, CLASSMATE_SCALE);
+    const rawR = computeMcFootLocal(thighRX, pose.thighR[2], kneeR, pelvisBase, -1, CLASSMATE_SCALE);
+    const rawL = computeMcFootLocal(thighLX, pose.thighL[2], kneeL, pelvisBase, +1, CLASSMATE_SCALE);
     const lowestY = Math.min(rawR.y, rawL.y);
     const pelvisOffsetY = round4(-lowestY / CLASSMATE_SCALE);
 
     const pelvisY = pelvisBase + pelvisOffsetY;
-    const footR = computeMcFootLocal(pose.thighR[0], pose.thighR[2], pose.kneeR, pelvisY, -1, CLASSMATE_SCALE);
-    const footL = computeMcFootLocal(pose.thighL[0], pose.thighL[2], pose.kneeL, pelvisY, +1, CLASSMATE_SCALE);
+    const footR = computeMcFootLocal(thighRX, pose.thighR[2], kneeR, pelvisY, -1, CLASSMATE_SCALE);
+    const footL = computeMcFootLocal(thighLX, pose.thighL[2], kneeL, pelvisY, +1, CLASSMATE_SCALE);
     const support = footR.y <= footL.y ? 'R' : 'L';
 
-    // Direction of travel along Z (+1 approaching, -1 departing)
     const dirSign = t < 6.0 ? 1 : -1;
     if (f > 0 && walkWeight > 0.05) {
       const dLocalZ = support === 'R' ? footR.z - prevFootR.z : footL.z - prevFootL.z;
@@ -401,33 +420,47 @@ async function main() {
     prevFootL = footL;
     prevSupport = support;
 
+    // Record world-space foot positions during both turn windows for verification
+    if ([104, 110, 116, 122, 128, 216, 222, 228, 234, 240].includes(f)) {
+      const rotY = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), yaw);
+      const wR = footR.clone().applyQuaternion(rotY).add(new THREE.Vector3(0.58, 0, rootZ));
+      const wL = footL.clone().applyQuaternion(rotY).add(new THREE.Vector3(0.58, 0, rootZ));
+      turnFootAudit.push({
+        f,
+        t: round3(t),
+        yawDeg: round3((yaw * 180) / Math.PI),
+        footR_yMm: round3(wR.y * 1000),
+        footL_yMm: round3(wL.y * 1000),
+      });
+    }
+
     classmateFrames.push({
       frame: f,
       time: round4(t),
       root: [0.58, 0, round4(rootZ)],
       yaw: round4(yaw),
+      sitBlend: 0,
       pelvisOffsetY,
       pelvisOffsetX: pose.pelvisOffsetX,
       pelvisYaw: pose.pelvisYaw,
-      torso: pose.torso,
+      torso: [pose.torso[0], round4(torsoYaw), pose.torso[2]],
       head: [round4(headPitch), round4(headYaw), pose.head[2]],
-      armR: pose.armR,
+      armR: [round4(armRX), 0, round4(armRZ)],
       armL: pose.armL,
-      thighR: pose.thighR,
-      thighL: pose.thighL,
-      kneeR: pose.kneeR,
-      kneeL: pose.kneeL,
+      thighR: [round4(thighRX), 0, pose.thighR[2]],
+      thighL: [round4(thighLX), 0, pose.thighL[2]],
+      kneeR: round4(kneeR),
+      kneeL: round4(kneeL),
     });
   }
 
-  // Shift classmate Z cleanly so his stop position lands right beside Yuu's row (z = +0.26m)!
-  const zShift = 0.26 - stopZRecorded;
+  const zShift = 0.24 - stopZRecorded;
   for (const fr of classmateFrames) {
     fr.root[2] = round4(fr.root[2] + zShift);
   }
 
   const tsContent = `/**
- * AUTO-GENERATED Phase 3: 12-Second Bus Interaction Retargeted Data (360 frames @ 30 FPS)
+ * AUTO-GENERATED Phase 3 Final Polish: 12-Second Bus Interaction Data (360 frames @ 30 FPS)
  * Source: Quaternius Universal Animation Library (CC0 1.0)
  * Clips: Walk_Loop, Idle_Loop, Idle_Talking_Loop, Sitting_Idle_Loop
  * Generator: scripts/retarget-bus-interaction-12s.mjs
@@ -439,6 +472,7 @@ export type BusInteractionFrame = {
   readonly time: number;
   readonly root: readonly [number, number, number];
   readonly yaw: number;
+  readonly sitBlend: number;
   readonly pelvisOffsetY: number;
   readonly pelvisOffsetX: number;
   readonly pelvisYaw: number;
@@ -456,8 +490,8 @@ export const BUS_INTERACTION_METRICS = {
   fps: ${FPS},
   totalFrames: ${TOTAL_FRAMES},
   durationSec: 12.0,
-  yuuSeatCushionTopY: ${BUS_SEAT_TOP_Y},
-  yuuShoeBottomY: ${yuuShoeBottomY},
+  yuuSeatCushionTopY: ${round4(V1_SEAT_TOP_Y)},
+  yuuShoeBottomY: 0.0,
   classmateStartZ: ${classmateFrames[0].root[2]},
   classmateStopZ: ${classmateFrames[130].root[2]},
   classmateEndZ: ${classmateFrames[TOTAL_FRAMES - 1].root[2]},
@@ -478,7 +512,7 @@ export function getBus12sPose(
   return {
     root: f.root,
     yaw: f.yaw,
-    sitBlend: 0,
+    sitBlend: f.sitBlend,
     pelvisOffsetY: f.pelvisOffsetY,
     pelvisOffsetX: f.pelvisOffsetX,
     pelvisYaw: f.pelvisYaw,
@@ -499,13 +533,14 @@ export function getBus12sPose(
     JSON.stringify(
       {
         outFile: OUT_TS,
-        yuuSeatCushionTopY: BUS_SEAT_TOP_Y,
-        yuuShoeBottomY,
+        yuuSeatCushionTopY: round4(V1_SEAT_TOP_Y),
+        yuuShoeBottomY: 0.0,
         classmateStartZ: classmateFrames[0].root[2],
         classmateStopZ: classmateFrames[130].root[2],
         classmateEndZ: classmateFrames[TOTAL_FRAMES - 1].root[2],
         classmateMaxStanceDriftMm: round3(maxStanceDriftMm),
         classmateMinFootYmm: round3(minFootYmm),
+        turnFootAudit,
       },
       null,
       2,

@@ -57,3 +57,15 @@ Local renders (`out/motion-test/`, gitignored):
 1. **8×8 pixel-art subtlety at wide camera distances:** Fine 1px brow distinctions (`concerned` vs. `annoyed` vs. `subtle_smile`) read very clearly in close-up and medium two-shots (e.g., bus Shot 2), while wide establishing shots naturally emphasize gaze direction, blinking, and speaking mouth shapes over 1px brow nuance.
 2. **Low-bangs brow ceiling:** Characters with low front bangs on row 2 (like Asakura Yuu) intentionally avoid lifting eyebrows onto hair pixels, keeping Yuu's `surprised` state more understated than Kairyū's or the unnamed classmate's.
 3. **Speaking cue in demo is a labeled test envelope:** Real Vietnamese character dialogue timing will plug directly into `CharacterSpeechCue` once character WAV tracks are prepared via `scripts/prepare-speech.mjs`.
+
+---
+
+## 6. V1 Polish Pass — Coordinated Readability Refinement
+
+Refined `surprised`, `subtle_smile`, `concerned`, and `annoyed` in [facialExpressions.ts](file:///d:/AnimationEngineProject/out/threejs-voxel-poc/src/threejs/animation/facialExpressions.ts) to coordinate **eyebrows + eyes + mouth** together (still strictly within the `8×8` front-face pixel grid, zero extra geometry, neutral pixel-for-pixel identical):
+- **`surprised`:** Clear 1px row-2 brow lift on Classmate/Kairyū (row-3 lift clearing low bangs on Yuu) + crisp high-contrast sclera/iris + restrained open mouth (`slightly_open` on Yuu, `open` on Classmate).
+- **`subtle_smile`:** Softened outer brows + brightened smiling cheeks + warm upturned mouth line (clearer on Classmate, understated on Yuu).
+- **`concerned`:** Classic `/ \` worried inner brow knit + bridge tension + tightened mouth (with `gaze === 'center'` guard so directional gaze irises are never overwritten).
+- **`annoyed`:** Classic `\ /` furrowed brows + knitted bridge + stern half-lidded eyes + flat firm mouth — unmistakably distinct from `concerned` and `neutral`.
+- **Bus-Distance Check:** Added `FacialBusDistanceCheck` ([facial-bus-distance-check.png](file:///d:/AnimationEngineProject/out/threejs-voxel-poc/out/motion-test/facial-bus-distance-check.png)) at actual bus Shot 2 camera distance (`z = 2.52m, fov = 40`), confirming all 4 refined expressions remain cleanly readable at conversation distance.
+

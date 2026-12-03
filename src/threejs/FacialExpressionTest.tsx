@@ -341,3 +341,95 @@ export const MinecraftFacialExpressionTest = () => {
     </AbsoluteFill>
   );
 };
+
+const BUS_DIST_PANELS: readonly SheetPanel[] = [
+  {
+    title: 'BUS DISTANCE · NEUTRAL vs SURPRISED',
+    yuuState: {preset: 'surprised', gaze: 'center', blink: 'open', mouth: 'closed'},
+    classmateState: {preset: 'surprised', gaze: 'center', blink: 'open', mouth: 'closed'},
+  },
+  {
+    title: 'BUS DISTANCE · SUBTLE SMILE',
+    yuuState: {preset: 'subtle_smile', gaze: 'center', blink: 'open', mouth: 'closed'},
+    classmateState: {preset: 'subtle_smile', gaze: 'center', blink: 'open', mouth: 'closed'},
+  },
+  {
+    title: 'BUS DISTANCE · CONCERNED',
+    yuuState: {preset: 'concerned', gaze: 'right', blink: 'open', mouth: 'closed'},
+    classmateState: {preset: 'concerned', gaze: 'left', blink: 'open', mouth: 'closed'},
+  },
+  {
+    title: 'BUS DISTANCE · ANNOYED',
+    yuuState: {preset: 'annoyed', gaze: 'center', blink: 'open', mouth: 'closed'},
+    classmateState: {preset: 'annoyed', gaze: 'center', blink: 'open', mouth: 'closed'},
+  },
+];
+
+/** 4. Bus-Camera Distance Readability Check (1280x720, 2x2 grid at Shot 2 bus distance z=2.52m, fov=40). */
+export const FacialBusDistanceCheck = () => {
+  const camPos: Vec3 = [0, 1.32, 2.52];
+  const lookAt: Vec3 = [0, 1.24, 0];
+
+  return (
+    <AbsoluteFill
+      style={{
+        backgroundColor: '#1b2028',
+        padding: 14,
+        display: 'grid',
+        gridTemplateColumns: 'repeat(2, 1fr)',
+        gridTemplateRows: 'repeat(2, 1fr)',
+        gap: 12,
+      }}
+    >
+      {BUS_DIST_PANELS.map((panel) => (
+        <div
+          key={panel.title}
+          style={{
+            position: 'relative',
+            borderRadius: 6,
+            overflow: 'hidden',
+            border: '1px solid #3c4654',
+            backgroundColor: '#262c36',
+          }}
+        >
+          <ThreeCanvas
+            width={620}
+            height={340}
+            camera={{position: [camPos[0], camPos[1], camPos[2]], fov: 40, near: 0.1, far: 20}}
+          >
+            <PortraitStage camPos={camPos} lookAt={lookAt} />
+            <MinecraftSkinCharacter
+              character="asakura-yuu"
+              position={[-0.45, 0, 0]}
+              rotationY={0.18}
+              faceState={panel.yuuState}
+            />
+            <MinecraftSkinCharacter
+              character="unnamed-classmate"
+              position={[0.45, 0, 0]}
+              rotationY={-0.18}
+              faceState={panel.classmateState}
+            />
+          </ThreeCanvas>
+          <div
+            style={{
+              position: 'absolute',
+              top: 8,
+              left: 10,
+              right: 10,
+              fontFamily: 'Consolas, monospace',
+              fontSize: 13,
+              fontWeight: 600,
+              color: '#eef3f8',
+              background: 'rgba(18,23,31,0.82)',
+              padding: '4px 8px',
+              borderRadius: 4,
+            }}
+          >
+            {panel.title}
+          </div>
+        </div>
+      ))}
+    </AbsoluteFill>
+  );
+};

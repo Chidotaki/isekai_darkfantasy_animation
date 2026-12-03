@@ -320,7 +320,11 @@ export function patchFace8x8(
   } = profile;
 
   const browSoft = blendRgb(browColor, skinBase, 0.45);
+  const browDark = blendRgb(browColor, [20, 18, 24], 0.35);
   const irisDim = blendRgb(irisColor, eyelidLine, 0.55);
+  const irisCrisp = blendRgb(irisColor, [16, 18, 24], 0.22);
+  const scleraBright: RGB = [248, 250, 252];
+  const mouthWarm = blendRgb(mouthClosed, [122, 68, 56], 0.48);
 
   // === 1. EYES & GAZE (row 4: y=12, sockets x=9..10 & x=13..14) ===
   if (state.blink === 'closed' || state.preset === 'eyes_closed') {
@@ -336,92 +340,116 @@ export function patchFace8x8(
     setFacePixel(out, 13, 12, irisDim);
     setFacePixel(out, 14, 12, eyelidLine);
   } else {
+    const activeSclera = state.preset === 'surprised' ? scleraBright : scleraColor;
+    const activeIris = state.preset === 'surprised' ? irisCrisp : irisColor;
     // Open eyes with directional gaze
     if (state.gaze === 'right') {
-      // Character looks toward +X (viewer's right): both irises shift right
-      setFacePixel(out, 9, 12, scleraColor);
-      setFacePixel(out, 10, 12, irisColor);
-      setFacePixel(out, 13, 12, scleraColor);
-      setFacePixel(out, 14, 12, irisColor);
+      setFacePixel(out, 9, 12, activeSclera);
+      setFacePixel(out, 10, 12, activeIris);
+      setFacePixel(out, 13, 12, activeSclera);
+      setFacePixel(out, 14, 12, activeIris);
     } else if (state.gaze === 'left') {
-      // Character looks toward -X (viewer's left): both irises shift left
-      setFacePixel(out, 9, 12, irisColor);
-      setFacePixel(out, 10, 12, scleraColor);
-      setFacePixel(out, 13, 12, irisColor);
-      setFacePixel(out, 14, 12, scleraColor);
+      setFacePixel(out, 9, 12, activeIris);
+      setFacePixel(out, 10, 12, activeSclera);
+      setFacePixel(out, 13, 12, activeIris);
+      setFacePixel(out, 14, 12, activeSclera);
     } else if (state.gaze === 'down') {
-      setFacePixel(out, 9, 12, blendRgb(scleraColor, skinShade, 0.25));
-      setFacePixel(out, 10, 12, irisColor);
-      setFacePixel(out, 13, 12, irisColor);
-      setFacePixel(out, 14, 12, blendRgb(scleraColor, skinShade, 0.25));
+      setFacePixel(out, 9, 12, blendRgb(activeSclera, skinShade, 0.25));
+      setFacePixel(out, 10, 12, activeIris);
+      setFacePixel(out, 13, 12, activeIris);
+      setFacePixel(out, 14, 12, blendRgb(activeSclera, skinShade, 0.25));
       setFacePixel(out, 10, 13, blendRgb(skinBase, skinShade, 0.25));
       setFacePixel(out, 13, 13, blendRgb(skinBase, skinShade, 0.25));
     } else if (state.gaze === 'up') {
-      setFacePixel(out, 9, 12, scleraColor);
-      setFacePixel(out, 10, 12, irisColor);
-      setFacePixel(out, 13, 12, irisColor);
-      setFacePixel(out, 14, 12, scleraColor);
+      setFacePixel(out, 9, 12, activeSclera);
+      setFacePixel(out, 10, 12, activeIris);
+      setFacePixel(out, 13, 12, activeIris);
+      setFacePixel(out, 14, 12, activeSclera);
       setFacePixel(out, 10, 13, skinHi);
       setFacePixel(out, 13, 13, skinHi);
+    } else if (state.preset === 'surprised') {
+      setFacePixel(out, 9, 12, activeSclera);
+      setFacePixel(out, 10, 12, activeIris);
+      setFacePixel(out, 13, 12, activeIris);
+      setFacePixel(out, 14, 12, activeSclera);
     }
   }
 
-  // === 2. EYEBROWS & PRESET SHAPING (row 3: y=11, optional row 2: y=10) ===
+  // === 2. COORDINATED EYEBROWS + EYE MOOD SHAPING (rows 2-5: y=10..13) ===
   if (state.preset === 'attentive') {
-    // Crisp, engaged focus: slightly cleaner inner-cheek highlight
     setFacePixel(out, 10, 13, skinHi);
     setFacePixel(out, 13, 13, skinHi);
   } else if (state.preset === 'surprised') {
     if (allowBrowLiftRow2) {
-      setFacePixel(out, 10, 10, browColor);
-      setFacePixel(out, 13, 10, browColor);
-      setFacePixel(out, 9, 11, skinBase);
+      // Clear 1px brow lift onto forehead row 2 (y=10) leaving bright open skin on row 3 (y=11)
+      setFacePixel(out, 9, 10, browSoft);
+      setFacePixel(out, 10, 10, browDark);
+      setFacePixel(out, 13, 10, browDark);
+      setFacePixel(out, 14, 10, browSoft);
+      setFacePixel(out, 9, 11, skinHi);
+      setFacePixel(out, 10, 11, skinHi);
+      setFacePixel(out, 13, 11, skinHi);
+      setFacePixel(out, 14, 11, skinHi);
+    } else {
+      // Reserved/low-bangs (Yuu): lift brow visual weight cleanly off row 3 without overlapping hair bangs
+      setFacePixel(out, 9, 11, skinHi);
       setFacePixel(out, 10, 11, skinBase);
       setFacePixel(out, 13, 11, skinBase);
-      setFacePixel(out, 14, 11, skinBase);
-    } else {
-      // Reserved/low-bangs character (Yuu): lighten outer brow row cleanly without clashing with hair
-      setFacePixel(out, 9, 11, skinBase);
-      setFacePixel(out, 14, 11, skinBase);
-      setFacePixel(out, 10, 11, browSoft);
-      setFacePixel(out, 13, 11, browSoft);
+      setFacePixel(out, 14, 11, skinHi);
     }
+    setFacePixel(out, 9, 13, skinHi);
     setFacePixel(out, 10, 13, skinHi);
     setFacePixel(out, 13, 13, skinHi);
+    setFacePixel(out, 14, 13, skinHi);
   } else if (state.preset === 'concerned') {
-    // Inner brows stay knit/present, outer corners lift/soften -> understated dark-fantasy worry
+    // Classic / \ worried brow tilt + subtle shadowed outer eyes + bridge tension
     setFacePixel(out, 9, 11, skinBase);
     setFacePixel(out, 14, 11, skinBase);
-    setFacePixel(out, 10, 11, browColor);
-    setFacePixel(out, 13, 11, browColor);
+    setFacePixel(out, 10, 11, browDark);
+    setFacePixel(out, 13, 11, browDark);
+    setFacePixel(out, 11, 11, blendRgb(skinBase, skinShade, 0.55));
+    setFacePixel(out, 12, 11, blendRgb(skinBase, skinShade, 0.55));
     if (allowBrowLiftRow2) {
-      setFacePixel(out, 11, 10, browSoft);
-      setFacePixel(out, 12, 10, browSoft);
+      setFacePixel(out, 10, 10, browSoft);
+      setFacePixel(out, 13, 10, browSoft);
     }
+    if (state.blink === 'open' && state.gaze === 'center') {
+      // Slightly softer outer sclera when looking center (never overwrite a shifted gaze iris!)
+      setFacePixel(out, 9, 12, blendRgb(scleraColor, skinShade, 0.25));
+      setFacePixel(out, 14, 12, blendRgb(scleraColor, skinShade, 0.25));
+    }
+    setFacePixel(out, 9, 13, skinBase);
+    setFacePixel(out, 14, 13, skinBase);
   } else if (state.preset === 'annoyed') {
-    // Lowered inner brow shadow pressing onto upper inner eyes
-    setFacePixel(out, 9, 11, browColor);
-    setFacePixel(out, 10, 11, browColor);
-    setFacePixel(out, 13, 11, browColor);
-    setFacePixel(out, 14, 11, browColor);
+    // Classic \ / furrowed brow + knitted bridge + stern half-lidded eyes + flat cheeks
+    setFacePixel(out, 9, 11, browDark);
+    setFacePixel(out, 10, 11, browDark);
+    setFacePixel(out, 11, 11, blendRgb(browColor, skinShade, 0.45));
+    setFacePixel(out, 12, 11, blendRgb(browColor, skinShade, 0.45));
+    setFacePixel(out, 13, 11, browDark);
+    setFacePixel(out, 14, 11, browDark);
     if (state.blink === 'open') {
-      setFacePixel(out, 10, 12, blendRgb(browColor, irisColor, 0.45));
-      setFacePixel(out, 13, 12, blendRgb(browColor, irisColor, 0.45));
+      setFacePixel(out, 9, 12, blendRgb(scleraColor, skinShade, 0.28));
+      setFacePixel(out, 10, 12, blendRgb(browDark, irisColor, 0.52));
+      setFacePixel(out, 13, 12, blendRgb(browDark, irisColor, 0.52));
+      setFacePixel(out, 14, 12, blendRgb(scleraColor, skinShade, 0.28));
     }
+    setFacePixel(out, 9, 13, skinBase);
+    setFacePixel(out, 14, 13, skinBase);
   } else if (state.preset === 'subtle_smile') {
-    // Restrained warmth: brighter cheeks, slight soft brow ease
+    // Relaxed outer brows + warm brightened smiling cheeks
+    setFacePixel(out, 9, 11, blendRgb(browColor, skinBase, 0.32));
+    setFacePixel(out, 14, 11, blendRgb(browColor, skinBase, 0.32));
     setFacePixel(out, 9, 13, skinHi);
+    setFacePixel(out, 10, 13, skinHi);
+    setFacePixel(out, 13, 13, skinHi);
     setFacePixel(out, 14, 13, skinHi);
-    if (expressiveness !== 'reserved') {
-      setFacePixel(out, 10, 13, skinHi);
-      setFacePixel(out, 13, 13, skinHi);
-    }
   }
 
-  // === 3. MOUTH SHAPES (row 6: y=14, row 7 chin accent: y=15) ===
+  // === 3. COORDINATED MOUTH SHAPES (row 6: y=14, row 7 chin nuance: y=15) ===
   let effectiveMouth: MouthShape = state.mouth;
-  if (effectiveMouth === 'closed' && state.preset === 'surprised' && expressiveness !== 'reserved') {
-    effectiveMouth = 'slightly_open';
+  if (effectiveMouth === 'closed' && state.preset === 'surprised') {
+    effectiveMouth = expressiveness === 'reserved' ? 'slightly_open' : 'open';
   }
 
   if (effectiveMouth === 'slightly_open') {
@@ -438,20 +466,35 @@ export function patchFace8x8(
     setFacePixel(out, 11, 15, mouthInner);
     setFacePixel(out, 12, 15, mouthInner);
   } else {
-    // Closed mouth preset nuances
+    // Closed mouth coordinated with preset
     if (state.preset === 'subtle_smile') {
-      setFacePixel(out, 11, 14, blendRgb(mouthClosed, skinShade, 0.25));
-      setFacePixel(out, 12, 14, blendRgb(mouthClosed, skinShade, 0.25));
+      // Clear warm upturned smile (restrained on Yuu, clearer on Classmate/Kairyu)
+      setFacePixel(out, 11, 14, mouthWarm);
+      setFacePixel(out, 12, 14, mouthWarm);
+      setFacePixel(out, 11, 15, skinBase);
+      setFacePixel(out, 12, 15, skinBase);
       if (expressiveness !== 'reserved') {
-        setFacePixel(out, 10, 14, blendRgb(skinBase, mouthClosed, 0.4));
-        setFacePixel(out, 13, 14, blendRgb(skinBase, mouthClosed, 0.4));
+        setFacePixel(out, 10, 14, blendRgb(mouthWarm, skinBase, 0.35));
+        setFacePixel(out, 13, 14, blendRgb(mouthWarm, skinBase, 0.35));
       } else {
-        setFacePixel(out, 10, 14, blendRgb(skinBase, mouthClosed, 0.22));
-        setFacePixel(out, 13, 14, blendRgb(skinBase, mouthClosed, 0.22));
+        setFacePixel(out, 10, 14, blendRgb(mouthWarm, skinBase, 0.55));
+        setFacePixel(out, 13, 14, blendRgb(mouthWarm, skinBase, 0.55));
       }
-    } else if (state.preset === 'concerned' || state.preset === 'annoyed') {
-      setFacePixel(out, 11, 14, blendRgb(mouthClosed, mouthInner, 0.45));
-      setFacePixel(out, 12, 14, blendRgb(mouthClosed, mouthInner, 0.45));
+    } else if (state.preset === 'concerned') {
+      // Tightened worried mouth + subtle downward corner tension
+      setFacePixel(out, 11, 14, mouthInner);
+      setFacePixel(out, 12, 14, mouthInner);
+      if (expressiveness !== 'reserved') {
+        setFacePixel(out, 10, 15, blendRgb(skinShade, mouthClosed, 0.45));
+        setFacePixel(out, 13, 15, blendRgb(skinShade, mouthClosed, 0.45));
+      }
+    } else if (state.preset === 'annoyed') {
+      // Firm flat closed mouth
+      const line = expressiveness === 'reserved' ? mouthInner : mouthDeep;
+      setFacePixel(out, 11, 14, line);
+      setFacePixel(out, 12, 14, line);
+      setFacePixel(out, 11, 15, skinShade);
+      setFacePixel(out, 12, 15, skinShade);
     }
   }
 

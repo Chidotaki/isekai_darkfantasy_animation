@@ -45,6 +45,7 @@ import {
   BusInteraction12sSheet,
 } from './BusInteraction12s';
 import {
+  FacialBusDistanceCheck,
   FacialExpressionSheet,
   FacialNeutralComparison,
   MinecraftFacialExpressionTest,
@@ -86,6 +87,7 @@ const ThreeJsRoot = () => <>
   <Composition id="FacialExpressionSheet" component={FacialExpressionSheet} width={1920} height={1080} fps={30} durationInFrames={1}/>
   <Composition id="FacialNeutralComparison" component={FacialNeutralComparison} width={1280} height={720} fps={30} durationInFrames={1}/>
   <Composition id="MinecraftFacialExpressionTest" component={MinecraftFacialExpressionTest} width={1920} height={1080} fps={30} durationInFrames={180}/>
+  <Composition id="FacialBusDistanceCheck" component={FacialBusDistanceCheck} width={1280} height={720} fps={30} durationInFrames={1}/>
 </>;
 
 registerRoot(ThreeJsRoot);

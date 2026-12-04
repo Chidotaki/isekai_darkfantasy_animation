@@ -982,6 +982,137 @@ NPC_SPECS = [
 ]
 
 
+def paint_combat_test_caster() -> Skin64:
+    """Temporary anonymous dark-fantasy Minecraft combat test spellcaster (non-canonical)."""
+    s = Skin64()
+
+    skin_hi, skin_base, skin_sh, skin_dp = "#f0d4be", "#e0be9f", "#c29d7e", "#a37e62"
+    hair_dp, hair_base, hair_mid, hair_hi = "#141a24", "#1f2836", "#2e3c4f", "#455a70"
+    eye_sclera, eye_iris = "#edf5f7", "#36b0b3"
+    coat_dp, coat_base, coat_hi = "#141c26", "#1e2a38", "#2d3e52"
+    inner_hi, inner_sh = "#d8e2e8", "#aebcc7"
+    trim_dp, trim_base, trim_hi = "#1d6369", "#2e969c", "#52cfd4"
+    pants_dp, pants_base, pants_hi = "#1a2029", "#242c38", "#313c4a"
+    boot_dp, boot_hi = "#12161c", "#242b36"
+
+    # === 1. HEAD BASE (8x8x8 at 0,0) ===
+    s.fill_box(0, 0, 8, 8, 8, hair_base, skin_sh, skin_base, hair_base, skin_base, skin_base)
+    s.rect(8, 0, 8, 8, hair_base)
+    s.rect(9, 1, 6, 3, hair_mid)
+    s.rect(10, 2, 3, 1, hair_hi)
+    s.rect(8, 6, 8, 2, hair_dp)
+    s.rect(16, 0, 8, 8, skin_sh)
+    s.rect(16, 0, 8, 2, hair_dp)
+    s.rect(17, 2, 6, 5, skin_dp)
+
+    # Front face (8,8,8,8): composed, focused expression
+    s.rect(8, 8, 8, 2, hair_base)
+    s.rect(9, 8, 5, 1, hair_mid)
+    s.dot(8, 10, hair_dp)
+    s.dot(9, 10, hair_base)
+    s.dot(14, 10, hair_base)
+    s.dot(15, 10, hair_dp)
+    s.rect(8, 11, 1, 5, skin_sh)
+    s.rect(15, 11, 1, 5, skin_sh)
+    s.rect(9, 15, 6, 1, skin_sh)
+    # Row 3 (y=11): calm eyebrows
+    s.rect(9, 11, 2, 1, hair_dp)
+    s.rect(13, 11, 2, 1, hair_dp)
+    # Row 4 (y=12): clear aqua-teal eyes
+    s.dot(9, 12, eye_sclera)
+    s.dot(10, 12, eye_iris)
+    s.dot(13, 12, eye_iris)
+    s.dot(14, 12, eye_sclera)
+    # Row 5 (y=13): subtle cheek highlights
+    s.dot(9, 13, skin_hi)
+    s.dot(14, 13, skin_hi)
+    # Row 6 (y=14): restrained neutral mouth
+    s.rect(11, 14, 2, 1, skin_dp)
+
+    # Side profiles (0,8 and 16,8)
+    for ox, flip in [(0, False), (16, True)]:
+        s.rect(ox, 8, 8, 8, skin_base)
+        s.rect(ox, 8, 8, 3, hair_base)
+        s.rect(ox + 1, 9, 5, 1, hair_mid)
+        if not flip:
+            s.rect(ox, 11, 4, 3, hair_base)
+            s.rect(ox, 14, 2, 2, hair_dp)
+            s.dot(ox + 6, 11, hair_base)
+            s.rect(ox + 3, 12, 2, 2, skin_sh)
+        else:
+            s.rect(ox + 4, 11, 4, 3, hair_base)
+            s.rect(ox + 6, 14, 2, 2, hair_dp)
+            s.dot(ox + 1, 11, hair_base)
+            s.rect(ox + 3, 12, 2, 2, skin_sh)
+
+    # Back of head (24,8,8,8)
+    s.rect(24, 8, 8, 8, hair_base)
+    s.rect(25, 9, 6, 3, hair_mid)
+    s.rect(26, 10, 3, 1, hair_hi)
+    s.rect(24, 14, 8, 2, hair_dp)
+
+    # Head overlay (32,0): clean framing bangs
+    s.rect(40, 8, 8, 2, hair_base)
+    s.dot(40, 10, hair_dp)
+    s.dot(41, 10, hair_base)
+    s.dot(46, 10, hair_base)
+    s.dot(47, 10, hair_dp)
+
+    # === 2. TORSO (8x12x4 at 16,16): dark-fantasy layered tunic with aqua sash trim ===
+    s.fill_box(16, 16, 8, 12, 4, coat_dp, coat_dp, coat_base, coat_base, coat_dp, coat_dp)
+    # Front (20,20,8,12)
+    s.rect(20, 20, 8, 12, coat_base)
+    s.rect(20, 20, 1, 12, coat_dp)
+    s.rect(27, 20, 1, 12, coat_dp)
+    # Collar & inner V-neck
+    s.rect(22, 20, 4, 2, inner_hi)
+    s.rect(23, 22, 2, 2, inner_sh)
+    # Diagonal tunic lapel with subtle aqua trim
+    s.dot(21, 21, trim_base)
+    s.dot(22, 22, trim_hi)
+    s.dot(23, 23, trim_base)
+    s.dot(24, 24, trim_base)
+    s.dot(25, 22, trim_base)
+    s.dot(26, 21, trim_dp)
+    # Waist sash
+    s.rect(20, 27, 8, 2, trim_dp)
+    s.rect(21, 27, 6, 1, trim_base)
+    s.rect(23, 27, 2, 1, trim_hi)
+    # Lower coat hem
+    s.rect(21, 29, 6, 3, coat_hi)
+    s.rect(23, 29, 2, 3, coat_dp)
+    # Back (32,20,8,12)
+    s.rect(32, 20, 8, 12, coat_base)
+    s.rect(32, 27, 8, 2, trim_dp)
+    s.rect(33, 27, 6, 1, trim_base)
+    s.rect(34, 21, 4, 5, coat_hi)
+    # Jacket overlay (16,32) subtle collar & belt depth
+    s.rect(20, 43, 8, 1, trim_base)
+
+    # === 3. ARMS (4x12x4 at 40,16 + mirrored left) ===
+    s.fill_box(40, 16, 4, 12, 4, coat_hi, skin_sh, coat_base, coat_base, coat_base, coat_dp)
+    for fx in [40, 44, 48, 52]:
+        s.rect(fx, 20, 4, 7, coat_base)
+        s.rect(fx, 26, 4, 1, trim_dp)
+        s.rect(fx, 27, 4, 1, trim_base)
+        s.rect(fx, 28, 4, 1, inner_sh)
+        s.rect(fx, 29, 4, 3, skin_base)
+        s.rect(fx, 31, 4, 1, skin_sh)
+    s.mirror_box_x(40, 16, 32, 48, 4, 12, 4)
+
+    # === 4. LEGS (4x12x4 at 0,16 + mirrored left) ===
+    s.fill_box(0, 16, 4, 12, 4, pants_dp, boot_dp, pants_base, pants_base, pants_base, pants_dp)
+    for fx in [0, 4, 8, 12]:
+        s.rect(fx, 20, 4, 1, pants_dp)
+        s.rect(fx + 1, 21, 2, 7, pants_hi)
+        s.rect(fx, 28, 4, 1, trim_dp)
+        s.rect(fx, 29, 4, 3, boot_dp)
+    s.rect(4, 29, 4, 1, boot_hi)
+    s.mirror_box_x(0, 16, 16, 48, 4, 12, 4)
+
+    return s
+
+
 def validate_skin(img: Image.Image, name: str) -> None:
     assert img.size == (64, 64), f"{name}: expected 64x64, got {img.size}"
     assert img.mode == "RGBA", f"{name}: expected RGBA, got {img.mode}"
@@ -1015,7 +1146,9 @@ def main() -> None:
         ("asakura-yuu", paint_yuu),
         ("tachibana-kairyu", paint_kairyu),
         ("unnamed-classmate", paint_unnamed_classmate),
-    ] + [(npc_id, (lambda c=cfg: paint_student_npc(c))) for npc_id, cfg in NPC_SPECS]
+    ] + [(npc_id, (lambda c=cfg: paint_student_npc(c))) for npc_id, cfg in NPC_SPECS] + [
+        ("combat-test-caster", paint_combat_test_caster),
+    ]
     for name, fn in roster:
         skin = fn()
         validate_skin(skin.img, name)

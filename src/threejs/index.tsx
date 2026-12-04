@@ -69,6 +69,11 @@ import {
   MinecraftCombatV2ImpactCheck,
   MinecraftCombatVfxV2,
 } from './CombatVfxV2';
+import {
+  MinecraftAdvancedCombatMotionOnly,
+  MinecraftAdvancedCombatReferenceTest,
+  MinecraftAdvancedCombatSheet,
+} from './AdvancedCombat12s';
 
 const ThreeJsRoot = () => <>
   <Composition id="VoxelThreeJsTest" component={VoxelThreeJsTest} width={1920} height={1080} fps={30} durationInFrames={150}/>
@@ -122,6 +127,10 @@ const ThreeJsRoot = () => <>
   <Composition id="MinecraftCombatVfxV2" component={MinecraftCombatVfxV2} width={1920} height={1080} fps={30} durationInFrames={180}/>
   <Composition id="MinecraftCombatV1vsV2" component={MinecraftCombatV1vsV2} width={1280} height={720} fps={30} durationInFrames={180}/>
   <Composition id="MinecraftCombatV2ImpactCheck" component={MinecraftCombatV2ImpactCheck} width={1920} height={640} fps={30} durationInFrames={1}/>
+  <Composition id="MinecraftAdvancedCombatMotionOnly" component={MinecraftAdvancedCombatMotionOnly} width={1280} height={720} fps={30} durationInFrames={360}/>
+  <Composition id="MinecraftAdvancedCombatReferenceTest720p" component={MinecraftAdvancedCombatReferenceTest} width={1280} height={720} fps={30} durationInFrames={360}/>
+  <Composition id="MinecraftAdvancedCombatReferenceTest" component={MinecraftAdvancedCombatReferenceTest} width={1920} height={1080} fps={30} durationInFrames={360}/>
+  <Composition id="MinecraftAdvancedCombatSheet" component={MinecraftAdvancedCombatSheet} width={1920} height={1080} fps={30} durationInFrames={1}/>
 </>;
 
 registerRoot(ThreeJsRoot);

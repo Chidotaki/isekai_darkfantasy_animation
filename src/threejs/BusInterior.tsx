@@ -1,30 +1,54 @@
 import {useCurrentFrame, useVideoConfig} from 'remotion';
 import {Block} from './voxel';
 import {CleanHead, CleanJacket} from './CleanVoxelCharacter';
+import {MinecraftSkinCharacter} from './MinecraftSkinCharacter';
+import {NPC_STUDENT_IDS, type NpcStudentId} from './characterV1';
+import {evaluateFaceState, type CharacterSpeechCue, type FacialCue} from './animation/facialExpressions';
 import {beat, vectorTrack} from './animation/pose';
 import {blinkAt} from './animation/busPerformance';
 
-const Seat = ({x, z = 0, simple = false}: {x: number; z?: number; simple?: boolean}) => <group name="Upholstered bus seat" position={[x, 0, z]}>
-  <Block at={[0, .19, -.035]} size={[.075, .36, .10]} surface="steel"/>
-  <Block at={[0, .025, -.035]} size={[.32, .045, .23]} surface="steel"/>
-  <Block at={[0, .395, .1]} size={[.57, .055, .58]} surface="shell"/>
-  <Block at={[0, .432, .11]} size={[.56, .09, .55]} surface="seat"/>
-  <Block at={[0, .481, .11]} size={[.485, .018, .46]} surface="seatLight"/>
-  <group position={[0, .5, -.16]} rotation={[-.07, 0, 0]}>
-    <Block at={[0, .33, -.04]} size={[.59, .69, .11]} surface="shell"/>
-    <Block at={[0, .33, .024]} size={[.55, .66, .095]} surface="seat"/>
-    <Block at={[0, .32, .079]} size={[.44, .55, .025]} surface="seatLight"/>
-    <Block at={[0, .652, .024]} size={[.55, .105, .145]} surface="seat"/>
-    <Block at={[0, .672, .102]} size={[.36, .108, .018]} surface="white"/>
-    {[-.23, .23].map(x => <Block key={x} at={[x, .31, .082]} size={[.008, .57, .008]} surface="piping"/>)}
-    {!simple && [-.12, 0, .12].map(x => <Block key={x} at={[x, .30, .094]} size={[.006, .40, .004]} surface="seat" shadow={false}/>)}
-  </group>
-  {(simple ? [.31] : [-.31, .31]).map(x => <group key={x}>
-    <Block at={[x, .53, .09]} size={[.022, .22, .025]} surface="steel"/>
-    <Block at={[x, .651, .10]} size={[.055, .042, .32]} surface="shell"/>
-    <Block at={[x, .675, .10]} size={[.057, .012, .31]} surface="seat"/>
-  </group>)}
-</group>;
+const Seat = ({
+  x,
+  z = 0,
+  simple = false,
+  v1Height = false,
+}: {
+  x: number;
+  z?: number;
+  simple?: boolean;
+  v1Height?: boolean;
+}) => {
+  // When v1Height=true, seat cushion top aligns exactly to approved MC_SEAT_TOP_Y = 0.302m (-0.188m)
+  // while steel pedestal stays flush on y = 0.000m bus floor.
+  const drop = v1Height ? -0.188 : 0;
+  const pedH = v1Height ? 0.21 : 0.36;
+  const pedY = v1Height ? 0.115 : 0.19;
+  return (
+    <group name="Upholstered bus seat" position={[x, 0, z]}>
+      <Block at={[0, pedY, -.035]} size={[.075, pedH, .10]} surface="steel"/>
+      <Block at={[0, .025, -.035]} size={[.32, .045, .23]} surface="steel"/>
+      <group position={[0, drop, 0]}>
+        <Block at={[0, .395, .1]} size={[.57, .055, .58]} surface="shell"/>
+        <Block at={[0, .432, .11]} size={[.56, .09, .55]} surface="seat"/>
+        <Block at={[0, .481, .11]} size={[.485, .018, .46]} surface="seatLight"/>
+        <group position={[0, .5, -.16]} rotation={[-.07, 0, 0]}>
+          <Block at={[0, .33, -.04]} size={[.59, .69, .11]} surface="shell"/>
+          <Block at={[0, .33, .024]} size={[.55, .66, .095]} surface="seat"/>
+          <Block at={[0, .32, .079]} size={[.44, .55, .025]} surface="seatLight"/>
+          <Block at={[0, .652, .024]} size={[.55, .105, .145]} surface="seat"/>
+          <Block at={[0, .672, .102]} size={[.36, .108, .018]} surface="white"/>
+          {[-.23, .23].map(x => <Block key={x} at={[x, .31, .082]} size={[.008, .57, .008]} surface="piping"/>)}
+          {!simple && [-.12, 0, .12].map(x => <Block key={x} at={[x, .30, .094]} size={[.006, .40, .004]} surface="seat" shadow={false}/>)}
+        </group>
+        {(simple ? [.31] : [-.31, .31]).map(x => <group key={x}>
+          <Block at={[x, .53, .09]} size={[.022, .22, .025]} surface="steel"/>
+          <Block at={[x, .651, .10]} size={[.055, .042, .32]} surface="shell"/>
+          <Block at={[x, .675, .10]} size={[.057, .012, .31]} surface="seat"/>
+        </group>)}
+      </group>
+    </group>
+  );
+};
 
 const Exterior = ({cinematic = false}: {cinematic?: boolean}) => {
   const frame = useCurrentFrame();
@@ -100,8 +124,137 @@ const Student = ({x, z, variant, cinematic = false}: {x: number; z: number; vari
   </group>;
 };
 
+/**
+ * V1-consistent background student NPC seated cleanly on a V1-height bus seat.
+ * Uses unique NPC Library V1 skins (NEVER reuses Yuu or Kairyu) with deterministic
+ * non-synchronized blinking, subtle facial expressions, and restrained seated behavior.
+ */
+const V1BackgroundStudent = ({
+  x,
+  z,
+  variant,
+  npcId,
+}: {
+  x: number;
+  z: number;
+  variant: number;
+  npcId?: NpcStudentId;
+}) => {
+  const frame = useCurrentFrame();
+  const {fps} = useVideoConfig();
+  const character: NpcStudentId = npcId ?? NPC_STUDENT_IDS[variant % NPC_STUDENT_IDS.length];
+  const t = frame / fps;
+
+  // Distinct, non-synchronized subtle behaviors per seat using long prime-like periods
+  // so 6s and 30s scenes stay naturally alive without repetitive crowd bobbing or synchronized loops.
+  let headYaw = 0;
+  let headPitch = 0.06;
+  let torsoYaw = 0;
+  let armR: readonly [number, number, number] = [-0.22, -0.04, 0.08];
+  let armL: readonly [number, number, number] = [-0.14, 0.04, -0.08];
+  let cues: FacialCue[] = [];
+  const speechCues: CharacterSpeechCue[] = [];
+
+  if (variant === 0) {
+    // Row 2 window (NPC 01): quietly listening & occasionally nodding toward seatmate (+X), period 13s
+    const p = t % 13;
+    const listen = beat(p, 1.4, 2.5) * (1 - beat(p, 6.2, 7.6));
+    const nod = beat(p, 3.4, 3.85) * (1 - beat(p, 3.85, 4.4));
+    headYaw = 0.30 + 0.14 * listen;
+    headPitch = 0.05 + 0.07 * nod;
+    torsoYaw = 0.10 + 0.03 * listen;
+    cues = [
+      {fromFrame: 30, toFrame: 180, preset: 'attentive', gaze: 'right'},
+      {fromFrame: 180, toFrame: 310, preset: 'subtle_smile', gaze: 'right'},
+      {fromFrame: 460, toFrame: 660, preset: 'attentive', gaze: 'right'},
+      {fromFrame: 720, toFrame: 860, preset: 'subtle_smile', gaze: 'right'},
+    ];
+  } else if (variant === 1) {
+    // Row 2 aisle (NPC 02): quiet seated conversation toward seatmate (-X) with occasional small hand gesture, period 17s
+    const p = t % 17;
+    const gesture = beat(p, 1.2, 2.2) * (1 - beat(p, 5.2, 6.6));
+    const glanceAisle = beat(p, 10.4, 11.4) * (1 - beat(p, 13.0, 14.2));
+    headYaw = -0.36 - 0.08 * gesture + 0.24 * glanceAisle;
+    headPitch = 0.05;
+    torsoYaw = -0.12;
+    armR = [-0.24 - 0.16 * gesture, 0.08, 0.10];
+    cues = [
+      {fromFrame: 20, toFrame: 210, preset: 'attentive', gaze: 'left'},
+      {fromFrame: 210, toFrame: 340, preset: 'subtle_smile', gaze: 'left'},
+      {fromFrame: 500, toFrame: 680, preset: 'attentive', gaze: 'left'},
+      {fromFrame: 710, toFrame: 840, preset: 'subtle_smile', gaze: 'left'},
+    ];
+  } else if (variant === 2) {
+    // Row 3 aisle (NPC 03): settled idle with occasional calm glance toward aisle, period 19s
+    const p = t % 19;
+    const glance = beat(p, 2.6, 3.7) * (1 - beat(p, 5.8, 7.0));
+    headYaw = -0.08 + 0.36 * glance;
+    headPitch = 0.09 - 0.05 * glance;
+    torsoYaw = 0.06 * glance;
+    cues = [
+      {fromFrame: 75, toFrame: 200, preset: 'attentive', gaze: 'right'},
+      {fromFrame: 580, toFrame: 710, preset: 'attentive', gaze: 'right'},
+    ];
+  } else if (variant === 3) {
+    // Row 3 right-aisle (NPC 04): calmly looking out right window (+X), period 23s
+    const p = t % 23;
+    const lookOut = beat(p, 0.8, 2.4) * (1 - beat(p, 13.5, 15.5));
+    headYaw = 0.32 + 0.16 * lookOut;
+    headPitch = 0.04;
+    torsoYaw = 0.07;
+    cues = [
+      {fromFrame: 20, toFrame: 420, preset: 'neutral', gaze: 'right'},
+      {fromFrame: 520, toFrame: 860, preset: 'neutral', gaze: 'right'},
+    ];
+  } else if (variant === 4) {
+    // Row 3 right-window (NPC 05): quiet attentive posture slightly turned toward seatmate, period 11s
+    const p = t % 11;
+    const adjust = beat(p, 3.2, 4.3) * (1 - beat(p, 6.4, 7.6));
+    headYaw = -0.32 - 0.09 * adjust;
+    headPitch = 0.07;
+    torsoYaw = -0.08;
+    cues = [
+      {fromFrame: 90, toFrame: 260, preset: 'attentive', gaze: 'left'},
+      {fromFrame: 420, toFrame: 600, preset: 'attentive', gaze: 'left'},
+    ];
+  } else {
+    // Row 2 right-window (NPC 06): calm window-gazing female extra, period 29s
+    const p = t % 29;
+    const windowDrift = beat(p, 1.4, 3.2) * (1 - beat(p, 18.0, 20.5));
+    headYaw = 0.36 + 0.14 * windowDrift;
+    headPitch = 0.05;
+    cues = [
+      {fromFrame: 40, toFrame: 280, preset: 'subtle_smile', gaze: 'right'},
+      {fromFrame: 540, toFrame: 780, preset: 'subtle_smile', gaze: 'right'},
+    ];
+  }
+
+  const faceState = evaluateFaceState({
+    character,
+    frame,
+    fps,
+    cues,
+    speechCues,
+  });
+
+  return (
+    <MinecraftSkinCharacter
+      character={character}
+      stance="seated"
+      position={[x, 0, z + 0.02]}
+      pose={{
+        head: [headPitch, headYaw, 0],
+        torso: [-0.03, torsoYaw, 0],
+        armR,
+        armL,
+      }}
+      faceState={faceState}
+    />
+  );
+};
+
 /** Enclosed cabin with receding rows. The camera stays inside the aisle. */
-export const BusInterior = ({cinematic = false}: {cinematic?: boolean}) => <group name="Occupied school bus cabin">
+export const BusInterior = ({cinematic = false, v1Mode = false}: {cinematic?: boolean; v1Mode?: boolean}) => <group name="Occupied school bus cabin">
   <Block at={[.45, -.04, -1.4]} size={[3.15, .08, 8]} surface="floor"/>
   <Block at={[.59, .006, -1.4]} size={[.47, .01, 8]} surface="rubber"/>
   {[.34, .84].map(x => <Block key={x} at={[x, .012, -1.4]} size={[.012, .01, 8]} surface="brass" shadow={false}/>)}
@@ -128,17 +281,30 @@ export const BusInterior = ({cinematic = false}: {cinematic?: boolean}) => <grou
     <Block at={[-.55, 1.98, z]} size={[.29, .03, .18]} surface="steel"/>
     {[-.08, -.04, 0, .04, .08].map(x => <Block key={x} at={[-.55 + x, 1.961, z]} size={[.012, .008, .13]} surface="rubber" shadow={false}/>)}
   </group>)}
-  <Seat x={-.67}/>
-  <Seat x={.02}/>
+  <Seat x={-.67} v1Height={v1Mode}/>
+  <Seat x={.02} v1Height={v1Mode}/>
   {[-1.45, -2.90, -4.35].map(z => <group key={z}>
-    {[-.67, .02, 1.05, 1.66].map(x => <Seat key={x} x={x} z={z} simple/>)}
+    {[-.67, .02, 1.05, 1.66].map(x => <Seat key={x} x={x} z={z} simple v1Height={v1Mode}/>)}
   </group>)}
-  <Seat x={1.66} z={0} simple/>
-  <Seat x={-.67} z={1.70} simple/>
-  <Student x={-.67} z={-1.45} variant={0} cinematic={cinematic}/>
-  <Student x={.02} z={-1.45} variant={1} cinematic={cinematic}/>
-  <Student x={.02} z={-2.90} variant={2} cinematic={cinematic}/>
-  <Student x={1.05} z={-2.90} variant={3} cinematic={cinematic}/>
-  <Student x={1.66} z={-2.90} variant={4} cinematic={cinematic}/>
+  <Seat x={1.66} z={0} simple v1Height={v1Mode}/>
+  <Seat x={-.67} z={1.70} simple v1Height={v1Mode}/>
+  {v1Mode ? (
+    <>
+      <V1BackgroundStudent x={-.67} z={-1.45} variant={0} npcId="npc-student-01"/>
+      <V1BackgroundStudent x={.02} z={-1.45} variant={1} npcId="npc-student-02"/>
+      <V1BackgroundStudent x={.02} z={-2.90} variant={2} npcId="npc-student-03"/>
+      <V1BackgroundStudent x={1.05} z={-2.90} variant={3} npcId="npc-student-04"/>
+      <V1BackgroundStudent x={1.66} z={-2.90} variant={4} npcId="npc-student-05"/>
+      <V1BackgroundStudent x={1.66} z={-1.45} variant={5} npcId="npc-student-06"/>
+    </>
+  ) : (
+    <>
+      <Student x={-.67} z={-1.45} variant={0} cinematic={cinematic}/>
+      <Student x={.02} z={-1.45} variant={1} cinematic={cinematic}/>
+      <Student x={.02} z={-2.90} variant={2} cinematic={cinematic}/>
+      <Student x={1.05} z={-2.90} variant={3} cinematic={cinematic}/>
+      <Student x={1.66} z={-2.90} variant={4} cinematic={cinematic}/>
+    </>
+  )}
   <Exterior cinematic={cinematic}/>
 </group>;

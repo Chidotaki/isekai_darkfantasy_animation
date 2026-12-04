@@ -1,11 +1,147 @@
 import {Composition, registerRoot} from 'remotion';
 import {VoxelThreeJsTest} from './VoxelThreeJsTest';
 import {VoxelBusCinematic30s, VoxelRigMotionTest} from './VoxelBusCinematic30s';
+import {VoxelCharacterRedesignPreview, VoxelSeatedPosePreview} from './VoxelCharacterRedesignPreview';
+import {
+  KairyuWalkTurnClip,
+  KairyuWalkTurnDebugClip,
+  VoxelCharacterMotionTest,
+  YuuSitStandClip,
+} from './VoxelCharacterMotionTest';
+import {
+  KairyuTurnDebug,
+  KairyuTurnHalfSpeed,
+  KairyuTurnNormal,
+  KairyuTurnV4vsV5,
+} from './KairyuSteppingTurnTest';
+import {
+  KairyuReferenceContactSheet,
+  KairyuReferenceMotionDebug,
+  KairyuReferenceMotionHalfSpeed,
+  KairyuReferenceMotionTest,
+  KairyuReferenceVsV5,
+} from './KairyuReferenceMotionTest';
+import {
+  KairyuBlockbenchPreview,
+  KairyuBlockbenchVsV5,
+} from './KairyuBlockbenchTest';
+import {
+  KairyuBlockbenchTurnHalfSpeed,
+  KairyuBlockbenchTurnNormal,
+  KairyuBlockbenchTurnVsV5,
+} from './KairyuBlockbenchTurnTest';
+import {
+  KairyuRetargetNormal,
+  KairyuRetargetVsProcedural,
+} from './KairyuRetargetTest';
+import {
+  KairyuJogStopRetargetP2,
+  KairyuWalkRefinedP2,
+  RetargetPhase2Sheet,
+  YuuSitStandRetargetP2,
+} from './RetargetPhase2Tests';
+import {
+  BusInteraction12s,
+  BusInteraction12sSheet,
+} from './BusInteraction12s';
+import {
+  FacialBusDistanceCheck,
+  FacialExpressionSheet,
+  FacialNeutralComparison,
+  MinecraftFacialExpressionTest,
+} from './FacialExpressionTest';
+import {
+  MinecraftNpcCrowdTest,
+  MinecraftNpcLibraryPreview,
+} from './NpcLibraryAndCrowdTest';
+import {
+  BusCinematic30sV1,
+  BusCinematic30sV1Sheet,
+} from './BusCinematic30sV1';
+import {
+  MinecraftCombatMotionOnly,
+  MinecraftCombatVfxSheet,
+  MinecraftCombatVfxTest,
+} from './CombatVfxTest';
+import {
+  MinecraftCombatMotionOnlyV2,
+  MinecraftCombatV1vsV2,
+  MinecraftCombatV2ImpactCheck,
+  MinecraftCombatVfxV2,
+} from './CombatVfxV2';
+import {
+  MinecraftAdvancedCombatMotionOnly,
+  MinecraftAdvancedCombatReferenceTest,
+  MinecraftAdvancedCombatSheet,
+} from './AdvancedCombat12s';
+import {
+  FulgurantLeap1to1,
+  FulgurantLeapMotionOnly,
+  FulgurantLeapStoryboardSheet,
+  MinecraftDragonPreview,
+} from './FulgurantLeap1to1';
 
 const ThreeJsRoot = () => <>
   <Composition id="VoxelThreeJsTest" component={VoxelThreeJsTest} width={1920} height={1080} fps={30} durationInFrames={150}/>
   <Composition id="VoxelBusCinematic30s" component={VoxelBusCinematic30s} width={1920} height={1080} fps={30} durationInFrames={900}/>
   <Composition id="VoxelRigMotionTest" component={VoxelRigMotionTest} width={1920} height={1080} fps={30} durationInFrames={480}/>
+  <Composition id="VoxelCharacterRedesignPreview" component={VoxelCharacterRedesignPreview} width={1280} height={720} fps={30} durationInFrames={4}/>
+  <Composition id="VoxelSeatedPosePreview" component={VoxelSeatedPosePreview} width={1280} height={720} fps={30} durationInFrames={3}/>
+  <Composition id="VoxelCharacterMotionTest" component={VoxelCharacterMotionTest} width={1920} height={1080} fps={30} durationInFrames={300}/>
+  <Composition id="KairyuWalkTurnClip" component={KairyuWalkTurnClip} width={1280} height={720} fps={30} durationInFrames={120}/>
+  <Composition id="KairyuWalkTurnDebugClip" component={KairyuWalkTurnDebugClip} width={1280} height={720} fps={30} durationInFrames={120}/>
+  <Composition id="YuuSitStandClip" component={YuuSitStandClip} width={1280} height={720} fps={30} durationInFrames={120}/>
+  <Composition id="KairyuTurnNormal" component={KairyuTurnNormal} width={1280} height={720} fps={30} durationInFrames={75}/>
+  <Composition id="KairyuTurnHalfSpeed" component={KairyuTurnHalfSpeed} width={1280} height={720} fps={30} durationInFrames={150}/>
+  <Composition id="KairyuTurnDebug" component={KairyuTurnDebug} width={1280} height={720} fps={30} durationInFrames={75}/>
+  <Composition id="KairyuTurnV4vsV5" component={KairyuTurnV4vsV5} width={1280} height={720} fps={30} durationInFrames={75}/>
+  <Composition id="KairyuReferenceMotionTest" component={KairyuReferenceMotionTest} width={1920} height={1080} fps={30} durationInFrames={180}/>
+  <Composition id="KairyuReferenceMotionHalfSpeed" component={KairyuReferenceMotionHalfSpeed} width={1280} height={720} fps={30} durationInFrames={360}/>
+  <Composition id="KairyuReferenceMotionDebug" component={KairyuReferenceMotionDebug} width={1280} height={720} fps={30} durationInFrames={180}/>
+  <Composition id="KairyuReferenceContactSheet" component={KairyuReferenceContactSheet} width={1920} height={1080} fps={30} durationInFrames={1}/>
+  <Composition id="KairyuReferenceVsV5" component={KairyuReferenceVsV5} width={1280} height={720} fps={30} durationInFrames={75}/>
+  <Composition id="KairyuBlockbenchPreview" component={KairyuBlockbenchPreview} width={1920} height={1080} fps={30} durationInFrames={168}/>
+  <Composition id="KairyuBlockbenchVsV5" component={KairyuBlockbenchVsV5} width={1280} height={720} fps={30} durationInFrames={75}/>
+  <Composition id="KairyuBlockbenchTurnNormal" component={KairyuBlockbenchTurnNormal} width={1920} height={1080} fps={30} durationInFrames={78}/>
+  <Composition id="KairyuBlockbenchTurnHalfSpeed" component={KairyuBlockbenchTurnHalfSpeed} width={1280} height={720} fps={30} durationInFrames={156}/>
+  <Composition id="KairyuBlockbenchTurnVsV5" component={KairyuBlockbenchTurnVsV5} width={1280} height={720} fps={30} durationInFrames={78}/>
+  <Composition id="KairyuRetargetNormal" component={KairyuRetargetNormal} width={1920} height={1080} fps={30} durationInFrames={90}/>
+  <Composition id="KairyuRetargetVsProcedural" component={KairyuRetargetVsProcedural} width={1280} height={720} fps={30} durationInFrames={90}/>
+  <Composition id="KairyuWalkRefinedP2" component={KairyuWalkRefinedP2} width={1920} height={1080} fps={30} durationInFrames={90}/>
+  <Composition id="YuuSitStandRetargetP2" component={YuuSitStandRetargetP2} width={1920} height={1080} fps={30} durationInFrames={120}/>
+  <Composition id="KairyuJogStopRetargetP2" component={KairyuJogStopRetargetP2} width={1920} height={1080} fps={30} durationInFrames={90}/>
+  <Composition id="RetargetPhase2Sheet" component={RetargetPhase2Sheet} width={1920} height={1080} fps={30} durationInFrames={1}/>
+  <Composition id="BusInteraction12sLowRes" component={BusInteraction12s} width={854} height={480} fps={30} durationInFrames={360}/>
+  <Composition id="BusInteraction12s" component={BusInteraction12s} width={1920} height={1080} fps={30} durationInFrames={360}/>
+  <Composition id="BusInteraction12sSheet" component={BusInteraction12sSheet} width={1920} height={1080} fps={30} durationInFrames={1}/>
+  <Composition id="FacialExpressionSheet" component={FacialExpressionSheet} width={1920} height={1080} fps={30} durationInFrames={1}/>
+  <Composition id="FacialNeutralComparison" component={FacialNeutralComparison} width={1280} height={720} fps={30} durationInFrames={1}/>
+  <Composition id="MinecraftFacialExpressionTest" component={MinecraftFacialExpressionTest} width={1920} height={1080} fps={30} durationInFrames={180}/>
+  <Composition id="FacialBusDistanceCheck" component={FacialBusDistanceCheck} width={1280} height={720} fps={30} durationInFrames={1}/>
+  <Composition id="MinecraftNpcLibraryPreview" component={MinecraftNpcLibraryPreview} width={1920} height={1080} fps={30} durationInFrames={1}/>
+  <Composition id="MinecraftNpcCrowdTestLowRes" component={MinecraftNpcCrowdTest} width={854} height={480} fps={30} durationInFrames={180}/>
+  <Composition id="MinecraftNpcCrowdTest" component={MinecraftNpcCrowdTest} width={1920} height={1080} fps={30} durationInFrames={180}/>
+  <Composition id="BusCinematic30sV1LowRes" component={BusCinematic30sV1} width={854} height={480} fps={30} durationInFrames={900}/>
+  <Composition id="BusCinematic30sV1" component={BusCinematic30sV1} width={1920} height={1080} fps={30} durationInFrames={900}/>
+  <Composition id="BusCinematic30sV1Sheet" component={BusCinematic30sV1Sheet} width={1920} height={1080} fps={30} durationInFrames={1}/>
+  <Composition id="MinecraftCombatMotionOnly" component={MinecraftCombatMotionOnly} width={854} height={480} fps={30} durationInFrames={180}/>
+  <Composition id="MinecraftCombatVfxTestLowRes" component={MinecraftCombatVfxTest} width={854} height={480} fps={30} durationInFrames={180}/>
+  <Composition id="MinecraftCombatVfxTest" component={MinecraftCombatVfxTest} width={1920} height={1080} fps={30} durationInFrames={180}/>
+  <Composition id="MinecraftCombatVfxSheet" component={MinecraftCombatVfxSheet} width={1920} height={1080} fps={30} durationInFrames={1}/>
+  <Composition id="MinecraftCombatMotionOnlyV2" component={MinecraftCombatMotionOnlyV2} width={1280} height={720} fps={30} durationInFrames={180}/>
+  <Composition id="MinecraftCombatVfxV2Preview" component={MinecraftCombatVfxV2} width={1280} height={720} fps={30} durationInFrames={180}/>
+  <Composition id="MinecraftCombatVfxV2" component={MinecraftCombatVfxV2} width={1920} height={1080} fps={30} durationInFrames={180}/>
+  <Composition id="MinecraftCombatV1vsV2" component={MinecraftCombatV1vsV2} width={1280} height={720} fps={30} durationInFrames={180}/>
+  <Composition id="MinecraftCombatV2ImpactCheck" component={MinecraftCombatV2ImpactCheck} width={1920} height={640} fps={30} durationInFrames={1}/>
+  <Composition id="MinecraftAdvancedCombatMotionOnly" component={MinecraftAdvancedCombatMotionOnly} width={1280} height={720} fps={30} durationInFrames={360}/>
+  <Composition id="MinecraftAdvancedCombatReferenceTest720p" component={MinecraftAdvancedCombatReferenceTest} width={1280} height={720} fps={30} durationInFrames={360}/>
+  <Composition id="MinecraftAdvancedCombatReferenceTest" component={MinecraftAdvancedCombatReferenceTest} width={1920} height={1080} fps={30} durationInFrames={360}/>
+  <Composition id="MinecraftAdvancedCombatSheet" component={MinecraftAdvancedCombatSheet} width={1920} height={1080} fps={30} durationInFrames={1}/>
+  <Composition id="MinecraftDragonPreview" component={MinecraftDragonPreview} width={1280} height={720} fps={30} durationInFrames={90}/>
+  <Composition id="FulgurantLeapMotionOnly" component={FulgurantLeapMotionOnly} width={1280} height={720} fps={30} durationInFrames={180}/>
+  <Composition id="FulgurantLeap1to1Preview720p" component={FulgurantLeap1to1} width={1280} height={720} fps={30} durationInFrames={180}/>
+  <Composition id="FulgurantLeap1to1" component={FulgurantLeap1to1} width={1920} height={1080} fps={30} durationInFrames={180}/>
+  <Composition id="FulgurantLeapStoryboardSheet" component={FulgurantLeapStoryboardSheet} width={1920} height={1080} fps={30} durationInFrames={1}/>
 </>;
 
 registerRoot(ThreeJsRoot);

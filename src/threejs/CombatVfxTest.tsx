@@ -250,7 +250,7 @@ const CombatArenaLighting = () => (
 
 const RELEASE_PALM_POS = getCombatPalmWorldPos(COMBAT_VFX_6S_METRICS.releaseFrame);
 
-const CombatVfxScene = ({
+export const CombatVfxScene = ({
   frameIndex,
   fps,
   enableVfx,

@@ -1113,6 +1113,177 @@ def paint_combat_test_caster() -> Skin64:
     return s
 
 
+def paint_khaslana_test() -> Skin64:
+    """Isolated non-canonical Phase 10 Khaslana-role Minecraft test character (classic 4px)."""
+    s = Skin64()
+
+    skin_hi, skin_base, skin_sh, skin_dp = "#f7eadb", "#ebd7c2", "#d1b79e", "#b5967a"
+    hair_dp, hair_base, hair_mid, hair_hi = "#bda986", "#d9c8a7", "#ede1c6", "#faf3e3"
+    eye_sclera, eye_iris = "#fff6cf", "#ffb820"
+    gold_dp, gold_base, gold_hi, lava_hi = "#9e6814", "#d99b26", "#f7ce54", "#ffe875"
+    dark_dp, dark_base, dark_hi = "#11101d", "#1b192e", "#2b2847"
+    ivory_dp, ivory_base, ivory_hi = "#c7bca9", "#e3d9c8", "#f7f1e6"
+
+    # === 1. HEAD BASE (8x8x8 at 0,0) ===
+    s.fill_box(0, 0, 8, 8, 8, hair_base, skin_sh, skin_base, hair_base, skin_base, skin_base)
+    s.rect(8, 0, 8, 8, hair_base)
+    s.rect(9, 1, 6, 3, hair_mid)
+    s.rect(10, 2, 4, 1, hair_hi)
+    s.rect(8, 5, 8, 3, hair_dp)
+    s.rect(16, 0, 8, 8, skin_sh)
+    s.rect(16, 0, 8, 2, hair_dp)
+    s.rect(17, 2, 6, 5, skin_dp)
+
+    # Front face (8,8,8,8): composed, fierce golden-eyed Khaslana visage
+    s.rect(8, 8, 8, 2, hair_base)
+    s.rect(9, 8, 5, 1, hair_hi)
+    s.dot(8, 10, hair_dp)
+    s.dot(9, 10, hair_mid)
+    s.dot(11, 10, hair_hi)
+    s.dot(14, 10, hair_mid)
+    s.dot(15, 10, hair_dp)
+    s.rect(8, 11, 1, 5, skin_sh)
+    s.rect(15, 11, 1, 5, skin_sh)
+    s.rect(9, 15, 6, 1, skin_sh)
+    # Row 3 (y=11): pale silver-blonde eyebrows
+    s.rect(9, 11, 2, 1, hair_dp)
+    s.rect(13, 11, 2, 1, hair_dp)
+    # Row 4 (y=12): luminous golden-amber eyes
+    s.dot(9, 12, eye_sclera)
+    s.dot(10, 12, eye_iris)
+    s.dot(13, 12, eye_iris)
+    s.dot(14, 12, eye_sclera)
+    # Row 5 (y=13): sharp cheek highlight & pale skin
+    s.dot(9, 13, skin_hi)
+    s.dot(11, 13, skin_base)
+    s.dot(12, 13, skin_base)
+    s.dot(14, 13, skin_hi)
+    # Row 6 (y=14): calm resolute mouth
+    s.rect(11, 14, 2, 1, skin_dp)
+
+    # Side hair profiles (0,8 and 16,8)
+    for ox, flip in [(0, False), (16, True)]:
+        s.rect(ox, 8, 8, 8, skin_base)
+        s.rect(ox, 8, 8, 3, hair_base)
+        s.rect(ox + 1, 9, 5, 1, hair_hi)
+        if not flip:
+            s.rect(ox, 11, 4, 3, hair_base)
+            s.rect(ox, 14, 2, 2, hair_dp)
+            s.dot(ox + 6, 11, hair_mid)
+            s.rect(ox + 3, 12, 2, 2, skin_sh)
+        else:
+            s.rect(ox + 4, 11, 4, 3, hair_base)
+            s.rect(ox + 6, 14, 2, 2, hair_dp)
+            s.dot(ox + 1, 11, hair_mid)
+            s.rect(ox + 3, 12, 2, 2, skin_sh)
+
+    # Back of head (24,8,8,8): layered pale-gold spiky hair
+    s.rect(24, 8, 8, 8, hair_base)
+    s.rect(25, 9, 6, 3, hair_mid)
+    s.rect(26, 9, 4, 1, hair_hi)
+    s.rect(24, 14, 8, 2, hair_dp)
+
+    # Head overlay (32,0): spiky swept-back hair volume & brow silhouette
+    s.rect(40, 0, 8, 8, hair_mid)
+    s.rect(41, 1, 5, 2, hair_hi)
+    s.rect(40, 8, 8, 2, hair_mid)
+    s.dot(40, 10, hair_dp)
+    s.dot(41, 10, hair_hi)
+    s.dot(43, 10, hair_hi)
+    s.dot(46, 10, hair_hi)
+    s.dot(47, 10, hair_dp)
+    s.rect(32, 8, 4, 3, hair_base)
+    s.rect(52, 8, 4, 3, hair_base)
+    s.rect(56, 8, 8, 5, hair_base)
+
+    # === 2. ASYMMETRICAL TORSO BASE (8x12x4 at 16,16) ===
+    s.fill_box(16, 16, 8, 12, 4, dark_dp, dark_dp, dark_base, dark_base, ivory_dp, dark_dp)
+    # Top collar (20,16,8,4): dark/gold choker clasp
+    s.rect(20, 16, 8, 4, dark_base)
+    s.rect(22, 17, 4, 2, gold_base)
+
+    # Front torso (20,20,8,12): right chest ivory/pale-skin + gold cracks, left chest dark armor + lava veins
+    s.rect(20, 20, 4, 7, ivory_base)   # character right side (screen-left when facing +Z)
+    s.rect(20, 20, 1, 7, ivory_dp)
+    s.rect(21, 21, 2, 4, ivory_hi)
+    s.rect(24, 20, 4, 12, dark_base)   # character left side (dark indigo-obsidian armor)
+    s.rect(27, 20, 1, 12, dark_dp)
+    s.rect(20, 27, 4, 5, dark_hi)
+    # Molten golden cracks across chest & waist
+    s.rect(22, 20, 4, 1, gold_base)
+    s.dot(23, 21, gold_hi)
+    s.dot(23, 23, lava_hi)
+    s.dot(24, 24, gold_hi)
+    s.dot(25, 25, lava_hi)
+    s.dot(22, 25, gold_base)
+    s.dot(21, 26, gold_hi)
+    # Waist armor belt
+    s.rect(20, 27, 8, 2, gold_dp)
+    s.rect(22, 27, 4, 1, gold_base)
+    s.dot(23, 27, lava_hi)
+    s.rect(22, 29, 4, 3, dark_dp)
+
+    # Back torso (32,20,8,12): symmetrical gold/dark mantle seam
+    s.rect(32, 20, 8, 12, dark_base)
+    s.rect(32, 20, 4, 5, ivory_dp)
+    s.rect(35, 21, 2, 8, gold_base)
+    s.dot(35, 23, lava_hi)
+    s.dot(36, 25, lava_hi)
+    s.rect(32, 27, 8, 2, gold_dp)
+    s.rect(34, 27, 4, 1, gold_hi)
+
+    # Torso overlay (16,32): raised gold shoulder plate on right + dark-gold sash
+    s.rect(20, 36, 3, 2, gold_base)
+    s.rect(20, 36, 2, 1, gold_hi)
+    s.rect(24, 38, 4, 3, dark_hi)
+    s.dot(25, 39, lava_hi)
+
+    # === 3A. RIGHT ARM (4x12x4 at 40,16): ORNATE GOLDEN GAUNTLET + BARE IVORY UPPER ARM ===
+    s.fill_box(40, 16, 4, 12, 4, gold_hi, gold_dp, gold_base, gold_base, gold_base, gold_dp)
+    for fx in [40, 44, 48, 52]:
+        s.rect(fx, 20, 4, 3, ivory_hi)       # ivory upper shoulder/bicep
+        s.rect(fx, 23, 4, 1, gold_hi)        # golden vambrace collar
+        s.rect(fx, 24, 4, 5, gold_base)      # full metallic golden gauntlet
+        s.rect(fx + 1, 25, 2, 3, gold_hi)
+        s.dot(fx + 1, 26, lava_hi)
+        s.rect(fx, 29, 4, 3, gold_dp)        # articulated armored gold hand/knuckles
+        s.dot(fx + 1, 30, gold_hi)
+    # Right arm overlay (40,32): spiky gold pauldron cuff
+    for fx in [40, 44, 48, 52]:
+        s.rect(fx, 36, 4, 2, gold_base)
+        s.rect(fx, 36, 2, 1, lava_hi)
+
+    # === 3B. LEFT ARM (4x12x4 at 32,48): DARK INDIGO ARMOR + GLOWING GOLD SOLAR CRACKS ===
+    s.fill_box(32, 48, 4, 12, 4, dark_hi, dark_dp, dark_base, dark_base, dark_dp, dark_hi)
+    for fx in [32, 36, 40, 44]:
+        s.rect(fx, 52, 4, 9, dark_base)
+        s.rect(fx, 52, 1, 9, dark_dp)
+        s.dot(fx + 1, 54, gold_base)
+        s.dot(fx + 2, 55, lava_hi)         # glowing golden solar rune crack
+        s.dot(fx + 1, 56, gold_hi)
+        s.rect(fx, 61, 4, 3, dark_hi)        # dark clawed/armored hand
+        s.dot(fx + 1, 61, gold_base)
+    # Left arm overlay (48,48): dark armored bracer rim
+    for fx in [48, 52, 56, 60]:
+        s.rect(fx, 56, 4, 2, dark_hi)
+        s.dot(fx + 2, 56, gold_hi)
+
+    # === 4. LEGS (4x12x4 at 0,16 + mirrored left): DARK OBSIDIAN GREAVES + GOLD TRIM ===
+    s.fill_box(0, 16, 4, 12, 4, dark_dp, dark_dp, dark_base, dark_base, dark_dp, dark_hi)
+    for fx in [0, 4, 8, 12]:
+        s.rect(fx, 20, 4, 5, dark_base)
+        s.rect(fx + 1, 21, 2, 4, dark_hi)
+        s.dot(fx + 2, 23, gold_base)
+        s.rect(fx, 25, 4, 1, gold_dp)        # golden knee-guard strap
+        s.dot(fx + 1, 25, gold_hi)
+        s.rect(fx, 26, 4, 3, dark_dp)
+        s.rect(fx, 29, 4, 3, dark_base)      # armored obsidian boot
+        s.rect(fx, 29, 4, 1, gold_base)
+    s.mirror_box_x(0, 16, 16, 48, 4, 12, 4)
+
+    return s
+
+
 def validate_skin(img: Image.Image, name: str) -> None:
     assert img.size == (64, 64), f"{name}: expected 64x64, got {img.size}"
     assert img.mode == "RGBA", f"{name}: expected RGBA, got {img.mode}"
@@ -1148,6 +1319,7 @@ def main() -> None:
         ("unnamed-classmate", paint_unnamed_classmate),
     ] + [(npc_id, (lambda c=cfg: paint_student_npc(c))) for npc_id, cfg in NPC_SPECS] + [
         ("combat-test-caster", paint_combat_test_caster),
+        ("khaslana-test", paint_khaslana_test),
     ]
     for name, fn in roster:
         skin = fn()

@@ -80,6 +80,12 @@ import {
   FulgurantLeapStoryboardSheet,
   MinecraftDragonPreview,
 } from './FulgurantLeap1to1';
+import {
+  PhainonMeteorBlockout,
+  PhainonMotionOnly,
+  PhainonStardeathCinematic,
+  PhainonStardeathSheet,
+} from './PhainonStardeathVerdict';
 
 const ThreeJsRoot = () => <>
   <Composition id="VoxelThreeJsTest" component={VoxelThreeJsTest} width={1920} height={1080} fps={30} durationInFrames={150}/>
@@ -142,6 +148,11 @@ const ThreeJsRoot = () => <>
   <Composition id="FulgurantLeap1to1Preview720p" component={FulgurantLeap1to1} width={1280} height={720} fps={30} durationInFrames={180}/>
   <Composition id="FulgurantLeap1to1" component={FulgurantLeap1to1} width={1920} height={1080} fps={30} durationInFrames={180}/>
   <Composition id="FulgurantLeapStoryboardSheet" component={FulgurantLeapStoryboardSheet} width={1920} height={1080} fps={30} durationInFrames={1}/>
+  <Composition id="PhainonMotionOnly" component={PhainonMotionOnly} width={1280} height={720} fps={30} durationInFrames={204}/>
+  <Composition id="PhainonMeteorBlockout" component={PhainonMeteorBlockout} width={1280} height={720} fps={30} durationInFrames={204}/>
+  <Composition id="PhainonStardeath720p" component={PhainonStardeathCinematic} width={1280} height={720} fps={30} durationInFrames={204}/>
+  <Composition id="PhainonStardeath1080p" component={PhainonStardeathCinematic} width={1920} height={1080} fps={30} durationInFrames={204}/>
+  <Composition id="PhainonStardeathSheet" component={PhainonStardeathSheet} width={1920} height={1080} fps={30} durationInFrames={1}/>
 </>;
 
 registerRoot(ThreeJsRoot);

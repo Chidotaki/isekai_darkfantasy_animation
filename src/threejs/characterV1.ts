@@ -29,7 +29,8 @@ export type CharacterV1Id =
   | 'tachibana-kairyu'
   | 'unnamed-classmate'
   | NpcStudentId
-  | 'combat-test-caster';
+  | 'combat-test-caster'
+  | 'khaslana-test';
 export type CharacterV1Stance = 'standing' | 'seated';
 export type Euler3 = readonly [number, number, number];
 export type Vec3 = readonly [number, number, number];
@@ -114,6 +115,13 @@ export const CHARACTER_V1_LOCK = {
       sha256: 'C0BB206876667B6F6C341DB9BAED14815F958B37B52188FED02F149C0D4F0925',
       scale: 1.0,
       notes: 'Temporary anonymous dark-fantasy spellcaster for Phase 7 combat VFX experiment.',
+    },
+    'khaslana-test': {
+      displayName: 'Khaslana Role Test (Non-Canonical)',
+      skinPath: 'assets/voxel-skins/khaslana-test.png',
+      sha256: 'CF81553A50CF48F538094C912AF3518D78EDE419BC04E17385D61B44BC95A830',
+      scale: 1.04,
+      notes: 'Isolated non-canonical dark-fantasy winged warrior test character for Phase 10 Stardeath Verdict benchmark.',
     },
   },
 } as const;

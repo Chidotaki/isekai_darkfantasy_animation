@@ -171,6 +171,11 @@ const CHARACTER_PROFILE_META: Record<
     defaultBlinkSeed: 1031,
     allowBrowLiftRow2: true,
   },
+  'khaslana-test': {
+    expressiveness: 'neutral',
+    defaultBlinkSeed: 1151,
+    allowBrowLiftRow2: true,
+  },
 };
 
 /** Auto-samples each character's own verified skin/eye/brow/mouth palette from its locked 64x64 skin. */

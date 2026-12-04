@@ -74,6 +74,12 @@ import {
   MinecraftAdvancedCombatReferenceTest,
   MinecraftAdvancedCombatSheet,
 } from './AdvancedCombat12s';
+import {
+  FulgurantLeap1to1,
+  FulgurantLeapMotionOnly,
+  FulgurantLeapStoryboardSheet,
+  MinecraftDragonPreview,
+} from './FulgurantLeap1to1';
 
 const ThreeJsRoot = () => <>
   <Composition id="VoxelThreeJsTest" component={VoxelThreeJsTest} width={1920} height={1080} fps={30} durationInFrames={150}/>
@@ -131,6 +137,11 @@ const ThreeJsRoot = () => <>
   <Composition id="MinecraftAdvancedCombatReferenceTest720p" component={MinecraftAdvancedCombatReferenceTest} width={1280} height={720} fps={30} durationInFrames={360}/>
   <Composition id="MinecraftAdvancedCombatReferenceTest" component={MinecraftAdvancedCombatReferenceTest} width={1920} height={1080} fps={30} durationInFrames={360}/>
   <Composition id="MinecraftAdvancedCombatSheet" component={MinecraftAdvancedCombatSheet} width={1920} height={1080} fps={30} durationInFrames={1}/>
+  <Composition id="MinecraftDragonPreview" component={MinecraftDragonPreview} width={1280} height={720} fps={30} durationInFrames={90}/>
+  <Composition id="FulgurantLeapMotionOnly" component={FulgurantLeapMotionOnly} width={1280} height={720} fps={30} durationInFrames={180}/>
+  <Composition id="FulgurantLeap1to1Preview720p" component={FulgurantLeap1to1} width={1280} height={720} fps={30} durationInFrames={180}/>
+  <Composition id="FulgurantLeap1to1" component={FulgurantLeap1to1} width={1920} height={1080} fps={30} durationInFrames={180}/>
+  <Composition id="FulgurantLeapStoryboardSheet" component={FulgurantLeapStoryboardSheet} width={1920} height={1080} fps={30} durationInFrames={1}/>
 </>;
 
 registerRoot(ThreeJsRoot);

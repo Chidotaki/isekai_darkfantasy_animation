@@ -126,6 +126,14 @@ import {
   AnimStudioSwordPoc1080p,
   AnimStudioVsDuelV2AB,
 } from './AnimStudioRigPoc';
+import {
+  Phase18DualMotionCinematic1080p,
+  Phase18DualMotionCinematic720p,
+  Phase18DualMotionContactSheet,
+  Phase18DualMotionFixed1080p,
+  Phase18DualMotionFixed720p,
+  Phase18VsDuelV2AB720p,
+} from './Phase18DualMotion';
 
 const ThreeJsRoot = () => <>
   <Composition id="VoxelThreeJsTest" component={VoxelThreeJsTest} width={1920} height={1080} fps={30} durationInFrames={150}/>
@@ -225,6 +233,12 @@ const ThreeJsRoot = () => <>
   <Composition id="AnimStudioSwordPoc1080p" component={AnimStudioSwordPoc1080p} width={1920} height={1080} fps={30} durationInFrames={90}/>
   <Composition id="AnimStudioVsDuelV2AB" component={AnimStudioVsDuelV2AB} width={1280} height={720} fps={30} durationInFrames={90}/>
   <Composition id="AnimStudioPocContactSheet" component={AnimStudioPocContactSheet} width={1920} height={1080} fps={30} durationInFrames={1}/>
+  <Composition id="Phase18DualMotionFixed720p" component={Phase18DualMotionFixed720p} width={1280} height={720} fps={30} durationInFrames={150}/>
+  <Composition id="Phase18DualMotionCinematic720p" component={Phase18DualMotionCinematic720p} width={1280} height={720} fps={30} durationInFrames={150}/>
+  <Composition id="Phase18VsDuelV2AB720p" component={Phase18VsDuelV2AB720p} width={1280} height={720} fps={30} durationInFrames={150}/>
+  <Composition id="Phase18DualMotionContactSheet" component={Phase18DualMotionContactSheet} width={1920} height={1080} fps={30} durationInFrames={1}/>
+  <Composition id="Phase18DualMotionFixed1080p" component={Phase18DualMotionFixed1080p} width={1920} height={1080} fps={30} durationInFrames={150}/>
+  <Composition id="Phase18DualMotionCinematic1080p" component={Phase18DualMotionCinematic1080p} width={1920} height={1080} fps={30} durationInFrames={150}/>
 </>;
 
 registerRoot(ThreeJsRoot);

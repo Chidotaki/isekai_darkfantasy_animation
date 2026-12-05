@@ -86,6 +86,16 @@ import {
   PhainonStardeathCinematic,
   PhainonStardeathSheet,
 } from './PhainonStardeathVerdict';
+import {
+  MinecraftPixelFxComparison,
+  MinecraftPixelFxComparisonSheet,
+  PixelFxBench3D,
+  PixelFxBenchHybrid,
+  PixelFxBenchSprite,
+  PixelFxExplosionTest,
+  PixelFxMeteorTest,
+  PixelFxWaterTest,
+} from './PixelFxExperiments';
 
 const ThreeJsRoot = () => <>
   <Composition id="VoxelThreeJsTest" component={VoxelThreeJsTest} width={1920} height={1080} fps={30} durationInFrames={150}/>
@@ -153,6 +163,14 @@ const ThreeJsRoot = () => <>
   <Composition id="PhainonStardeath720p" component={PhainonStardeathCinematic} width={1280} height={720} fps={30} durationInFrames={204}/>
   <Composition id="PhainonStardeath1080p" component={PhainonStardeathCinematic} width={1920} height={1080} fps={30} durationInFrames={204}/>
   <Composition id="PhainonStardeathSheet" component={PhainonStardeathSheet} width={1920} height={1080} fps={30} durationInFrames={1}/>
+  <Composition id="PixelFxMeteorTest" component={PixelFxMeteorTest} width={1280} height={720} fps={30} durationInFrames={150}/>
+  <Composition id="PixelFxExplosionTest" component={PixelFxExplosionTest} width={1280} height={720} fps={30} durationInFrames={150}/>
+  <Composition id="PixelFxWaterTest" component={PixelFxWaterTest} width={1280} height={720} fps={30} durationInFrames={120}/>
+  <Composition id="MinecraftPixelFxComparison" component={MinecraftPixelFxComparison} width={1280} height={720} fps={30} durationInFrames={270}/>
+  <Composition id="MinecraftPixelFxComparisonSheet" component={MinecraftPixelFxComparisonSheet} width={1920} height={1080} fps={30} durationInFrames={1}/>
+  <Composition id="PixelFxBench3D" component={PixelFxBench3D} width={1280} height={720} fps={30} durationInFrames={60}/>
+  <Composition id="PixelFxBenchSprite" component={PixelFxBenchSprite} width={1280} height={720} fps={30} durationInFrames={60}/>
+  <Composition id="PixelFxBenchHybrid" component={PixelFxBenchHybrid} width={1280} height={720} fps={30} durationInFrames={60}/>
 </>;
 
 registerRoot(ThreeJsRoot);

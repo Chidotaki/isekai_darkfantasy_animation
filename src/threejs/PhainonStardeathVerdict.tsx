@@ -72,6 +72,7 @@ function getStardeathCamera(
   frame: number,
   fps: number,
   fixedDiagnostic: boolean,
+  refinedShot2Framing = false,
 ): {pos: Vec3; target: Vec3; fov: number; roll: number} {
   if (fixedDiagnostic) {
     const u = clamp01(frame / 203);
@@ -98,9 +99,18 @@ function getStardeathCamera(
     };
   }
 
-  // Shot 2 (39..58, 1.30-1.95s): Tight close-up past golden right gauntlet looking at sharp 3/4 profile
+  // Shot 2 (39..58, 1.30-1.95s): Close-up past golden right gauntlet looking at sharp 3/4 profile
+  // When refinedShot2Framing is enabled (pixel-hybrid-v2), pull back slightly so the full sword pommel->tip reads cleanly beside Khaslana.
   if (frame < 59) {
     const u = clamp01((frame - 39) / 19);
+    if (refinedShot2Framing) {
+      return {
+        pos: [lerp(-1.56, -1.40, u), lerp(2.44, 2.52, u), lerp(2.48, 2.24, u)],
+        target: [lerp(-0.26, -0.22, u), lerp(2.58, 2.64, u), 0.08],
+        fov: lerp(42, 39, u),
+        roll: 0.05,
+      };
+    }
     return {
       pos: [lerp(-1.28, -1.12, u), lerp(2.44, 2.54, u), lerp(1.88, 1.68, u)],
       target: [lerp(0.05, 0.02, u), lerp(2.68, 2.74, u), 0.04],
@@ -167,12 +177,14 @@ const StardeathCameraRig = ({
   frame,
   fps,
   fixedDiagnostic,
+  refinedShot2Framing = false,
 }: {
   frame: number;
   fps: number;
   fixedDiagnostic: boolean;
+  refinedShot2Framing?: boolean;
 }) => {
-  const spec = getStardeathCamera(frame, fps, fixedDiagnostic);
+  const spec = getStardeathCamera(frame, fps, fixedDiagnostic, refinedShot2Framing);
   const {camera} = useThree();
   camera.position.set(spec.pos[0], spec.pos[1], spec.pos[2]);
   camera.lookAt(spec.target[0], spec.target[1], spec.target[2]);
@@ -234,6 +246,7 @@ export const PhainonStardeathScene = ({
         frame={frameIndex}
         fps={fps}
         fixedDiagnostic={isMotionOnly}
+        refinedShot2Framing={gearStyle === 'pixel-hybrid-v2'}
       />
 
       {isMotionOnly ? (
@@ -608,6 +621,219 @@ export const PhainonWingsSwordReviewSheet = () => {
                   borderRadius: 6,
                   overflow: 'hidden',
                   border: `1.5px solid ${row.style === 'pixel-hybrid' ? 'rgba(255, 198, 72, 0.6)' : 'rgba(130, 138, 168, 0.35)'}`,
+                  backgroundColor: '#120408',
+                }}
+              >
+                <ThreeCanvas
+                  width={tileW}
+                  height={tileH}
+                  shadows="percentage"
+                  camera={{fov: 48, near: 0.08, far: 160}}
+                  gl={{antialias: true, toneMapping: ACESFilmicToneMapping, toneMappingExposure: 1.06}}
+                >
+                  <PhainonStardeathScene frameIndex={col.frame} fps={fps} mode="full-vfx" gearStyle={row.style} />
+                </ThreeCanvas>
+                <div
+                  style={{
+                    position: 'absolute',
+                    left: 8,
+                    top: 8,
+                    padding: '3px 8px',
+                    borderRadius: 4,
+                    backgroundColor: 'rgba(14, 5, 8, 0.86)',
+                    color: '#ffe8bd',
+                    fontSize: 11,
+                    fontWeight: 600,
+                    border: '1px solid rgba(255, 174, 56, 0.45)',
+                  }}
+                >
+                  {col.label}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      ))}
+
+      <div style={{height: 6}} />
+    </AbsoluteFill>
+  );
+};
+
+/** Phase 13: Final Polished 1080p Phainon Stardeath Verdict Cinematic (1920x1080, 204f @ 30 FPS). */
+export const PhainonPixelGearFinal1080p = () => {
+  const frame = useCurrentFrame();
+  const {width, height, fps} = useVideoConfig();
+  return (
+    <AbsoluteFill style={{backgroundColor: '#0e0206'}}>
+      <ThreeCanvas
+        width={width}
+        height={height}
+        shadows="percentage"
+        camera={{fov: 48, near: 0.08, far: 160}}
+        gl={{antialias: true, toneMapping: ACESFilmicToneMapping, toneMappingExposure: 1.06}}
+      >
+        <PhainonStardeathScene frameIndex={frame} fps={fps} mode="full-vfx" gearStyle="pixel-hybrid-v2" />
+      </ThreeCanvas>
+    </AbsoluteFill>
+  );
+};
+
+/** Phase 13: Short A/B Comparison MP4 (Shots 1-4, 115f @ 30 FPS = 3.83s, PixelFX v1 vs Final Polished v2). */
+export const PhainonPixelV1vsV2AB = () => {
+  const frame = useCurrentFrame();
+  const {fps} = useVideoConfig();
+  const paneW = 620;
+  const paneH = 349;
+
+  return (
+    <AbsoluteFill
+      style={{
+        backgroundColor: '#090306',
+        padding: '18px 16px',
+        display: 'flex',
+        flexDirection: 'column',
+        justifyContent: 'space-between',
+        fontFamily: 'system-ui, -apple-system, Segoe UI, sans-serif',
+      }}
+    >
+      <div
+        style={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          padding: '8px 14px',
+          borderRadius: 6,
+          backgroundColor: 'rgba(28, 10, 14, 0.92)',
+          border: '1px solid rgba(255, 178, 60, 0.35)',
+        }}
+      >
+        <div style={{color: '#ffdf9e', fontSize: 16, fontWeight: 700, letterSpacing: 0.3}}>
+          PHAINON PIXELFX POLISH — V1 vs FINAL V2 A/B COMPARISON
+        </div>
+        <div style={{color: '#f5b864', fontSize: 14, fontWeight: 600}}>
+          {getShotLabel(frame)} · f={frame}/114 ({(frame / fps).toFixed(2)}s)
+        </div>
+      </div>
+
+      <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8}}>
+        {(
+          [
+            {style: 'pixel-hybrid', title: 'A · CURRENT V1: PixelFX Hybrid Initial Pass', accent: '#9fb4d8'},
+            {style: 'pixel-hybrid-v2', title: 'B · POLISHED V2: Clean Feathers, Full-Sword Framing & Trajectory Trail', accent: '#ffd366'},
+          ] as const
+        ).map((pane) => (
+          <div key={pane.style} style={{display: 'flex', flexDirection: 'column', gap: 6}}>
+            <div style={{color: pane.accent, fontSize: 13, fontWeight: 700, paddingLeft: 4}}>
+              {pane.title}
+            </div>
+            <div
+              style={{
+                width: paneW,
+                height: paneH,
+                borderRadius: 6,
+                overflow: 'hidden',
+                border: `1.5px solid ${pane.style === 'pixel-hybrid-v2' ? 'rgba(255, 198, 72, 0.7)' : 'rgba(140, 155, 188, 0.4)'}`,
+                backgroundColor: '#120408',
+              }}
+            >
+              <ThreeCanvas
+                width={paneW}
+                height={paneH}
+                shadows="percentage"
+                camera={{fov: 48, near: 0.08, far: 160}}
+                gl={{antialias: true, toneMapping: ACESFilmicToneMapping, toneMappingExposure: 1.06}}
+              >
+                <PhainonStardeathScene frameIndex={frame} fps={fps} mode="full-vfx" gearStyle={pane.style} />
+              </ThreeCanvas>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div
+        style={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          padding: '8px 14px',
+          borderRadius: 6,
+          backgroundColor: 'rgba(22, 8, 12, 0.88)',
+          border: '1px solid rgba(255, 178, 60, 0.2)',
+          color: '#d8c2b2',
+          fontSize: 12,
+        }}
+      >
+        <span>Wings: Zero dither speckle, fewer embers, Shot 1 unfold + puffless feather shed</span>
+        <span>Sword: No rogue vertical ghost blade, full Shot 2 view, trajectory-locked sweep trails</span>
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+const V1_VS_V2_SHEET_FRAMES = [
+  {frame: 8, label: 'Shot 1 · Wing Unfold (f=8 · 0.27s)'},
+  {frame: 48, label: 'Shot 2 · Full Sword Framing (f=48 · 1.60s)'},
+  {frame: 61, label: 'Shot 3 · Trajectory Sweep Trail (f=61 · 2.03s)'},
+  {frame: 90, label: 'Shot 4 · Wide Coherent Wings (f=90 · 3.00s)'},
+] as const;
+
+/** Phase 13: 4x2 Paired V1-vs-V2 Final Polish Contact Sheet (1920x1080, 1f). */
+export const PhainonPixelV1vsV2Sheet = () => {
+  const fps = 30;
+  const tileW = 462;
+  const tileH = 260;
+
+  return (
+    <AbsoluteFill
+      style={{
+        backgroundColor: '#090306',
+        padding: '24px 20px',
+        display: 'flex',
+        flexDirection: 'column',
+        justifyContent: 'space-between',
+        fontFamily: 'system-ui, -apple-system, Segoe UI, sans-serif',
+      }}
+    >
+      <div
+        style={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          padding: '8px 14px',
+          borderRadius: 6,
+          backgroundColor: 'rgba(28, 10, 14, 0.92)',
+          border: '1px solid rgba(255, 178, 60, 0.35)',
+        }}
+      >
+        <div style={{color: '#ffe2a6', fontSize: 18, fontWeight: 700}}>
+          PHASE 13 POLISH REVIEW · CURRENT PIXELFX V1 (TOP) vs FINAL POLISHED V2 (BOTTOM)
+        </div>
+        <div style={{color: '#e5b880', fontSize: 14, fontWeight: 600}}>
+          16:9 Uncropped · Silhouette, Articulation &amp; Trajectory Verification
+        </div>
+      </div>
+
+      {(
+        [
+          {style: 'pixel-hybrid', rowTitle: 'ROW A · CURRENT PIXELFX V1 (Dithered Feathers, Puff Clouds, Ghost Vertical Blade)', color: '#9fb4d8'},
+          {style: 'pixel-hybrid-v2', rowTitle: 'ROW B · FINAL POLISHED V2 (Solid Layered Feathers, Full-Weapon Shot 2, Trajectory Trail)', color: '#ffd366'},
+        ] as const
+      ).map((row) => (
+        <div key={row.style} style={{display: 'flex', flexDirection: 'column', gap: 8}}>
+          <div style={{color: row.color, fontSize: 14, fontWeight: 700, paddingLeft: 4}}>
+            {row.rowTitle}
+          </div>
+          <div style={{display: 'grid', gridTemplateColumns: `repeat(4, ${tileW}px)`, gap: 10}}>
+            {V1_VS_V2_SHEET_FRAMES.map((col) => (
+              <div
+                key={`${row.style}-${col.frame}`}
+                style={{
+                  position: 'relative',
+                  width: tileW,
+                  height: tileH,
+                  borderRadius: 6,
+                  overflow: 'hidden',
+                  border: `1.5px solid ${row.style === 'pixel-hybrid-v2' ? 'rgba(255, 198, 72, 0.65)' : 'rgba(130, 145, 178, 0.35)'}`,
                   backgroundColor: '#120408',
                 }}
               >

@@ -2,8 +2,9 @@ import {useMemo} from 'react';
 import {AdditiveBlending, DoubleSide} from 'three';
 import {CHARACTER_V1_LOCK, MC_PX, type MinecraftCharacterPose} from './characterV1';
 import {PhainonPixelSword, PhainonPixelWings} from './vfx/PhainonPixelGear';
+import {PhainonPixelSwordV2, PhainonPixelWingsV2} from './vfx/PhainonPixelGearV2';
 
-export type KhaslanaGearStyle = 'legacy-voxel' | 'pixel-hybrid';
+export type KhaslanaGearStyle = 'legacy-voxel' | 'pixel-hybrid' | 'pixel-hybrid-v2';
 
 export type KhaslanaAttachmentsProps = {
   readonly pose: MinecraftCharacterPose;
@@ -75,6 +76,7 @@ export const KhaslanaAttachments: React.FC<KhaslanaAttachmentsProps> = ({
   const glowAlpha = diagnosticMode ? 0 : Math.max(0, Math.min(1, handGlow));
   const spreadMult = 0.72 + wingSpread * 0.48;
   const usePixelHybrid = styleVariant === 'pixel-hybrid' && !diagnosticMode;
+  const usePixelHybridV2 = styleVariant === 'pixel-hybrid-v2' && !diagnosticMode;
 
   return (
     <group
@@ -89,7 +91,15 @@ export const KhaslanaAttachments: React.FC<KhaslanaAttachmentsProps> = ({
         rotation={[pose.torso[0], pose.torso[1] + pelvisYaw * 0.35, pose.torso[2]]}
       >
         {/* === 1. ASYMMETRICAL WINGS (Upper Back Socket) === */}
-        {usePixelHybrid ? (
+        {usePixelHybridV2 ? (
+          <PhainonPixelWingsV2
+            frame={frame}
+            fps={fps}
+            wingSpread={wingSpread}
+            handGlow={handGlow}
+            diagnosticMode={diagnosticMode}
+          />
+        ) : usePixelHybrid ? (
           <PhainonPixelWings
             frame={frame}
             fps={fps}
@@ -165,7 +175,15 @@ export const KhaslanaAttachments: React.FC<KhaslanaAttachmentsProps> = ({
         )}
 
         {/* === 2. LARGE DARK-FANTASY GREATSWORD (Floating beside right flank) === */}
-        {usePixelHybrid ? (
+        {usePixelHybridV2 ? (
+          <PhainonPixelSwordV2
+            frame={frame}
+            fps={fps}
+            swordHoverY={swordHoverY}
+            handGlow={handGlow}
+            diagnosticMode={diagnosticMode}
+          />
+        ) : usePixelHybrid ? (
           <PhainonPixelSword
             frame={frame}
             fps={fps}

@@ -1,0 +1,567 @@
+{
+ "frames": [
+  {
+   "filename": "phainon-wing-void-v2 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 148
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 148
+   },
+   "sourceSize": {
+    "w": 160,
+    "h": 148
+   },
+   "duration": 67
+  },
+  {
+   "filename": "phainon-wing-void-v2 1",
+   "frame": {
+    "x": 160,
+    "y": 0,
+    "w": 160,
+    "h": 148
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 148
+   },
+   "sourceSize": {
+    "w": 160,
+    "h": 148
+   },
+   "duration": 67
+  },
+  {
+   "filename": "phainon-wing-void-v2 2",
+   "frame": {
+    "x": 320,
+    "y": 0,
+    "w": 160,
+    "h": 148
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 148
+   },
+   "sourceSize": {
+    "w": 160,
+    "h": 148
+   },
+   "duration": 67
+  },
+  {
+   "filename": "phainon-wing-void-v2 3",
+   "frame": {
+    "x": 480,
+    "y": 0,
+    "w": 160,
+    "h": 148
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 148
+   },
+   "sourceSize": {
+    "w": 160,
+    "h": 148
+   },
+   "duration": 67
+  },
+  {
+   "filename": "phainon-wing-void-v2 4",
+   "frame": {
+    "x": 640,
+    "y": 0,
+    "w": 160,
+    "h": 148
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 148
+   },
+   "sourceSize": {
+    "w": 160,
+    "h": 148
+   },
+   "duration": 67
+  },
+  {
+   "filename": "phainon-wing-void-v2 5",
+   "frame": {
+    "x": 0,
+    "y": 148,
+    "w": 160,
+    "h": 148
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 148
+   },
+   "sourceSize": {
+    "w": 160,
+    "h": 148
+   },
+   "duration": 67
+  },
+  {
+   "filename": "phainon-wing-void-v2 6",
+   "frame": {
+    "x": 160,
+    "y": 148,
+    "w": 160,
+    "h": 148
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 148
+   },
+   "sourceSize": {
+    "w": 160,
+    "h": 148
+   },
+   "duration": 67
+  },
+  {
+   "filename": "phainon-wing-void-v2 7",
+   "frame": {
+    "x": 320,
+    "y": 148,
+    "w": 160,
+    "h": 148
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 148
+   },
+   "sourceSize": {
+    "w": 160,
+    "h": 148
+   },
+   "duration": 67
+  },
+  {
+   "filename": "phainon-wing-void-v2 8",
+   "frame": {
+    "x": 480,
+    "y": 148,
+    "w": 160,
+    "h": 148
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 148
+   },
+   "sourceSize": {
+    "w": 160,
+    "h": 148
+   },
+   "duration": 67
+  },
+  {
+   "filename": "phainon-wing-void-v2 9",
+   "frame": {
+    "x": 640,
+    "y": 148,
+    "w": 160,
+    "h": 148
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 148
+   },
+   "sourceSize": {
+    "w": 160,
+    "h": 148
+   },
+   "duration": 67
+  },
+  {
+   "filename": "phainon-wing-void-v2 10",
+   "frame": {
+    "x": 0,
+    "y": 296,
+    "w": 160,
+    "h": 148
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 148
+   },
+   "sourceSize": {
+    "w": 160,
+    "h": 148
+   },
+   "duration": 67
+  },
+  {
+   "filename": "phainon-wing-void-v2 11",
+   "frame": {
+    "x": 160,
+    "y": 296,
+    "w": 160,
+    "h": 148
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 148
+   },
+   "sourceSize": {
+    "w": 160,
+    "h": 148
+   },
+   "duration": 67
+  },
+  {
+   "filename": "phainon-wing-void-v2 12",
+   "frame": {
+    "x": 320,
+    "y": 296,
+    "w": 160,
+    "h": 148
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 148
+   },
+   "sourceSize": {
+    "w": 160,
+    "h": 148
+   },
+   "duration": 67
+  },
+  {
+   "filename": "phainon-wing-void-v2 13",
+   "frame": {
+    "x": 480,
+    "y": 296,
+    "w": 160,
+    "h": 148
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 148
+   },
+   "sourceSize": {
+    "w": 160,
+    "h": 148
+   },
+   "duration": 67
+  },
+  {
+   "filename": "phainon-wing-void-v2 14",
+   "frame": {
+    "x": 640,
+    "y": 296,
+    "w": 160,
+    "h": 148
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 148
+   },
+   "sourceSize": {
+    "w": 160,
+    "h": 148
+   },
+   "duration": 67
+  },
+  {
+   "filename": "phainon-wing-void-v2 15",
+   "frame": {
+    "x": 0,
+    "y": 444,
+    "w": 160,
+    "h": 148
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 148
+   },
+   "sourceSize": {
+    "w": 160,
+    "h": 148
+   },
+   "duration": 67
+  },
+  {
+   "filename": "phainon-wing-void-v2 16",
+   "frame": {
+    "x": 160,
+    "y": 444,
+    "w": 160,
+    "h": 148
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 148
+   },
+   "sourceSize": {
+    "w": 160,
+    "h": 148
+   },
+   "duration": 67
+  },
+  {
+   "filename": "phainon-wing-void-v2 17",
+   "frame": {
+    "x": 320,
+    "y": 444,
+    "w": 160,
+    "h": 148
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 148
+   },
+   "sourceSize": {
+    "w": 160,
+    "h": 148
+   },
+   "duration": 67
+  },
+  {
+   "filename": "phainon-wing-void-v2 18",
+   "frame": {
+    "x": 480,
+    "y": 444,
+    "w": 160,
+    "h": 148
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 148
+   },
+   "sourceSize": {
+    "w": 160,
+    "h": 148
+   },
+   "duration": 67
+  },
+  {
+   "filename": "phainon-wing-void-v2 19",
+   "frame": {
+    "x": 640,
+    "y": 444,
+    "w": 160,
+    "h": 148
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 148
+   },
+   "sourceSize": {
+    "w": 160,
+    "h": 148
+   },
+   "duration": 67
+  },
+  {
+   "filename": "phainon-wing-void-v2 20",
+   "frame": {
+    "x": 0,
+    "y": 592,
+    "w": 160,
+    "h": 148
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 148
+   },
+   "sourceSize": {
+    "w": 160,
+    "h": 148
+   },
+   "duration": 67
+  },
+  {
+   "filename": "phainon-wing-void-v2 21",
+   "frame": {
+    "x": 160,
+    "y": 592,
+    "w": 160,
+    "h": 148
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 148
+   },
+   "sourceSize": {
+    "w": 160,
+    "h": 148
+   },
+   "duration": 67
+  },
+  {
+   "filename": "phainon-wing-void-v2 22",
+   "frame": {
+    "x": 320,
+    "y": 592,
+    "w": 160,
+    "h": 148
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 148
+   },
+   "sourceSize": {
+    "w": 160,
+    "h": 148
+   },
+   "duration": 67
+  },
+  {
+   "filename": "phainon-wing-void-v2 23",
+   "frame": {
+    "x": 480,
+    "y": 592,
+    "w": 160,
+    "h": 148
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 148
+   },
+   "sourceSize": {
+    "w": 160,
+    "h": 148
+   },
+   "duration": 67
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "phainon-wing-void-v2.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 800,
+   "h": 740
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "phainon-wing-void-v2",
+    "from": 0,
+    "to": 23,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "custom/phainon-wing-void-v2",
+   "name": "Phainon Shadow Celestial Wing V2",
+   "fps": 15,
+   "loop": true,
+   "frames": 24,
+   "frameSize": [
+    160,
+    148
+   ],
+   "pivot": [
+    16,
+    84
+   ],
+   "columns": 5
+  }
+ }
+}

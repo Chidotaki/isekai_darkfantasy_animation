@@ -89,6 +89,10 @@ import {
   PhainonPixelV1vsV2Sheet,
   PhainonStardeathCinematic,
   PhainonStardeathSheet,
+  PhainonV3Final1080p,
+  PhainonV3Preview720p,
+  PhainonV3ReviewSheet,
+  PhainonV3vsOriginalAB,
   PhainonWingsSwordAB,
   PhainonWingsSwordReviewSheet,
 } from './PhainonStardeathVerdict';
@@ -175,6 +179,10 @@ const ThreeJsRoot = () => <>
   <Composition id="PhainonPixelGearFinal1080p" component={PhainonPixelGearFinal1080p} width={1920} height={1080} fps={30} durationInFrames={204}/>
   <Composition id="PhainonPixelV1vsV2AB" component={PhainonPixelV1vsV2AB} width={1280} height={720} fps={30} durationInFrames={115}/>
   <Composition id="PhainonPixelV1vsV2Sheet" component={PhainonPixelV1vsV2Sheet} width={1920} height={1080} fps={30} durationInFrames={1}/>
+  <Composition id="PhainonV3ReviewSheet" component={PhainonV3ReviewSheet} width={1920} height={1080} fps={30} durationInFrames={1}/>
+  <Composition id="PhainonV3Preview720p" component={PhainonV3Preview720p} width={1280} height={720} fps={30} durationInFrames={204}/>
+  <Composition id="PhainonV3vsOriginalAB" component={PhainonV3vsOriginalAB} width={1280} height={720} fps={30} durationInFrames={204}/>
+  <Composition id="PhainonV3Final1080p" component={PhainonV3Final1080p} width={1920} height={1080} fps={30} durationInFrames={204}/>
   <Composition id="PixelFxMeteorTest" component={PixelFxMeteorTest} width={1280} height={720} fps={30} durationInFrames={150}/>
   <Composition id="PixelFxExplosionTest" component={PixelFxExplosionTest} width={1280} height={720} fps={30} durationInFrames={150}/>
   <Composition id="PixelFxWaterTest" component={PixelFxWaterTest} width={1280} height={720} fps={30} durationInFrames={120}/>

@@ -13,6 +13,8 @@ import {evaluateFaceState, type FacialCue} from './animation/facialExpressions';
 import type {Vec3} from './characterV1';
 import {StardeathMeteorSystem} from './vfx/StardeathMeteorSystem';
 import {ApocalypticSkyAndImpact} from './vfx/ApocalypticSkyAndImpact';
+import {HybridMeteorSystemV3} from './vfx/HybridMeteorSystemV3';
+import {HybridSkyAndImpactV3} from './vfx/HybridSkyAndImpactV3';
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
@@ -73,6 +75,7 @@ function getStardeathCamera(
   fps: number,
   fixedDiagnostic: boolean,
   refinedShot2Framing = false,
+  v3CameraPolish = false,
 ): {pos: Vec3; target: Vec3; fov: number; roll: number} {
   if (fixedDiagnostic) {
     const u = clamp01(frame / 203);
@@ -100,9 +103,16 @@ function getStardeathCamera(
   }
 
   // Shot 2 (39..58, 1.30-1.95s): Close-up past golden right gauntlet looking at sharp 3/4 profile
-  // When refinedShot2Framing is enabled (pixel-hybrid-v2), pull back slightly so the full sword pommel->tip reads cleanly beside Khaslana.
   if (frame < 59) {
     const u = clamp01((frame - 39) / 19);
+    if (v3CameraPolish) {
+      return {
+        pos: [lerp(-1.62, -1.48, u), lerp(2.44, 2.52, u), lerp(2.62, 2.40, u)],
+        target: [lerp(-0.28, -0.24, u), lerp(2.58, 2.64, u), 0.08],
+        fov: lerp(43, 40, u),
+        roll: 0.05,
+      };
+    }
     if (refinedShot2Framing) {
       return {
         pos: [lerp(-1.56, -1.40, u), lerp(2.44, 2.52, u), lerp(2.48, 2.24, u)],
@@ -133,6 +143,14 @@ function getStardeathCamera(
   // Shot 4 (75..112, 2.50-3.75s): Wide upward sky vortex & emerging newborn sun above tiny Khaslana
   if (frame < 113) {
     const u = clamp01((frame - 75) / 37);
+    if (v3CameraPolish) {
+      return {
+        pos: [0, lerp(0.55, 0.45, u), lerp(-3.8, -4.3, u)],
+        target: [0, lerp(12.2, 15.0, u), lerp(6.8, 7.6, u)],
+        fov: lerp(65, 69, u),
+        roll: 0,
+      };
+    }
     return {
       pos: [0, lerp(0.55, 0.45, u), lerp(-3.7, -4.15, u)],
       target: [0, lerp(11.8, 14.2, u), lerp(6.8, 7.6, u)],
@@ -141,7 +159,7 @@ function getStardeathCamera(
     };
   }
 
-  // Shot 5 (113..145, 3.75-4.85s): Panoramic horizon view — massive sky cloud ring raining 14 meteors onto arena
+  // Shot 5 (113..145, 3.75-4.85s): Panoramic horizon view — massive sky portal raining meteors onto arena
   if (frame < 146) {
     const u = clamp01((frame - 113) / 32);
     return {
@@ -152,9 +170,17 @@ function getStardeathCamera(
     };
   }
 
-  // Shot 6 (146..166, 4.85-5.55s): Dramatic low-angle plunge of the 9.2m colossal hero meteor & shatter
+  // Shot 6 (146..166, 4.85-5.55s): Dramatic low-angle plunge of the colossal hero meteor & physical impact
   if (frame < 167) {
     const u = clamp01((frame - 146) / 20);
+    if (v3CameraPolish) {
+      return {
+        pos: [lerp(4.6, 5.4, u) + sx, lerp(2.1, 1.9, u) + sy, lerp(-2.8, -4.6, u)],
+        target: [sx * 0.4, lerp(8.8, 3.8, u) + sy * 0.4, 9.0],
+        fov: lerp(60, 64, u),
+        roll: frame >= 156 ? -0.03 : 0,
+      };
+    }
     return {
       pos: [lerp(2.8, 3.1, u) + sx, lerp(1.28, 1.10, u) + sy, lerp(0.4, -0.8, u)],
       target: [sx * 0.5, lerp(6.2, 4.0, u) + sy * 0.5, 8.8],
@@ -163,8 +189,16 @@ function getStardeathCamera(
     };
   }
 
-  // Shot 7 (167..203, 5.55-6.80s): High wide pull-back revealing radial shockwave dome & ruined crater aftermath
+  // Shot 7 (167..203, 5.55-6.80s): High wide pull-back revealing volcanic aftermath & crater rim
   const u = clamp01((frame - 167) / (36 * (fps / 30)));
+  if (v3CameraPolish) {
+    return {
+      pos: [lerp(-2.8, -3.8, u) + sx * 0.5, lerp(4.9, 5.9, u) + sy * 0.5, lerp(-4.4, -6.4, u)],
+      target: [0, lerp(4.2, 3.8, u), 8.8],
+      fov: 62,
+      roll: 0,
+    };
+  }
   return {
     pos: [lerp(-2.4, -3.2, u) + sx * 0.5, lerp(4.8, 5.7, u) + sy * 0.5, lerp(-3.4, -5.4, u)],
     target: [0, lerp(3.4, 2.9, u), 8.8],
@@ -178,13 +212,15 @@ const StardeathCameraRig = ({
   fps,
   fixedDiagnostic,
   refinedShot2Framing = false,
+  v3CameraPolish = false,
 }: {
   frame: number;
   fps: number;
   fixedDiagnostic: boolean;
   refinedShot2Framing?: boolean;
+  v3CameraPolish?: boolean;
 }) => {
-  const spec = getStardeathCamera(frame, fps, fixedDiagnostic, refinedShot2Framing);
+  const spec = getStardeathCamera(frame, fps, fixedDiagnostic, refinedShot2Framing, v3CameraPolish);
   const {camera} = useThree();
   camera.position.set(spec.pos[0], spec.pos[1], spec.pos[2]);
   camera.lookAt(spec.target[0], spec.target[1], spec.target[2]);
@@ -219,11 +255,13 @@ export const PhainonStardeathScene = ({
   fps,
   mode,
   gearStyle = 'legacy-voxel',
+  sceneVersion = 'legacy',
 }: {
   frameIndex: number;
   fps: number;
   mode: 'motion-only' | 'blockout' | 'full-vfx';
   gearStyle?: KhaslanaGearStyle;
+  sceneVersion?: 'legacy' | 'v3';
 }) => {
   const motionFrame = getKhaslanaMotionFrame(frameIndex);
   const pose = getKhaslanaPose(frameIndex);
@@ -238,6 +276,8 @@ export const PhainonStardeathScene = ({
 
   const isMotionOnly = mode === 'motion-only';
   const isBlockout = mode === 'blockout';
+  const isV3 = sceneVersion === 'v3' && !isMotionOnly && !isBlockout;
+  const activeGearStyle: KhaslanaGearStyle = isV3 ? 'pixel-hybrid-v2' : gearStyle;
 
   return (
     <>
@@ -246,11 +286,18 @@ export const PhainonStardeathScene = ({
         frame={frameIndex}
         fps={fps}
         fixedDiagnostic={isMotionOnly}
-        refinedShot2Framing={gearStyle === 'pixel-hybrid-v2'}
+        refinedShot2Framing={activeGearStyle === 'pixel-hybrid-v2'}
+        v3CameraPolish={isV3}
       />
 
       {isMotionOnly ? (
         <MotionDiagnosticStudio />
+      ) : isV3 ? (
+        <HybridSkyAndImpactV3
+          frame={frameIndex}
+          fps={fps}
+          enemyPoses={enemyPoses}
+        />
       ) : (
         <ApocalypticSkyAndImpact
           frame={frameIndex}
@@ -270,7 +317,7 @@ export const PhainonStardeathScene = ({
         pose={pose}
         frame={frameIndex}
         fps={fps}
-        styleVariant={gearStyle}
+        styleVariant={activeGearStyle}
         wingSpread={motionFrame.wingSpread}
         handGlow={motionFrame.handGlow}
         haloIntensity={motionFrame.haloIntensity}
@@ -280,11 +327,15 @@ export const PhainonStardeathScene = ({
       />
 
       {!isMotionOnly && (
-        <StardeathMeteorSystem
-          frame={frameIndex}
-          fps={fps}
-          blockoutOnly={isBlockout}
-        />
+        isV3 ? (
+          <HybridMeteorSystemV3 frame={frameIndex} fps={fps} />
+        ) : (
+          <StardeathMeteorSystem
+            frame={frameIndex}
+            fps={fps}
+            blockoutOnly={isBlockout}
+          />
+        )
       )}
     </>
   );
@@ -869,6 +920,254 @@ export const PhainonPixelV1vsV2Sheet = () => {
       ))}
 
       <div style={{height: 6}} />
+    </AbsoluteFill>
+  );
+};
+
+/** Phase 14 Stage D: Full V3 720p Preview (1280x720, 204f @ 30 FPS). */
+export const PhainonV3Preview720p = () => {
+  const frame = useCurrentFrame();
+  const {width, height, fps} = useVideoConfig();
+  return (
+    <AbsoluteFill style={{backgroundColor: '#090205'}}>
+      <ThreeCanvas
+        width={width}
+        height={height}
+        shadows="percentage"
+        camera={{fov: 48, near: 0.08, far: 160}}
+        gl={{antialias: true, toneMapping: ACESFilmicToneMapping, toneMappingExposure: 1.06}}
+      >
+        <PhainonStardeathScene frameIndex={frame} fps={fps} mode="full-vfx" sceneVersion="v3" />
+      </ThreeCanvas>
+    </AbsoluteFill>
+  );
+};
+
+/** Phase 14 Stage E: Full V3 1080p Final Cinematic (1920x1080, 204f @ 30 FPS). */
+export const PhainonV3Final1080p = () => {
+  const frame = useCurrentFrame();
+  const {width, height, fps} = useVideoConfig();
+  return (
+    <AbsoluteFill style={{backgroundColor: '#090205'}}>
+      <ThreeCanvas
+        width={width}
+        height={height}
+        shadows="percentage"
+        camera={{fov: 48, near: 0.08, far: 160}}
+        gl={{antialias: true, toneMapping: ACESFilmicToneMapping, toneMappingExposure: 1.06}}
+      >
+        <PhainonStardeathScene frameIndex={frame} fps={fps} mode="full-vfx" sceneVersion="v3" />
+      </ThreeCanvas>
+    </AbsoluteFill>
+  );
+};
+
+/** Phase 14: Side-by-Side Original Phainon vs V3 Full Rebuild A/B Comparison (1280x720, 204f @ 30 FPS). */
+export const PhainonV3vsOriginalAB = () => {
+  const frame = useCurrentFrame();
+  const {fps} = useVideoConfig();
+  const paneW = 620;
+  const paneH = 349;
+
+  return (
+    <AbsoluteFill
+      style={{
+        backgroundColor: '#080205',
+        padding: '18px 16px',
+        display: 'flex',
+        flexDirection: 'column',
+        justifyContent: 'space-between',
+        fontFamily: 'system-ui, -apple-system, Segoe UI, sans-serif',
+      }}
+    >
+      <div
+        style={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          padding: '8px 14px',
+          borderRadius: 6,
+          backgroundColor: 'rgba(28, 10, 14, 0.92)',
+          border: '1px solid rgba(255, 178, 60, 0.35)',
+        }}
+      >
+        <div style={{color: '#ffdf9e', fontSize: 16, fontWeight: 700, letterSpacing: 0.3}}>
+          PHAINON · ORIGINAL (VOXEL/CONES) vs V3 PIXELFX HYBRID REBUILD — A/B
+        </div>
+        <div style={{color: '#f5b864', fontSize: 14, fontWeight: 600}}>
+          {getShotLabel(frame)} · f={frame}/203 ({(frame / fps).toFixed(2)}s)
+        </div>
+      </div>
+
+      <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8}}>
+        {(
+          [
+            {
+              ver: 'legacy' as const,
+              title: 'A · ORIGINAL: Block Wings, Rigid Cones & Solid Dome',
+              accent: '#9fa8c4',
+              border: 'rgba(140, 148, 178, 0.4)',
+            },
+            {
+              ver: 'v3' as const,
+              title: 'B · V3 REBUILD: V2 Gear, Pixel Sky Portal, Locked Fire Tails & Layered Impact',
+              accent: '#ffd366',
+              border: 'rgba(255, 198, 72, 0.72)',
+            },
+          ]
+        ).map((pane) => (
+          <div key={pane.ver} style={{display: 'flex', flexDirection: 'column', gap: 6}}>
+            <div style={{color: pane.accent, fontSize: 13, fontWeight: 700, paddingLeft: 4}}>
+              {pane.title}
+            </div>
+            <div
+              style={{
+                width: paneW,
+                height: paneH,
+                borderRadius: 6,
+                overflow: 'hidden',
+                border: `1.5px solid ${pane.border}`,
+                backgroundColor: '#120408',
+              }}
+            >
+              <ThreeCanvas
+                width={paneW}
+                height={paneH}
+                shadows="percentage"
+                camera={{fov: 48, near: 0.08, far: 160}}
+                gl={{antialias: true, toneMapping: ACESFilmicToneMapping, toneMappingExposure: 1.06}}
+              >
+                <PhainonStardeathScene frameIndex={frame} fps={fps} mode="full-vfx" sceneVersion={pane.ver} />
+              </ThreeCanvas>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div
+        style={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          padding: '8px 14px',
+          borderRadius: 6,
+          backgroundColor: 'rgba(22, 8, 12, 0.88)',
+          border: '1px solid rgba(255, 178, 60, 0.2)',
+          color: '#d8c2b2',
+          fontSize: 12,
+        }}
+      >
+        <span>Upgraded: Sky Portal Rift, 3D Rocky Meteors + Trajectory Pixel Trails</span>
+        <span>Upgraded: Physical Ground Collision + Multi-Layer Explosion & Permanent Crater</span>
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+const V3_SHEET_FRAMES = [
+  {frame: 18, label: '1 · Shot 1 Wings & Sword (f=18)'},
+  {frame: 48, label: '2 · Shot 2 Sword Showcase (f=48)'},
+  {frame: 82, label: '3 · Shot 4 Sky Portal Rift (f=82)'},
+  {frame: 104, label: '4 · Shot 4 Meteor Emergence (f=104)'},
+  {frame: 128, label: '5 · Shot 5 Barrage Descent (f=128)'},
+  {frame: 153, label: '6 · Shot 6 Colossal Plunge (f=153)'},
+  {frame: 156, label: '7 · Shot 6 Physical Contact (f=156)'},
+  {frame: 184, label: '8 · Shot 7 Destruction Aftermath (f=184)'},
+] as const;
+
+/** Phase 14: 4x2 Representative V3 Production Review Sheet (1920x1080, 1f). */
+export const PhainonV3ReviewSheet = () => {
+  const fps = 30;
+  const tileW = 462;
+  const tileH = 260;
+
+  return (
+    <AbsoluteFill
+      style={{
+        backgroundColor: '#090205',
+        padding: '20px 20px',
+        display: 'flex',
+        flexDirection: 'column',
+        justifyContent: 'space-between',
+        fontFamily: 'system-ui, -apple-system, Segoe UI, sans-serif',
+      }}
+    >
+      <div
+        style={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          padding: '8px 14px',
+          borderRadius: 6,
+          backgroundColor: 'rgba(28, 10, 14, 0.92)',
+          border: '1px solid rgba(255, 178, 60, 0.35)',
+        }}
+      >
+        <div style={{color: '#ffe2a6', fontSize: 18, fontWeight: 700}}>
+          PHAINON V3 FULL METEOR CINEMATIC REBUILD — 8-BEAT VISUAL QA SHEET
+        </div>
+        <div style={{color: '#e5b880', fontSize: 14, fontWeight: 600}}>
+          Wings/Sword V2 · Sky Portal · Locked Fire Trails · Ground Collision &amp; Crater
+        </div>
+      </div>
+
+      <div style={{display: 'grid', gridTemplateColumns: `repeat(4, ${tileW}px)`, gap: 10}}>
+        {V3_SHEET_FRAMES.map((col) => (
+          <div
+            key={`v3-sheet-${col.frame}`}
+            style={{
+              position: 'relative',
+              width: tileW,
+              height: tileH,
+              borderRadius: 6,
+              overflow: 'hidden',
+              border: '1.5px solid rgba(255, 198, 72, 0.55)',
+              backgroundColor: '#120408',
+            }}
+          >
+            <ThreeCanvas
+              width={tileW}
+              height={tileH}
+              shadows="percentage"
+              camera={{fov: 48, near: 0.08, far: 160}}
+              gl={{antialias: true, toneMapping: ACESFilmicToneMapping, toneMappingExposure: 1.06}}
+            >
+              <PhainonStardeathScene frameIndex={col.frame} fps={fps} mode="full-vfx" sceneVersion="v3" />
+            </ThreeCanvas>
+            <div
+              style={{
+                position: 'absolute',
+                left: 8,
+                top: 8,
+                padding: '3px 8px',
+                borderRadius: 4,
+                backgroundColor: 'rgba(14, 5, 8, 0.86)',
+                color: '#ffe8bd',
+                fontSize: 11,
+                fontWeight: 600,
+                border: '1px solid rgba(255, 174, 56, 0.45)',
+              }}
+            >
+              {col.label}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div
+        style={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          padding: '8px 14px',
+          borderRadius: 6,
+          backgroundColor: 'rgba(22, 8, 12, 0.88)',
+          border: '1px solid rgba(255, 178, 60, 0.22)',
+          color: '#d8c2b2',
+          fontSize: 12,
+        }}
+      >
+        <span>Stage B/C Audit: Velocity-Aligned Crossed Pixel Trails + 10.8m Volcanic Core + Portal Vortex</span>
+        <span>Stage C/D Audit: Synchronized Contact Coordinates (f=156) + Ground Slam + Big Explosion + Permanent Crater</span>
+      </div>
     </AbsoluteFill>
   );
 };

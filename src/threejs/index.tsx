@@ -113,6 +113,14 @@ import {
   MinecraftTengenStyleDuelTest,
   MinecraftTengenStyleDuelTest720p,
 } from './TengenStyleDuel';
+import {
+  MinecraftTengenDuelV1vsV2AB,
+  MinecraftTengenDuelV2Diagnostic720p,
+  MinecraftTengenDuelV2Final1080p,
+  MinecraftTengenDuelV2MotionOnly720p,
+  MinecraftTengenDuelV2PixelPass720p,
+  MinecraftTengenDuelV2ReviewSheet,
+} from './TengenStyleDuelV2';
 
 const ThreeJsRoot = () => <>
   <Composition id="VoxelThreeJsTest" component={VoxelThreeJsTest} width={1920} height={1080} fps={30} durationInFrames={150}/>
@@ -203,6 +211,12 @@ const ThreeJsRoot = () => <>
   <Composition id="MinecraftTengenDuelReviewSheet" component={MinecraftTengenDuelReviewSheet} width={1920} height={1080} fps={30} durationInFrames={1}/>
   <Composition id="MinecraftTengenStyleDuelTest720p" component={MinecraftTengenStyleDuelTest720p} width={1280} height={720} fps={30} durationInFrames={300}/>
   <Composition id="MinecraftTengenStyleDuelTest" component={MinecraftTengenStyleDuelTest} width={1920} height={1080} fps={30} durationInFrames={300}/>
+  <Composition id="MinecraftTengenDuelV2MotionOnly720p" component={MinecraftTengenDuelV2MotionOnly720p} width={1280} height={720} fps={30} durationInFrames={300}/>
+  <Composition id="MinecraftTengenDuelV2Diagnostic720p" component={MinecraftTengenDuelV2Diagnostic720p} width={1280} height={720} fps={30} durationInFrames={300}/>
+  <Composition id="MinecraftTengenDuelV2PixelPass720p" component={MinecraftTengenDuelV2PixelPass720p} width={1280} height={720} fps={30} durationInFrames={300}/>
+  <Composition id="MinecraftTengenDuelV2Final1080p" component={MinecraftTengenDuelV2Final1080p} width={1920} height={1080} fps={30} durationInFrames={300}/>
+  <Composition id="MinecraftTengenDuelV1vsV2AB" component={MinecraftTengenDuelV1vsV2AB} width={1280} height={720} fps={30} durationInFrames={300}/>
+  <Composition id="MinecraftTengenDuelV2ReviewSheet" component={MinecraftTengenDuelV2ReviewSheet} width={1920} height={1080} fps={30} durationInFrames={1}/>
 </>;
 
 registerRoot(ThreeJsRoot);

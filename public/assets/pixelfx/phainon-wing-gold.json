@@ -1,0 +1,567 @@
+{
+ "frames": [
+  {
+   "filename": "phainon-wing-gold 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 148
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 148
+   },
+   "sourceSize": {
+    "w": 160,
+    "h": 148
+   },
+   "duration": 67
+  },
+  {
+   "filename": "phainon-wing-gold 1",
+   "frame": {
+    "x": 160,
+    "y": 0,
+    "w": 160,
+    "h": 148
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 148
+   },
+   "sourceSize": {
+    "w": 160,
+    "h": 148
+   },
+   "duration": 67
+  },
+  {
+   "filename": "phainon-wing-gold 2",
+   "frame": {
+    "x": 320,
+    "y": 0,
+    "w": 160,
+    "h": 148
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 148
+   },
+   "sourceSize": {
+    "w": 160,
+    "h": 148
+   },
+   "duration": 67
+  },
+  {
+   "filename": "phainon-wing-gold 3",
+   "frame": {
+    "x": 480,
+    "y": 0,
+    "w": 160,
+    "h": 148
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 148
+   },
+   "sourceSize": {
+    "w": 160,
+    "h": 148
+   },
+   "duration": 67
+  },
+  {
+   "filename": "phainon-wing-gold 4",
+   "frame": {
+    "x": 640,
+    "y": 0,
+    "w": 160,
+    "h": 148
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 148
+   },
+   "sourceSize": {
+    "w": 160,
+    "h": 148
+   },
+   "duration": 67
+  },
+  {
+   "filename": "phainon-wing-gold 5",
+   "frame": {
+    "x": 0,
+    "y": 148,
+    "w": 160,
+    "h": 148
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 148
+   },
+   "sourceSize": {
+    "w": 160,
+    "h": 148
+   },
+   "duration": 67
+  },
+  {
+   "filename": "phainon-wing-gold 6",
+   "frame": {
+    "x": 160,
+    "y": 148,
+    "w": 160,
+    "h": 148
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 148
+   },
+   "sourceSize": {
+    "w": 160,
+    "h": 148
+   },
+   "duration": 67
+  },
+  {
+   "filename": "phainon-wing-gold 7",
+   "frame": {
+    "x": 320,
+    "y": 148,
+    "w": 160,
+    "h": 148
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 148
+   },
+   "sourceSize": {
+    "w": 160,
+    "h": 148
+   },
+   "duration": 67
+  },
+  {
+   "filename": "phainon-wing-gold 8",
+   "frame": {
+    "x": 480,
+    "y": 148,
+    "w": 160,
+    "h": 148
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 148
+   },
+   "sourceSize": {
+    "w": 160,
+    "h": 148
+   },
+   "duration": 67
+  },
+  {
+   "filename": "phainon-wing-gold 9",
+   "frame": {
+    "x": 640,
+    "y": 148,
+    "w": 160,
+    "h": 148
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 148
+   },
+   "sourceSize": {
+    "w": 160,
+    "h": 148
+   },
+   "duration": 67
+  },
+  {
+   "filename": "phainon-wing-gold 10",
+   "frame": {
+    "x": 0,
+    "y": 296,
+    "w": 160,
+    "h": 148
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 148
+   },
+   "sourceSize": {
+    "w": 160,
+    "h": 148
+   },
+   "duration": 67
+  },
+  {
+   "filename": "phainon-wing-gold 11",
+   "frame": {
+    "x": 160,
+    "y": 296,
+    "w": 160,
+    "h": 148
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 148
+   },
+   "sourceSize": {
+    "w": 160,
+    "h": 148
+   },
+   "duration": 67
+  },
+  {
+   "filename": "phainon-wing-gold 12",
+   "frame": {
+    "x": 320,
+    "y": 296,
+    "w": 160,
+    "h": 148
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 148
+   },
+   "sourceSize": {
+    "w": 160,
+    "h": 148
+   },
+   "duration": 67
+  },
+  {
+   "filename": "phainon-wing-gold 13",
+   "frame": {
+    "x": 480,
+    "y": 296,
+    "w": 160,
+    "h": 148
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 148
+   },
+   "sourceSize": {
+    "w": 160,
+    "h": 148
+   },
+   "duration": 67
+  },
+  {
+   "filename": "phainon-wing-gold 14",
+   "frame": {
+    "x": 640,
+    "y": 296,
+    "w": 160,
+    "h": 148
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 148
+   },
+   "sourceSize": {
+    "w": 160,
+    "h": 148
+   },
+   "duration": 67
+  },
+  {
+   "filename": "phainon-wing-gold 15",
+   "frame": {
+    "x": 0,
+    "y": 444,
+    "w": 160,
+    "h": 148
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 148
+   },
+   "sourceSize": {
+    "w": 160,
+    "h": 148
+   },
+   "duration": 67
+  },
+  {
+   "filename": "phainon-wing-gold 16",
+   "frame": {
+    "x": 160,
+    "y": 444,
+    "w": 160,
+    "h": 148
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 148
+   },
+   "sourceSize": {
+    "w": 160,
+    "h": 148
+   },
+   "duration": 67
+  },
+  {
+   "filename": "phainon-wing-gold 17",
+   "frame": {
+    "x": 320,
+    "y": 444,
+    "w": 160,
+    "h": 148
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 148
+   },
+   "sourceSize": {
+    "w": 160,
+    "h": 148
+   },
+   "duration": 67
+  },
+  {
+   "filename": "phainon-wing-gold 18",
+   "frame": {
+    "x": 480,
+    "y": 444,
+    "w": 160,
+    "h": 148
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 148
+   },
+   "sourceSize": {
+    "w": 160,
+    "h": 148
+   },
+   "duration": 67
+  },
+  {
+   "filename": "phainon-wing-gold 19",
+   "frame": {
+    "x": 640,
+    "y": 444,
+    "w": 160,
+    "h": 148
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 148
+   },
+   "sourceSize": {
+    "w": 160,
+    "h": 148
+   },
+   "duration": 67
+  },
+  {
+   "filename": "phainon-wing-gold 20",
+   "frame": {
+    "x": 0,
+    "y": 592,
+    "w": 160,
+    "h": 148
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 148
+   },
+   "sourceSize": {
+    "w": 160,
+    "h": 148
+   },
+   "duration": 67
+  },
+  {
+   "filename": "phainon-wing-gold 21",
+   "frame": {
+    "x": 160,
+    "y": 592,
+    "w": 160,
+    "h": 148
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 148
+   },
+   "sourceSize": {
+    "w": 160,
+    "h": 148
+   },
+   "duration": 67
+  },
+  {
+   "filename": "phainon-wing-gold 22",
+   "frame": {
+    "x": 320,
+    "y": 592,
+    "w": 160,
+    "h": 148
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 148
+   },
+   "sourceSize": {
+    "w": 160,
+    "h": 148
+   },
+   "duration": 67
+  },
+  {
+   "filename": "phainon-wing-gold 23",
+   "frame": {
+    "x": 480,
+    "y": 592,
+    "w": 160,
+    "h": 148
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 148
+   },
+   "sourceSize": {
+    "w": 160,
+    "h": 148
+   },
+   "duration": 67
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "phainon-wing-gold.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 800,
+   "h": 740
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "phainon-wing-gold",
+    "from": 0,
+    "to": 23,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "custom/phainon-wing-gold",
+   "name": "Phainon Solar Wing",
+   "fps": 15,
+   "loop": true,
+   "frames": 24,
+   "frameSize": [
+    160,
+    148
+   ],
+   "pivot": [
+    16,
+    84
+   ],
+   "columns": 5
+  }
+ }
+}

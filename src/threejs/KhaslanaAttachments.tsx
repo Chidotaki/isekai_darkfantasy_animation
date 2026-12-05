@@ -1,9 +1,18 @@
 import {useMemo} from 'react';
 import {AdditiveBlending, DoubleSide} from 'three';
 import {CHARACTER_V1_LOCK, MC_PX, type MinecraftCharacterPose} from './characterV1';
+import {PhainonPixelSword, PhainonPixelWings} from './vfx/PhainonPixelGear';
+
+export type KhaslanaGearStyle = 'legacy-voxel' | 'pixel-hybrid';
 
 export type KhaslanaAttachmentsProps = {
   readonly pose: MinecraftCharacterPose;
+  /** Current absolute frame for animated PixelFX attachments (required for 'pixel-hybrid'). */
+  readonly frame?: number;
+  /** Composition FPS (default 30). */
+  readonly fps?: number;
+  /** Render legacy rigid voxel wings/sword or upgraded PixelFX hybrid wings/sword. */
+  readonly styleVariant?: KhaslanaGearStyle;
   /** 0..1 wing flare amount (Shot 1 = 0.68, Shot 3 sun-herald = 1.0, calm hover = 0.52). */
   readonly wingSpread?: number;
   /** 0..1 golden crack / palm glow intensity. */
@@ -45,6 +54,9 @@ const LEFT_FEATHER_SPECS = [
  */
 export const KhaslanaAttachments: React.FC<KhaslanaAttachmentsProps> = ({
   pose,
+  frame = 0,
+  fps = 30,
+  styleVariant = 'legacy-voxel',
   wingSpread = 0.65,
   handGlow = 0.5,
   haloIntensity = 0.85,
@@ -62,6 +74,7 @@ export const KhaslanaAttachments: React.FC<KhaslanaAttachmentsProps> = ({
 
   const glowAlpha = diagnosticMode ? 0 : Math.max(0, Math.min(1, handGlow));
   const spreadMult = 0.72 + wingSpread * 0.48;
+  const usePixelHybrid = styleVariant === 'pixel-hybrid' && !diagnosticMode;
 
   return (
     <group
@@ -75,7 +88,16 @@ export const KhaslanaAttachments: React.FC<KhaslanaAttachmentsProps> = ({
         position={[pelvisX, pelvisY, 0]}
         rotation={[pose.torso[0], pose.torso[1] + pelvisYaw * 0.35, pose.torso[2]]}
       >
-        {/* === 1. ASYMMETRICAL VOXEL WINGS (Upper Back Socket) === */}
+        {/* === 1. ASYMMETRICAL WINGS (Upper Back Socket) === */}
+        {usePixelHybrid ? (
+          <PhainonPixelWings
+            frame={frame}
+            fps={fps}
+            wingSpread={wingSpread}
+            handGlow={handGlow}
+            diagnosticMode={diagnosticMode}
+          />
+        ) : (
         <group position={[0, 9.4 * MC_PX, -3.5 * MC_PX]}>
           {/* Right Wing (-X): Metallic Gold Feather Blades sweeping outward/downward */}
           <group position={[-2.6 * MC_PX, 0.02, 0]} rotation={[0.08, -0.18 * spreadMult, -0.16 * (1 - wingSpread)]}>
@@ -140,8 +162,18 @@ export const KhaslanaAttachments: React.FC<KhaslanaAttachmentsProps> = ({
             ))}
           </group>
         </group>
+        )}
 
-        {/* === 2. LARGE DARK-FANTASY VOXEL GREATSWORD (Floating clearly beside right flank) === */}
+        {/* === 2. LARGE DARK-FANTASY GREATSWORD (Floating beside right flank) === */}
+        {usePixelHybrid ? (
+          <PhainonPixelSword
+            frame={frame}
+            fps={fps}
+            swordHoverY={swordHoverY}
+            handGlow={handGlow}
+            diagnosticMode={diagnosticMode}
+          />
+        ) : (
         <group
           name="khaslana-greatsword"
           position={[-0.78, 0.06 + swordHoverY, -0.22]}
@@ -197,6 +229,7 @@ export const KhaslanaAttachments: React.FC<KhaslanaAttachmentsProps> = ({
             <meshStandardMaterial color="#e0a224" metalness={0.7} roughness={0.3} />
           </mesh>
         </group>
+        )}
 
         {/* === 3. HEAD-TRACKED 8-SPIKED GOLDEN SUN-HALO === */}
         <group

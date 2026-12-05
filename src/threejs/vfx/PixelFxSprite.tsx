@@ -5,15 +5,22 @@ import {
   AdditiveBlending,
   ClampToEdgeWrapping,
   DoubleSide,
+  Euler,
   Group,
   NearestFilter,
   NormalBlending,
   PlaneGeometry,
+  Quaternion,
   SRGBColorSpace,
   Texture,
   Vector3,
   type WebGLRenderer,
 } from 'three';
+
+const _parentQuat = new Quaternion();
+const _targetQuat = new Quaternion();
+const _euler = new Euler();
+const _worldPos = new Vector3();
 import {PIXELFX_MANIFEST, type PixelFxId} from './pixelFxManifest';
 
 type CachedImageEntry = {
@@ -105,6 +112,8 @@ export type PixelFxSpriteProps = {
   readonly position?: readonly [number, number, number];
   /** World Euler rotation [x, y, z] used when orientation='world', or offset tilt. */
   readonly rotation?: readonly [number, number, number];
+  /** Optional non-uniform scale around the sprite's authored pivot. */
+  readonly scale?: number | readonly [number, number, number];
   /** Orientation behavior in 3D space (default 'cylindrical-billboard'). */
   readonly orientation?: PixelFxOrientation;
   /** Mirror horizontally around the authored pivot X. */
@@ -142,6 +151,7 @@ export const PixelFxSprite: React.FC<PixelFxSpriteProps> = ({
   worldHeight = 2.6,
   position = [0, 0, 0],
   rotation = [0, 0, 0],
+  scale = 1,
   orientation = 'cylindrical-billboard',
   flipX = false,
   opacity = 1,
@@ -251,11 +261,29 @@ export const PixelFxSprite: React.FC<PixelFxSpriteProps> = ({
     const grp = groupRef.current;
     if (grp) {
       if (orientation === 'billboard') {
-        grp.quaternion.copy(camera.quaternion);
+        if (grp.parent) {
+          grp.parent.updateWorldMatrix(true, false);
+          grp.parent.getWorldQuaternion(_parentQuat);
+          grp.quaternion.copy(_parentQuat).invert().multiply(camera.quaternion);
+        } else {
+          grp.quaternion.copy(camera.quaternion);
+        }
       } else if (orientation === 'cylindrical-billboard') {
-        const dx = camera.position.x - position[0];
-        const dz = camera.position.z - position[2];
-        grp.rotation.set(rotation[0], Math.atan2(dx, dz), rotation[2]);
+        if (grp.parent) {
+          grp.parent.updateWorldMatrix(true, false);
+          grp.updateMatrixWorld(true);
+          grp.getWorldPosition(_worldPos);
+          const dx = camera.position.x - _worldPos.x;
+          const dz = camera.position.z - _worldPos.z;
+          _euler.set(rotation[0], Math.atan2(dx, dz), rotation[2]);
+          _targetQuat.setFromEuler(_euler);
+          grp.parent.getWorldQuaternion(_parentQuat);
+          grp.quaternion.copy(_parentQuat).invert().multiply(_targetQuat);
+        } else {
+          const dx = camera.position.x - position[0];
+          const dz = camera.position.z - position[2];
+          grp.rotation.set(rotation[0], Math.atan2(dx, dz), rotation[2]);
+        }
       } else {
         grp.rotation.set(rotation[0], rotation[1], rotation[2]);
       }
@@ -274,6 +302,7 @@ export const PixelFxSprite: React.FC<PixelFxSpriteProps> = ({
     loadFailed,
     delayHandle,
     advance,
+    frame,
     spriteFrameIdx,
     flipX,
     geometry,
@@ -282,8 +311,12 @@ export const PixelFxSprite: React.FC<PixelFxSpriteProps> = ({
     sh,
     orientation,
     camera.position.x,
+    camera.position.y,
     camera.position.z,
-    camera.quaternion,
+    camera.quaternion.x,
+    camera.quaternion.y,
+    camera.quaternion.z,
+    camera.quaternion.w,
     position[0],
     position[1],
     position[2],
@@ -294,11 +327,15 @@ export const PixelFxSprite: React.FC<PixelFxSpriteProps> = ({
 
   if (!tex || !visible || opacity <= 0.005) return null;
 
+  const scaleVec: readonly [number, number, number] =
+    typeof scale === 'number' ? [scale, scale, scale] : scale;
+
   return (
     <group
       ref={groupRef}
       name={`pixelfx-${effectId}`}
       position={[position[0], position[1], position[2]]}
+      scale={scaleVec}
     >
       <mesh
         position={[centerX, centerY, 0]}

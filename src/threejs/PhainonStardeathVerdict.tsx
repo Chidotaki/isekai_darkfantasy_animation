@@ -3,7 +3,7 @@ import {useThree} from '@react-three/fiber';
 import {AbsoluteFill, useCurrentFrame, useVideoConfig} from 'remotion';
 import {ACESFilmicToneMapping, PerspectiveCamera} from 'three';
 import {MinecraftSkinCharacter} from './MinecraftSkinCharacter';
-import {KhaslanaAttachments} from './KhaslanaAttachments';
+import {KhaslanaAttachments, type KhaslanaGearStyle} from './KhaslanaAttachments';
 import {
   getKhaslanaMotionFrame,
   getKhaslanaPose,
@@ -206,10 +206,12 @@ export const PhainonStardeathScene = ({
   frameIndex,
   fps,
   mode,
+  gearStyle = 'legacy-voxel',
 }: {
   frameIndex: number;
   fps: number;
   mode: 'motion-only' | 'blockout' | 'full-vfx';
+  gearStyle?: KhaslanaGearStyle;
 }) => {
   const motionFrame = getKhaslanaMotionFrame(frameIndex);
   const pose = getKhaslanaPose(frameIndex);
@@ -227,6 +229,13 @@ export const PhainonStardeathScene = ({
 
   return (
     <>
+      {/* Camera rig renders first so PixelFX billboards read current frame camera orientation */}
+      <StardeathCameraRig
+        frame={frameIndex}
+        fps={fps}
+        fixedDiagnostic={isMotionOnly}
+      />
+
       {isMotionOnly ? (
         <MotionDiagnosticStudio />
       ) : (
@@ -246,6 +255,9 @@ export const PhainonStardeathScene = ({
 
       <KhaslanaAttachments
         pose={pose}
+        frame={frameIndex}
+        fps={fps}
+        styleVariant={gearStyle}
         wingSpread={motionFrame.wingSpread}
         handGlow={motionFrame.handGlow}
         haloIntensity={motionFrame.haloIntensity}
@@ -261,12 +273,6 @@ export const PhainonStardeathScene = ({
           blockoutOnly={isBlockout}
         />
       )}
-
-      <StardeathCameraRig
-        frame={frameIndex}
-        fps={fps}
-        fixedDiagnostic={isMotionOnly}
-      />
     </>
   );
 };
@@ -397,6 +403,246 @@ export const PhainonStardeathSheet = () => {
           </div>
         </div>
       ))}
+    </AbsoluteFill>
+  );
+};
+
+function getShotLabel(frame: number): string {
+  if (frame < 39) return 'Shot 1 · Wing Unfold & Target Lock';
+  if (frame < 59) return 'Shot 2 · Sword Charge Close-Up';
+  if (frame < 75) return 'Shot 3 · Sun-Halo Flare & Slash Arc';
+  if (frame < 113) return 'Shot 4 · Upward Sky Vortex';
+  if (frame < 146) return 'Shot 5 · Meteor Barrage';
+  if (frame < 167) return 'Shot 6 · Colossal Meteor Plunge';
+  return 'Shot 7 · Shockwave Follow-Through';
+}
+
+/** Phase 12: Upgraded Phainon Stardeath Verdict with PixelFX Hybrid Wings & Sword (1280x720, 204f @ 30 FPS). */
+export const PhainonPixelGearPreview = () => {
+  const frame = useCurrentFrame();
+  const {width, height, fps} = useVideoConfig();
+  return (
+    <AbsoluteFill style={{backgroundColor: '#0e0206'}}>
+      <ThreeCanvas
+        width={width}
+        height={height}
+        shadows="percentage"
+        camera={{fov: 48, near: 0.08, far: 160}}
+        gl={{antialias: true, toneMapping: ACESFilmicToneMapping, toneMappingExposure: 1.06}}
+      >
+        <PhainonStardeathScene frameIndex={frame} fps={fps} mode="full-vfx" gearStyle="pixel-hybrid" />
+      </ThreeCanvas>
+    </AbsoluteFill>
+  );
+};
+
+/** Phase 12: Side-by-Side True 16:9 A/B Comparison (Old Voxel Wings/Sword vs New PixelFX Hybrid, 1280x720, 204f). */
+export const PhainonWingsSwordAB = () => {
+  const frame = useCurrentFrame();
+  const {fps} = useVideoConfig();
+  const paneW = 620;
+  const paneH = 349;
+
+  return (
+    <AbsoluteFill
+      style={{
+        backgroundColor: '#090306',
+        padding: '18px 16px',
+        display: 'flex',
+        flexDirection: 'column',
+        justifyContent: 'space-between',
+        fontFamily: 'system-ui, -apple-system, Segoe UI, sans-serif',
+      }}
+    >
+      {/* Top Banner */}
+      <div
+        style={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          padding: '8px 14px',
+          borderRadius: 6,
+          backgroundColor: 'rgba(28, 10, 14, 0.92)',
+          border: '1px solid rgba(255, 178, 60, 0.35)',
+        }}
+      >
+        <div style={{color: '#ffdf9e', fontSize: 16, fontWeight: 700, letterSpacing: 0.3}}>
+          PHAINON · WINGS &amp; SWORD PIXELFX UPGRADE — A/B COMPARISON
+        </div>
+        <div style={{color: '#f5b864', fontSize: 14, fontWeight: 600}}>
+          {getShotLabel(frame)} · f={frame}/203 ({(frame / fps).toFixed(2)}s)
+        </div>
+      </div>
+
+      {/* Synchronized True-16:9 Panes (Prevents Horizontal Wingtip Cropping) */}
+      <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8}}>
+        {(
+          [
+            {style: 'legacy-voxel', title: 'A · OLD: Rigid Voxel Block Wings & Sword', accent: '#9fa8c4'},
+            {style: 'pixel-hybrid', title: 'B · NEW: PixelFX Hybrid Wings, Solar Blade & Slash', accent: '#ffd366'},
+          ] as const
+        ).map((pane) => (
+          <div
+            key={pane.style}
+            style={{
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 6,
+            }}
+          >
+            <div
+              style={{
+                color: pane.accent,
+                fontSize: 13,
+                fontWeight: 700,
+                paddingLeft: 4,
+              }}
+            >
+              {pane.title}
+            </div>
+            <div
+              style={{
+                width: paneW,
+                height: paneH,
+                borderRadius: 6,
+                overflow: 'hidden',
+                border: `1.5px solid ${pane.style === 'pixel-hybrid' ? 'rgba(255, 198, 72, 0.65)' : 'rgba(140, 148, 178, 0.4)'}`,
+                backgroundColor: '#120408',
+              }}
+            >
+              <ThreeCanvas
+                width={paneW}
+                height={paneH}
+                shadows="percentage"
+                camera={{fov: 48, near: 0.08, far: 160}}
+                gl={{antialias: true, toneMapping: ACESFilmicToneMapping, toneMappingExposure: 1.06}}
+              >
+                <PhainonStardeathScene frameIndex={frame} fps={fps} mode="full-vfx" gearStyle={pane.style} />
+              </ThreeCanvas>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Bottom Legend */}
+      <div
+        style={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          padding: '8px 14px',
+          borderRadius: 6,
+          backgroundColor: 'rgba(22, 8, 12, 0.88)',
+          border: '1px solid rgba(255, 178, 60, 0.2)',
+          color: '#d8c2b2',
+          fontSize: 12,
+        }}
+      >
+        <span>Preserved: Blocking, Camera Cuts, Meteors, Sky Vortex &amp; Khaslana Rig/Skin</span>
+        <span>Upgraded: Multi-Layer 3D-Fanned Pixel Plumes + Crossed Solar Blade + Feather/Slash Bursts</span>
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+const AB_SHEET_FRAMES = [
+  {frame: 18, label: 'Shot 1 · Wing Unfold (f=18 · 0.60s)'},
+  {frame: 48, label: 'Shot 2 · Sword Charge (f=48 · 1.60s)'},
+  {frame: 63, label: 'Shot 3 · Flare & Slash (f=63 · 2.10s)'},
+  {frame: 88, label: 'Shot 4 · Wide Readability (f=88 · 2.93s)'},
+] as const;
+
+/** Phase 12: 4x2 Paired Old-vs-New Review Sheet (1920x1080, 1f). */
+export const PhainonWingsSwordReviewSheet = () => {
+  const fps = 30;
+  const tileW = 462;
+  const tileH = 260;
+
+  return (
+    <AbsoluteFill
+      style={{
+        backgroundColor: '#090306',
+        padding: '24px 20px',
+        display: 'flex',
+        flexDirection: 'column',
+        justifyContent: 'space-between',
+        fontFamily: 'system-ui, -apple-system, Segoe UI, sans-serif',
+      }}
+    >
+      <div
+        style={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          padding: '8px 14px',
+          borderRadius: 6,
+          backgroundColor: 'rgba(28, 10, 14, 0.92)',
+          border: '1px solid rgba(255, 178, 60, 0.35)',
+        }}
+      >
+        <div style={{color: '#ffe2a6', fontSize: 18, fontWeight: 700}}>
+          PHASE 12 A/B REVIEW SHEET · OLD VOXEL (TOP) vs NEW PIXELFX HYBRID (BOTTOM)
+        </div>
+        <div style={{color: '#e5b880', fontSize: 14, fontWeight: 600}}>
+          16:9 Uncropped Framing · Key Wing &amp; Sword Beats
+        </div>
+      </div>
+
+      {(
+        [
+          {style: 'legacy-voxel', rowTitle: 'ROW A · OLD (Rigid Block Wings & Voxel Greatsword)', color: '#a8b0c8'},
+          {style: 'pixel-hybrid', rowTitle: 'ROW B · NEW (Layered PixelFX Plumes, Solar Blade & Slash Arc)', color: '#ffd366'},
+        ] as const
+      ).map((row) => (
+        <div key={row.style} style={{display: 'flex', flexDirection: 'column', gap: 8}}>
+          <div style={{color: row.color, fontSize: 14, fontWeight: 700, paddingLeft: 4}}>
+            {row.rowTitle}
+          </div>
+          <div style={{display: 'grid', gridTemplateColumns: `repeat(4, ${tileW}px)`, gap: 10}}>
+            {AB_SHEET_FRAMES.map((col) => (
+              <div
+                key={`${row.style}-${col.frame}`}
+                style={{
+                  position: 'relative',
+                  width: tileW,
+                  height: tileH,
+                  borderRadius: 6,
+                  overflow: 'hidden',
+                  border: `1.5px solid ${row.style === 'pixel-hybrid' ? 'rgba(255, 198, 72, 0.6)' : 'rgba(130, 138, 168, 0.35)'}`,
+                  backgroundColor: '#120408',
+                }}
+              >
+                <ThreeCanvas
+                  width={tileW}
+                  height={tileH}
+                  shadows="percentage"
+                  camera={{fov: 48, near: 0.08, far: 160}}
+                  gl={{antialias: true, toneMapping: ACESFilmicToneMapping, toneMappingExposure: 1.06}}
+                >
+                  <PhainonStardeathScene frameIndex={col.frame} fps={fps} mode="full-vfx" gearStyle={row.style} />
+                </ThreeCanvas>
+                <div
+                  style={{
+                    position: 'absolute',
+                    left: 8,
+                    top: 8,
+                    padding: '3px 8px',
+                    borderRadius: 4,
+                    backgroundColor: 'rgba(14, 5, 8, 0.86)',
+                    color: '#ffe8bd',
+                    fontSize: 11,
+                    fontWeight: 600,
+                    border: '1px solid rgba(255, 174, 56, 0.45)',
+                  }}
+                >
+                  {col.label}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      ))}
+
+      <div style={{height: 6}} />
     </AbsoluteFill>
   );
 };

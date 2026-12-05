@@ -83,8 +83,11 @@ import {
 import {
   PhainonMeteorBlockout,
   PhainonMotionOnly,
+  PhainonPixelGearPreview,
   PhainonStardeathCinematic,
   PhainonStardeathSheet,
+  PhainonWingsSwordAB,
+  PhainonWingsSwordReviewSheet,
 } from './PhainonStardeathVerdict';
 import {
   MinecraftPixelFxComparison,
@@ -163,6 +166,9 @@ const ThreeJsRoot = () => <>
   <Composition id="PhainonStardeath720p" component={PhainonStardeathCinematic} width={1280} height={720} fps={30} durationInFrames={204}/>
   <Composition id="PhainonStardeath1080p" component={PhainonStardeathCinematic} width={1920} height={1080} fps={30} durationInFrames={204}/>
   <Composition id="PhainonStardeathSheet" component={PhainonStardeathSheet} width={1920} height={1080} fps={30} durationInFrames={1}/>
+  <Composition id="PhainonPixelGearPreview" component={PhainonPixelGearPreview} width={1280} height={720} fps={30} durationInFrames={204}/>
+  <Composition id="PhainonWingsSwordAB" component={PhainonWingsSwordAB} width={1280} height={720} fps={30} durationInFrames={204}/>
+  <Composition id="PhainonWingsSwordReviewSheet" component={PhainonWingsSwordReviewSheet} width={1920} height={1080} fps={30} durationInFrames={1}/>
   <Composition id="PixelFxMeteorTest" component={PixelFxMeteorTest} width={1280} height={720} fps={30} durationInFrames={150}/>
   <Composition id="PixelFxExplosionTest" component={PixelFxExplosionTest} width={1280} height={720} fps={30} durationInFrames={150}/>
   <Composition id="PixelFxWaterTest" component={PixelFxWaterTest} width={1280} height={720} fps={30} durationInFrames={120}/>

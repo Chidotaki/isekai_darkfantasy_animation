@@ -16,6 +16,12 @@ const IDS = [
   'wave-crash',
   'water-jet',
   'splash',
+  'phainon-wing-gold',
+  'phainon-wing-void',
+  'phainon-solar-blade',
+  'phainon-feather-burst',
+  'phainon-sword-slash',
+  'phainon-sword-burst',
 ];
 
 const entries = {};
@@ -49,7 +55,13 @@ export type PixelFxId =
   | 'plasma-explosion'
   | 'wave-crash'
   | 'water-jet'
-  | 'splash';
+  | 'splash'
+  | 'phainon-wing-gold'
+  | 'phainon-wing-void'
+  | 'phainon-solar-blade'
+  | 'phainon-feather-burst'
+  | 'phainon-sword-slash'
+  | 'phainon-sword-burst';
 
 export type PixelFxSheetMeta = {
   readonly id: PixelFxId;

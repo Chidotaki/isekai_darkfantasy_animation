@@ -106,6 +106,13 @@ import {
   PixelFxMeteorTest,
   PixelFxWaterTest,
 } from './PixelFxExperiments';
+import {
+  MinecraftTengenDuelDiagnostic720p,
+  MinecraftTengenDuelMotionOnly720p,
+  MinecraftTengenDuelReviewSheet,
+  MinecraftTengenStyleDuelTest,
+  MinecraftTengenStyleDuelTest720p,
+} from './TengenStyleDuel';
 
 const ThreeJsRoot = () => <>
   <Composition id="VoxelThreeJsTest" component={VoxelThreeJsTest} width={1920} height={1080} fps={30} durationInFrames={150}/>
@@ -191,6 +198,11 @@ const ThreeJsRoot = () => <>
   <Composition id="PixelFxBench3D" component={PixelFxBench3D} width={1280} height={720} fps={30} durationInFrames={60}/>
   <Composition id="PixelFxBenchSprite" component={PixelFxBenchSprite} width={1280} height={720} fps={30} durationInFrames={60}/>
   <Composition id="PixelFxBenchHybrid" component={PixelFxBenchHybrid} width={1280} height={720} fps={30} durationInFrames={60}/>
+  <Composition id="MinecraftTengenDuelMotionOnly720p" component={MinecraftTengenDuelMotionOnly720p} width={1280} height={720} fps={30} durationInFrames={300}/>
+  <Composition id="MinecraftTengenDuelDiagnostic720p" component={MinecraftTengenDuelDiagnostic720p} width={1280} height={720} fps={30} durationInFrames={300}/>
+  <Composition id="MinecraftTengenDuelReviewSheet" component={MinecraftTengenDuelReviewSheet} width={1920} height={1080} fps={30} durationInFrames={1}/>
+  <Composition id="MinecraftTengenStyleDuelTest720p" component={MinecraftTengenStyleDuelTest720p} width={1280} height={720} fps={30} durationInFrames={300}/>
+  <Composition id="MinecraftTengenStyleDuelTest" component={MinecraftTengenStyleDuelTest} width={1920} height={1080} fps={30} durationInFrames={300}/>
 </>;
 
 registerRoot(ThreeJsRoot);

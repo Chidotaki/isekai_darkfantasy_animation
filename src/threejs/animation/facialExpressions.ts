@@ -176,6 +176,16 @@ const CHARACTER_PROFILE_META: Record<
     defaultBlinkSeed: 1151,
     allowBrowLiftRow2: true,
   },
+  'duel-fighter-a': {
+    expressiveness: 'neutral',
+    defaultBlinkSeed: 1277,
+    allowBrowLiftRow2: true,
+  },
+  'duel-fighter-b': {
+    expressiveness: 'open',
+    defaultBlinkSeed: 1381,
+    allowBrowLiftRow2: true,
+  },
 };
 
 /** Auto-samples each character's own verified skin/eye/brow/mouth palette from its locked 64x64 skin. */

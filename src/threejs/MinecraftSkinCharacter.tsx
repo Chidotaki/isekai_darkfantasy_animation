@@ -1,4 +1,4 @@
-import {useEffect, useMemo} from 'react';
+import {useEffect, useMemo, type ReactNode} from 'react';
 import {
   BoxGeometry,
   DataTexture,
@@ -151,6 +151,8 @@ export const MinecraftSkinCharacter = ({
   scale = 1,
   pose,
   heldProp,
+  rightHandSlot,
+  leftHandSlot,
   faceState,
 }: {
   character: CharacterV1Id;
@@ -164,6 +166,10 @@ export const MinecraftSkinCharacter = ({
   pose?: Partial<MinecraftCharacterPose>;
   /** Optional handheld prop parented cleanly to right hand. */
   heldProp?: 'phone';
+  /** Optional custom weapon/prop rendered in the right wrist grip space. */
+  rightHandSlot?: ReactNode;
+  /** Optional custom weapon/prop rendered in the left wrist grip space. */
+  leftHandSlot?: ReactNode;
   /** Optional deterministic facial expression state (swaps only headBase material map). */
   faceState?: ResolvedFaceState;
 }) => {
@@ -409,6 +415,9 @@ export const MinecraftSkinCharacter = ({
               </mesh>
             </group>
           )}
+          {rightHandSlot && (
+            <group position={[0, -9.2 * MC_PX, 0]}>{rightHandSlot}</group>
+          )}
         </group>
 
         <group position={[6 * MC_PX, 10 * MC_PX, 0]} rotation={[p.armL[0], p.armL[1], p.armL[2]]}>
@@ -424,6 +433,9 @@ export const MinecraftSkinCharacter = ({
             material={materials.overlay}
             position={[0, -4 * MC_PX, 0]}
           />
+          {leftHandSlot && (
+            <group position={[0, -9.2 * MC_PX, 0]}>{leftHandSlot}</group>
+          )}
         </group>
 
         <group position={[0, 12 * MC_PX - 0.004, 0]} rotation={[p.head[0], p.head[1], p.head[2]]}>

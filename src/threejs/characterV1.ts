@@ -30,7 +30,9 @@ export type CharacterV1Id =
   | 'unnamed-classmate'
   | NpcStudentId
   | 'combat-test-caster'
-  | 'khaslana-test';
+  | 'khaslana-test'
+  | 'duel-fighter-a'
+  | 'duel-fighter-b';
 export type CharacterV1Stance = 'standing' | 'seated';
 export type Euler3 = readonly [number, number, number];
 export type Vec3 = readonly [number, number, number];
@@ -122,6 +124,20 @@ export const CHARACTER_V1_LOCK = {
       sha256: 'CF81553A50CF48F538094C912AF3518D78EDE419BC04E17385D61B44BC95A830',
       scale: 1.04,
       notes: 'Isolated non-canonical dark-fantasy winged warrior test character for Phase 10 Stardeath Verdict benchmark.',
+    },
+    'duel-fighter-a': {
+      displayName: 'Duel Fighter A (Non-Canonical)',
+      skinPath: 'assets/voxel-skins/duel-fighter-a.png',
+      sha256: '94AA6B73F87E64077B765DC36367E7031EF9F00C9C40A15F40268A28CA69B141',
+      scale: 1.08,
+      notes: 'Isolated non-canonical dual-cleaver shinobi swordsman for Phase 15 Tengen vs Gyutaro benchmark.',
+    },
+    'duel-fighter-b': {
+      displayName: 'Duel Fighter B (Non-Canonical)',
+      skinPath: 'assets/voxel-skins/duel-fighter-b.png',
+      sha256: '5A09A757C10953C7553288A1A236C6E9E1EF844E76A6C3E062B061076FD72C7A',
+      scale: 0.96,
+      notes: 'Isolated non-canonical dual-sickle demon combatant for Phase 15 Tengen vs Gyutaro benchmark.',
     },
   },
 } as const;

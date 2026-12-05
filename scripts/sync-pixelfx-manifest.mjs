@@ -31,6 +31,12 @@ const IDS = [
   'phainon-solar-core-v3',
   'phainon-ground-slam-v3',
   'phainon-barrage-blast-v3',
+  'duel-gold-slash',
+  'duel-crimson-slash',
+  'duel-crimson-reap',
+  'duel-blade-parry',
+  'duel-hit-spark',
+  'duel-foot-dust',
 ];
 
 const entries = {};
@@ -79,7 +85,13 @@ export type PixelFxId =
   | 'phainon-sky-portal-v3'
   | 'phainon-solar-core-v3'
   | 'phainon-ground-slam-v3'
-  | 'phainon-barrage-blast-v3';
+  | 'phainon-barrage-blast-v3'
+  | 'duel-gold-slash'
+  | 'duel-crimson-slash'
+  | 'duel-crimson-reap'
+  | 'duel-blade-parry'
+  | 'duel-hit-spark'
+  | 'duel-foot-dust';
 
 export type PixelFxSheetMeta = {
   readonly id: PixelFxId;

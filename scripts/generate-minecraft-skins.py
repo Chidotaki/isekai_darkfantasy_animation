@@ -1284,6 +1284,243 @@ def paint_khaslana_test() -> Skin64:
     return s
 
 
+def paint_duel_fighter_a() -> Skin64:
+    """Athletic dual-blade shinobi test fighter (dark tunic, metallic headband, silver hair)."""
+    s = Skin64()
+
+    skin_hi, skin_base, skin_sh, skin_dp = "#efd0b8", "#e2b898", "#c79777", "#a67658"
+    hair_hi, hair_base, hair_sh, hair_dp = "#f4f7fb", "#dce3ee", "#b2becf", "#8492a6"
+    eye_sclera, eye_iris = "#f2f6fa", "#962436"
+    tunic_dp, tunic_base, tunic_hi = "#121722", "#1c2434", "#2a354b"
+    gold_dp, gold_base, gold_hi = "#8a5e18", "#d49a34", "#ffd262"
+    metal_dp, metal_base, metal_hi = "#7f8ca0", "#bcc8d8", "#edf3fa"
+    wrap_hi, wrap_sh = "#dde4ee", "#aab4c4"
+
+    # === 1. HEAD (8x8x8 at 0,0) ===
+    s.fill_box(0, 0, 8, 8, 8, hair_base, skin_sh, skin_base, hair_base, skin_base, skin_base)
+    s.rect(8, 0, 8, 8, hair_base)
+    s.rect(9, 1, 6, 3, hair_hi)
+    s.rect(8, 5, 8, 3, hair_sh)
+    s.rect(16, 0, 8, 8, skin_sh)
+    s.rect(16, 0, 8, 2, hair_dp)
+
+    # Front face (8,8,8,8) — animatable face rows 3..6 untouched by low overlays
+    s.rect(8, 8, 8, 2, tunic_base)  # dark headband base across brow
+    s.rect(10, 8, 4, 2, metal_base)
+    s.dot(11, 8, metal_hi)
+    s.dot(12, 8, metal_hi)
+    s.rect(8, 10, 8, 1, tunic_dp)
+    s.rect(8, 11, 1, 5, skin_sh)
+    s.rect(15, 11, 1, 5, skin_sh)
+    s.rect(9, 15, 6, 1, skin_sh)
+    # Row 3 (y=11): confident eyebrows
+    s.rect(9, 11, 2, 1, hair_dp)
+    s.rect(13, 11, 2, 1, hair_dp)
+    # Row 4 (y=12): crimson-maroon eyes
+    s.dot(9, 12, eye_sclera)
+    s.dot(10, 12, eye_iris)
+    s.dot(13, 12, eye_iris)
+    s.dot(14, 12, eye_sclera)
+    # Row 5 (y=13): sharp cheeks + faint tattoo dot beside left eye
+    s.dot(9, 13, skin_hi)
+    s.dot(14, 13, skin_hi)
+    s.dot(14, 14, "#942838")
+    # Row 6 (y=14): grin/resolute mouth
+    s.rect(11, 14, 2, 1, skin_dp)
+
+    for ox, flip in [(0, False), (16, True)]:
+        s.rect(ox, 8, 8, 8, skin_base)
+        s.rect(ox, 8, 8, 3, tunic_base)
+        s.rect(ox, 8, 8, 1, hair_base)
+        if not flip:
+            s.rect(ox, 11, 3, 4, hair_sh)
+            s.rect(ox + 3, 12, 2, 2, skin_sh)
+        else:
+            s.rect(ox + 5, 11, 3, 4, hair_sh)
+            s.rect(ox + 3, 12, 2, 2, skin_sh)
+    s.rect(24, 8, 8, 8, hair_base)
+    s.rect(25, 9, 6, 3, hair_hi)
+    s.rect(24, 14, 8, 2, hair_dp)
+
+    # Head overlay (32,0): spiky silver crown hair + metallic plate detail on forehead band
+    s.rect(40, 0, 8, 8, hair_base)
+    s.rect(41, 1, 5, 2, hair_hi)
+    s.clear(40, 0, 1, 1)
+    s.clear(47, 0, 1, 1)
+    s.rect(40, 8, 8, 2, tunic_dp)
+    s.rect(41, 8, 2, 2, metal_hi)
+    s.rect(44, 8, 2, 2, metal_base)
+    s.rect(32, 8, 3, 3, hair_base)
+    s.rect(53, 8, 3, 3, hair_base)
+    s.rect(56, 8, 8, 6, hair_base)
+
+    # === 2. TORSO (8x12x4 at 16,16): SLEEVELESS DARK COMBAT TUNIC + BRASS/GOLD BANDS ===
+    s.fill_box(16, 16, 8, 12, 4, tunic_dp, tunic_dp, tunic_base, tunic_base, tunic_dp, tunic_hi)
+    s.rect(20, 16, 8, 4, tunic_base)
+    s.rect(22, 17, 4, 3, skin_base)
+    # Front torso (20,20,8,12)
+    s.rect(20, 20, 8, 12, tunic_base)
+    s.rect(22, 20, 4, 3, skin_base)  # open V chest reveal
+    s.rect(23, 21, 2, 2, skin_hi)
+    s.rect(20, 20, 1, 12, tunic_dp)
+    s.rect(27, 20, 1, 12, tunic_hi)
+    s.rect(20, 27, 8, 2, gold_dp)   # waist belt
+    s.rect(22, 27, 4, 1, gold_base)
+    s.dot(23, 27, gold_hi)
+    s.rect(21, 29, 6, 3, tunic_dp)
+    # Back torso (32,20,8,12)
+    s.rect(32, 20, 8, 12, tunic_base)
+    s.rect(35, 21, 2, 6, tunic_hi)
+    s.rect(32, 27, 8, 2, gold_dp)
+    s.rect(34, 27, 4, 1, gold_base)
+    # Torso overlay (16,32): raised metallic chest strap & collar trim
+    s.rect(20, 36, 2, 3, gold_base)
+    s.rect(26, 36, 2, 3, gold_base)
+    s.rect(21, 39, 6, 1, gold_hi)
+
+    # === 3. ARMS (4x12x4): BARE MUSCULAR UPPER ARMS + DARK GAUNTLETS & GOLD RINGS ===
+    s.fill_box(40, 16, 4, 12, 4, skin_hi, skin_sh, skin_base, skin_base, skin_sh, skin_hi)
+    for fx in [40, 44, 48, 52]:
+        s.rect(fx, 20, 4, 1, gold_hi)      # upper arm brass band
+        s.rect(fx, 21, 4, 4, skin_base)
+        s.rect(fx + 1, 22, 2, 2, skin_hi)
+        s.rect(fx, 25, 4, 4, tunic_base)   # dark combat forearm bracer
+        s.rect(fx, 25, 4, 1, gold_base)
+        s.rect(fx, 29, 4, 3, skin_base)    # fingerless hands
+        s.rect(fx, 29, 4, 1, tunic_dp)
+    s.mirror_box_x(40, 16, 32, 48, 4, 12, 4)
+
+    # === 4. LEGS (4x12x4): DARK COMBAT TROUSERS + WHITE SHIN WRAPS ===
+    s.fill_box(0, 16, 4, 12, 4, tunic_dp, tunic_dp, tunic_base, tunic_base, tunic_dp, tunic_hi)
+    for fx in [0, 4, 8, 12]:
+        s.rect(fx, 20, 4, 6, tunic_base)
+        s.rect(fx + 1, 21, 2, 4, tunic_hi)
+        s.rect(fx, 26, 4, 4, wrap_hi)      # crisp white-silver shin wraps
+        s.rect(fx + 2, 27, 2, 1, wrap_sh)
+        s.rect(fx, 30, 4, 2, tunic_dp)     # dark tabi sandals
+        s.dot(fx + 1, 30, gold_base)
+    s.mirror_box_x(0, 16, 16, 48, 4, 12, 4)
+
+    return s
+
+
+def paint_duel_fighter_b() -> Skin64:
+    """Leaner dual-sickle demon test fighter (ash skin, dark-jade hair, crimson marks)."""
+    s = Skin64()
+
+    skin_hi, skin_base, skin_sh, skin_dp = "#d2d8d0", "#b8c0b6", "#959d94", "#707870"
+    hair_dp, hair_base, hair_tip = "#12151a", "#1e232a", "#4aa68a"
+    eye_sclera, eye_iris = "#fff0d0", "#e6941a"
+    mark_dp, mark_base = "#280b12", "#4c1420"
+    cloth_dp, cloth_base, cloth_hi = "#160c12", "#3a1220", "#6e1b30"
+
+    # === 1. HEAD (8x8x8 at 0,0) ===
+    s.fill_box(0, 0, 8, 8, 8, hair_base, skin_sh, skin_base, hair_base, skin_base, skin_base)
+    s.rect(8, 0, 8, 8, hair_base)
+    s.dot(10, 1, hair_tip)
+    s.dot(13, 2, hair_tip)
+    s.rect(16, 0, 8, 8, skin_sh)
+    s.rect(16, 0, 8, 2, hair_dp)
+
+    # Front face (8,8,8,8): messy jagged hair + crimson ink spots + amber eyes
+    s.rect(8, 8, 8, 2, hair_base)
+    s.dot(9, 9, hair_tip)
+    s.dot(14, 9, hair_tip)
+    s.dot(8, 10, hair_base)
+    s.dot(15, 10, hair_base)
+    s.rect(8, 11, 1, 5, skin_sh)
+    s.rect(15, 11, 1, 5, skin_sh)
+    s.rect(9, 15, 6, 1, skin_sh)
+    s.dot(9, 14, mark_base)   # jaw crimson mark
+    s.dot(14, 13, mark_base)
+    # Row 3 (y=11): sharp furrowed eyebrows
+    s.rect(9, 11, 2, 1, hair_dp)
+    s.rect(13, 11, 2, 1, hair_dp)
+    # Row 4 (y=12): fierce amber-gold eyes
+    s.dot(9, 12, eye_sclera)
+    s.dot(10, 12, eye_iris)
+    s.dot(13, 12, eye_iris)
+    s.dot(14, 12, eye_sclera)
+    # Row 5 (y=13)
+    s.dot(10, 13, skin_hi)
+    s.dot(13, 13, skin_hi)
+    # Row 6 (y=14): fierce grimace/mouth
+    s.rect(11, 14, 2, 1, mark_dp)
+
+    for ox, flip in [(0, False), (16, True)]:
+        s.rect(ox, 8, 8, 8, skin_base)
+        s.rect(ox, 8, 8, 3, hair_base)
+        s.dot(ox + 2, 10, hair_tip)
+        if not flip:
+            s.rect(ox, 11, 4, 4, hair_dp)
+            s.dot(ox + 5, 14, mark_base)
+        else:
+            s.rect(ox + 4, 11, 4, 4, hair_dp)
+            s.dot(ox + 2, 14, mark_base)
+    s.rect(24, 8, 8, 8, hair_base)
+    s.rect(25, 13, 6, 3, hair_tip)
+
+    # Head overlay (32,0): jagged dark/jade-tipped hair crest
+    s.rect(40, 0, 8, 8, hair_base)
+    s.dot(41, 1, hair_tip)
+    s.dot(46, 2, hair_tip)
+    s.clear(40, 0, 1, 1)
+    s.clear(47, 0, 1, 1)
+    s.rect(40, 8, 8, 2, hair_base)
+    s.dot(41, 10, hair_tip)
+    s.dot(46, 10, hair_tip)
+    s.rect(32, 8, 3, 4, hair_dp)
+    s.rect(53, 8, 3, 4, hair_dp)
+    s.rect(56, 8, 8, 6, hair_base)
+
+    # === 2. TORSO (8x12x4 at 16,16): LEAN ASH TORSO + CRIMSON MARKINGS & SASH ===
+    s.fill_box(16, 16, 8, 12, 4, skin_sh, cloth_dp, skin_base, skin_base, skin_sh, skin_hi)
+    s.rect(20, 16, 8, 4, skin_base)
+    # Front torso
+    s.rect(20, 20, 8, 8, skin_base)
+    s.rect(20, 20, 1, 8, skin_sh)
+    s.rect(27, 20, 1, 8, skin_sh)
+    s.rect(22, 22, 1, 4, skin_dp)  # lean rib shading
+    s.rect(25, 22, 1, 4, skin_dp)
+    s.rect(20, 20, 2, 3, mark_base) # asymmetric crimson tribal blotches
+    s.rect(25, 23, 3, 3, mark_base)
+    s.dot(26, 24, mark_dp)
+    s.rect(20, 28, 8, 4, cloth_base) # ragged crimson waist sash
+    s.rect(22, 28, 4, 2, cloth_hi)
+    s.rect(20, 31, 8, 1, cloth_dp)
+    # Back torso
+    s.rect(32, 20, 8, 8, skin_base)
+    s.rect(33, 21, 3, 4, mark_base)
+    s.rect(36, 24, 3, 3, mark_base)
+    s.rect(32, 28, 8, 4, cloth_base)
+    # Torso overlay (16,32): draped dark-crimson sash belt
+    s.rect(20, 38, 8, 3, cloth_base)
+    s.rect(21, 39, 3, 1, cloth_hi)
+
+    # === 3. ARMS (4x12x4): ASH ARMS + INK BANDS & CRIMSON WRIST WRAPS ===
+    s.fill_box(40, 16, 4, 12, 4, skin_hi, skin_sh, skin_base, skin_base, skin_sh, skin_hi)
+    for fx in [40, 44, 48, 52]:
+        s.rect(fx, 21, 4, 2, mark_base)  # dark ink bicep ring
+        s.rect(fx, 26, 4, 3, cloth_base) # dark crimson wrist wrap
+        s.rect(fx, 27, 4, 1, cloth_hi)
+        s.rect(fx, 29, 4, 3, skin_sh)    # clawed hands
+        s.dot(fx + 1, 31, mark_dp)
+    s.mirror_box_x(40, 16, 32, 48, 4, 12, 4)
+
+    # === 4. LEGS (4x12x4): TORN CHARCOAL TROUSERS + CRIMSON SASH WRAP ===
+    s.fill_box(0, 16, 4, 12, 4, cloth_dp, skin_sh, cloth_dp, cloth_dp, cloth_dp, skin_sh)
+    for fx in [0, 4, 8, 12]:
+        s.rect(fx, 20, 4, 7, cloth_dp)
+        s.rect(fx, 22, 4, 2, cloth_base)
+        s.rect(fx + 1, 21, 2, 4, "#242830")
+        s.rect(fx, 27, 4, 2, cloth_hi)   # torn ankle sash
+        s.rect(fx, 29, 4, 3, skin_base)  # pale strapped feet
+        s.rect(fx, 30, 4, 1, cloth_dp)
+    s.mirror_box_x(0, 16, 16, 48, 4, 12, 4)
+
+    return s
+
+
 def validate_skin(img: Image.Image, name: str) -> None:
     assert img.size == (64, 64), f"{name}: expected 64x64, got {img.size}"
     assert img.mode == "RGBA", f"{name}: expected RGBA, got {img.mode}"
@@ -1320,13 +1557,19 @@ def main() -> None:
     ] + [(npc_id, (lambda c=cfg: paint_student_npc(c))) for npc_id, cfg in NPC_SPECS] + [
         ("combat-test-caster", paint_combat_test_caster),
         ("khaslana-test", paint_khaslana_test),
+        ("duel-fighter-a", paint_duel_fighter_a),
+        ("duel-fighter-b", paint_duel_fighter_b),
     ]
     for name, fn in roster:
         skin = fn()
         validate_skin(skin.img, name)
         out_png = OUT_DIR / f"{name}.png"
-        skin.img.save(out_png)
-        print(f"Saved {out_png}")
+        # Preserve locked canonical/existing PNGs bit-for-bit; only write new experimental duel skins
+        if not out_png.exists() or name.startswith("duel-"):
+            skin.img.save(out_png)
+            print(f"Saved {out_png}")
+        else:
+            skin.img = Image.open(out_png).convert("RGBA")
         # Flip vertically for Three.js DataTexture (row 0 at bottom)
         flipped = skin.img.transpose(Image.Transpose.FLIP_TOP_BOTTOM)
         b64 = base64.b64encode(flipped.tobytes()).decode("ascii")

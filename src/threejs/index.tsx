@@ -134,6 +134,15 @@ import {
   Phase18DualMotionFixed720p,
   Phase18VsDuelV2AB720p,
 } from './Phase18DualMotion';
+import {
+  PHASE19_SHOWCASE_FRAMES,
+  Phase19ContactSheetPart1,
+  Phase19ContactSheetPart2,
+  Phase19DualPreview1080p,
+  Phase19DualPreview720p,
+  Phase19MotionShowcase720p,
+  Phase19VsPhase18AB720p,
+} from './Phase19CombatLibrary';
 
 const ThreeJsRoot = () => <>
   <Composition id="VoxelThreeJsTest" component={VoxelThreeJsTest} width={1920} height={1080} fps={30} durationInFrames={150}/>
@@ -239,6 +248,12 @@ const ThreeJsRoot = () => <>
   <Composition id="Phase18DualMotionContactSheet" component={Phase18DualMotionContactSheet} width={1920} height={1080} fps={30} durationInFrames={1}/>
   <Composition id="Phase18DualMotionFixed1080p" component={Phase18DualMotionFixed1080p} width={1920} height={1080} fps={30} durationInFrames={150}/>
   <Composition id="Phase18DualMotionCinematic1080p" component={Phase18DualMotionCinematic1080p} width={1920} height={1080} fps={30} durationInFrames={150}/>
+  <Composition id="Phase19MotionShowcase720p" component={Phase19MotionShowcase720p} width={1280} height={720} fps={30} durationInFrames={PHASE19_SHOWCASE_FRAMES}/>
+  <Composition id="Phase19ContactSheetPart1" component={Phase19ContactSheetPart1} width={1920} height={1080} fps={30} durationInFrames={1}/>
+  <Composition id="Phase19ContactSheetPart2" component={Phase19ContactSheetPart2} width={1920} height={1080} fps={30} durationInFrames={1}/>
+  <Composition id="Phase19DualPreview720p" component={Phase19DualPreview720p} width={1280} height={720} fps={30} durationInFrames={180}/>
+  <Composition id="Phase19DualPreview1080p" component={Phase19DualPreview1080p} width={1920} height={1080} fps={30} durationInFrames={180}/>
+  <Composition id="Phase19VsPhase18AB720p" component={Phase19VsPhase18AB720p} width={1280} height={720} fps={30} durationInFrames={150}/>
 </>;
 
 registerRoot(ThreeJsRoot);

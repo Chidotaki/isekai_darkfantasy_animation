@@ -143,6 +143,15 @@ import {
   Phase19MotionShowcase720p,
   Phase19VsPhase18AB720p,
 } from './Phase19CombatLibrary';
+import {
+  MinecraftAdvancedDualCombatV3,
+  MinecraftAdvancedDualCombatV3Cinematic720p,
+  MinecraftAdvancedDualCombatV3Fixed1080p,
+  MinecraftAdvancedDualCombatV3Fixed720p,
+  MinecraftAdvancedDualCombatV3HalfSpeed720p,
+  MinecraftAdvancedDualCombatV3PixelFx1080p,
+  Phase20VsPhase19AB720p,
+} from './Phase20AdvancedCombat';
 
 const ThreeJsRoot = () => <>
   <Composition id="VoxelThreeJsTest" component={VoxelThreeJsTest} width={1920} height={1080} fps={30} durationInFrames={150}/>
@@ -254,6 +263,13 @@ const ThreeJsRoot = () => <>
   <Composition id="Phase19DualPreview720p" component={Phase19DualPreview720p} width={1280} height={720} fps={30} durationInFrames={180}/>
   <Composition id="Phase19DualPreview1080p" component={Phase19DualPreview1080p} width={1920} height={1080} fps={30} durationInFrames={180}/>
   <Composition id="Phase19VsPhase18AB720p" component={Phase19VsPhase18AB720p} width={1280} height={720} fps={30} durationInFrames={150}/>
+  <Composition id="MinecraftAdvancedDualCombatV3Fixed720p" component={MinecraftAdvancedDualCombatV3Fixed720p} width={1280} height={720} fps={30} durationInFrames={300}/>
+  <Composition id="MinecraftAdvancedDualCombatV3Fixed1080p" component={MinecraftAdvancedDualCombatV3Fixed1080p} width={1920} height={1080} fps={30} durationInFrames={300}/>
+  <Composition id="MinecraftAdvancedDualCombatV3Cinematic720p" component={MinecraftAdvancedDualCombatV3Cinematic720p} width={1280} height={720} fps={30} durationInFrames={300}/>
+  <Composition id="MinecraftAdvancedDualCombatV3" component={MinecraftAdvancedDualCombatV3} width={1920} height={1080} fps={30} durationInFrames={300}/>
+  <Composition id="MinecraftAdvancedDualCombatV3HalfSpeed720p" component={MinecraftAdvancedDualCombatV3HalfSpeed720p} width={1280} height={720} fps={30} durationInFrames={600}/>
+  <Composition id="Phase20VsPhase19AB720p" component={Phase20VsPhase19AB720p} width={1280} height={720} fps={30} durationInFrames={180}/>
+  <Composition id="MinecraftAdvancedDualCombatV3PixelFx1080p" component={MinecraftAdvancedDualCombatV3PixelFx1080p} width={1920} height={1080} fps={30} durationInFrames={300}/>
 </>;
 
 registerRoot(ThreeJsRoot);

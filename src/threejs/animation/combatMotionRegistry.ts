@@ -2149,3 +2149,441 @@ export function getCombatMotionV2(id: CombatMotionV2Id): CombatMotionV2Entry {
   if (!found) throw new Error(`Unknown V2 combat motion ID: ${id}`);
   return found;
 }
+
+
+
+
+
+
+
+
+
+// === PHASE 20B REVISED MOTION LIBRARY V2B ADDITIONS ===
+export type CombatMotionV2BId =
+  | 'combat_dash_brake_pivot_v2b'
+  | 'dodge_duck_pass_step_v2b'
+  | 'combat_pivot_turn_180_v2b'
+  | 'aerial_jump_cleave_v2b';
+
+export type CombatMotionV2BEntry = Omit<CombatMotionV2Entry, 'id'> & {
+  readonly id: CombatMotionV2BId;
+  readonly maxKneeDeg: number;
+};
+
+export const COMBAT_MOTION_REGISTRY_V2B: readonly CombatMotionV2BEntry[] = [
+  {
+    "id": "combat_dash_brake_pivot_v2b",
+    "glbPath": "assets/voxel-models/combat-v2b/combat_dash_brake_pivot_v2b.glb",
+    "peakPreviewFrame": 26,
+    "duration": 1.2,
+    "frames": 36,
+    "rootDisp": [
+      0.053,
+      -0.07,
+      2.644
+    ],
+    "tipRangeX": [
+      -1.62,
+      0.95
+    ],
+    "tipRangeY": [
+      0.39,
+      1.48
+    ],
+    "tipMaxZ": 3.17,
+    "peakTipSpeed": 71.3,
+    "peakTipFrame": 10,
+    "tipArcSamples": [
+      [
+        -1.25,
+        1.11,
+        0.16
+      ],
+      [
+        0.95,
+        0.52,
+        2.06
+      ],
+      [
+        -1.57,
+        0.97,
+        1.47
+      ],
+      [
+        0.75,
+        0.87,
+        2.09
+      ],
+      [
+        -0.04,
+        1.48,
+        2.54
+      ]
+    ],
+    "headDrop": 0.642,
+    "minHipsY": 0.005,
+    "maxHipsY": 0.537,
+    "yawSpanDeg": 85,
+    "minSoleY": 0.002,
+    "footSlideM": 0.0539,
+    "footSinkM": 0,
+    "maxKneeDeg": 126,
+    "maxQuatJumpDeg": 58.25,
+    "footIntervals": {
+      "L": [
+        [
+          2,
+          3
+        ]
+      ],
+      "R": [
+        [
+          2,
+          3
+        ],
+        [
+          14,
+          18
+        ]
+      ]
+    },
+    "source": "Phase 20B revised: Quaternius UAL2 (Sword_Dash + Slide_Start/Exit) + UAL1 Sword_Idle",
+    "license": "CC0-1.0",
+    "authoringMethod": "Acceleration-smoothed dash brake with clamped knee flexion (<=124deg) and seated support sole",
+    "entryStance": "combat_guard",
+    "exitStance": "braked_coiled_lunge",
+    "attackActiveFrames": [
+      12,
+      26
+    ],
+    "suitableTransitions": [
+      {
+        "to": "sword_diagonal_cleave",
+        "blendFrames": 5,
+        "note": "Launch upward-diagonal cleave from grounded brake coil"
+      }
+    ],
+    "tags": [
+      "locomotion",
+      "dash",
+      "footwork",
+      "offensive"
+    ]
+  },
+  {
+    "id": "dodge_duck_pass_step_v2b",
+    "glbPath": "assets/voxel-models/combat-v2b/dodge_duck_pass_step_v2b.glb",
+    "peakPreviewFrame": 10,
+    "duration": 1.4,
+    "frames": 42,
+    "rootDisp": [
+      0.12,
+      -0.146,
+      2.8
+    ],
+    "tipRangeX": [
+      -1.25,
+      0.61
+    ],
+    "tipRangeY": [
+      0.34,
+      1.86
+    ],
+    "tipMaxZ": 3.17,
+    "peakTipSpeed": 15.24,
+    "peakTipFrame": 36,
+    "tipArcSamples": [
+      [
+        -1.25,
+        1.11,
+        0.16
+      ],
+      [
+        -0.44,
+        0.35,
+        0.7
+      ],
+      [
+        0.36,
+        0.55,
+        1.39
+      ],
+      [
+        0.61,
+        1.42,
+        2.01
+      ],
+      [
+        0.28,
+        1.86,
+        2.98
+      ]
+    ],
+    "headDrop": 0.448,
+    "minHipsY": 0.278,
+    "maxHipsY": 0.532,
+    "yawSpanDeg": 312.7,
+    "minSoleY": 0.002,
+    "footSlideM": 0.1803,
+    "footSinkM": 0,
+    "maxKneeDeg": 132.1,
+    "maxQuatJumpDeg": 50.91,
+    "footIntervals": {
+      "L": [
+        [
+          0,
+          11
+        ],
+        [
+          20,
+          24
+        ],
+        [
+          32,
+          34
+        ]
+      ],
+      "R": []
+    },
+    "source": "Phase 20B revised: Original Key-Pose Choreography (AnimStudio anatomicalLocal)",
+    "license": "Internal/Project-Original",
+    "authoringMethod": "Clamped knee flexion duck + lifted flank steps + seated pivot foot",
+    "entryStance": "combat_guard",
+    "exitStance": "turned_combat_guard",
+    "attackActiveFrames": [
+      5,
+      36
+    ],
+    "suitableTransitions": [
+      {
+        "to": "defense_high_parry",
+        "blendFrames": 5,
+        "note": "Brace upward parry upon completing 180-deg flank pass"
+      }
+    ],
+    "tags": [
+      "evasion",
+      "duck",
+      "sidestep",
+      "footwork",
+      "original"
+    ]
+  },
+  {
+    "id": "combat_pivot_turn_180_v2b",
+    "glbPath": "assets/voxel-models/combat-v2b/combat_pivot_turn_180_v2b.glb",
+    "peakPreviewFrame": 22,
+    "duration": 1.3,
+    "frames": 39,
+    "rootDisp": [
+      -0.04,
+      -0.143,
+      0.12
+    ],
+    "tipRangeX": [
+      -1.25,
+      0.28
+    ],
+    "tipRangeY": [
+      1.11,
+      1.94
+    ],
+    "tipMaxZ": 0.79,
+    "peakTipSpeed": 11.17,
+    "peakTipFrame": 4,
+    "tipArcSamples": [
+      [
+        -1.25,
+        1.11,
+        0.16
+      ],
+      [
+        -0.05,
+        1.87,
+        0.27
+      ],
+      [
+        -0.15,
+        1.91,
+        0.43
+      ],
+      [
+        0.16,
+        1.94,
+        0.34
+      ],
+      [
+        0.28,
+        1.9,
+        0
+      ]
+    ],
+    "headDrop": 0.15,
+    "minHipsY": 0.373,
+    "maxHipsY": 0.532,
+    "yawSpanDeg": 179.1,
+    "minSoleY": 0.002,
+    "footSlideM": 0.032,
+    "footSinkM": 0,
+    "maxKneeDeg": 125.4,
+    "maxQuatJumpDeg": 13.57,
+    "footIntervals": {
+      "L": [
+        [
+          0,
+          11
+        ]
+      ],
+      "R": [
+        [
+          0,
+          1
+        ],
+        [
+          22,
+          27
+        ],
+        [
+          32,
+          34
+        ],
+        [
+          38,
+          39
+        ]
+      ]
+    },
+    "source": "Phase 20B revised: Original Key-Pose Choreography (AnimStudio 2-step pivot footwork)",
+    "license": "Internal/Project-Original",
+    "authoringMethod": "Seated support pivot foot with lifted alternating R/L steps",
+    "entryStance": "combat_guard",
+    "exitStance": "turned_combat_guard",
+    "attackActiveFrames": [
+      6,
+      34
+    ],
+    "suitableTransitions": [
+      {
+        "to": "aerial_jump_cleave_v2b",
+        "blendFrames": 6,
+        "note": "Compress straight into ballistic aerial jump takeoff"
+      }
+    ],
+    "tags": [
+      "locomotion",
+      "footwork",
+      "pivot",
+      "original"
+    ]
+  },
+  {
+    "id": "aerial_jump_cleave_v2b",
+    "glbPath": "assets/voxel-models/combat-v2b/aerial_jump_cleave_v2b.glb",
+    "peakPreviewFrame": 28,
+    "duration": 1.8,
+    "frames": 54,
+    "rootDisp": [
+      -0.003,
+      0.008,
+      2.029
+    ],
+    "tipRangeX": [
+      -1.25,
+      0
+    ],
+    "tipRangeY": [
+      -0.22,
+      3.75
+    ],
+    "tipMaxZ": 3.26,
+    "peakTipSpeed": 26,
+    "peakTipFrame": 4,
+    "tipArcSamples": [
+      [
+        -1.25,
+        1.11,
+        0.16
+      ],
+      [
+        -0.48,
+        1.3,
+        1.71
+      ],
+      [
+        -0.6,
+        3.58,
+        1.88
+      ],
+      [
+        -0.01,
+        0.06,
+        3.02
+      ],
+      [
+        -1.22,
+        1.13,
+        2.21
+      ]
+    ],
+    "headDrop": 0.545,
+    "minHipsY": 0.253,
+    "maxHipsY": 1.961,
+    "yawSpanDeg": 44.4,
+    "minSoleY": 0.002,
+    "footSlideM": 0.0337,
+    "footSinkM": 0,
+    "maxKneeDeg": 133,
+    "maxQuatJumpDeg": 62.49,
+    "footIntervals": {
+      "L": [
+        [
+          0,
+          1
+        ],
+        [
+          51,
+          54
+        ]
+      ],
+      "R": [
+        [
+          0,
+          1
+        ],
+        [
+          51,
+          54
+        ]
+      ]
+    },
+    "source": "Phase 20B revised: Quaternius UAL2 (NinjaJump_Start/Land) + KayKit (Melee_1H_Attack_Jump_Chop)",
+    "license": "CC0-1.0",
+    "authoringMethod": "Constant-horizontal ballistic leap with airborne foot unlock, parabolic apex, & seated landing squat",
+    "entryStance": "coiled_takeoff",
+    "exitStance": "compressed_landing_ready",
+    "attackActiveFrames": [
+      16,
+      35
+    ],
+    "suitableTransitions": [
+      {
+        "to": "sword_upward_slash",
+        "blendFrames": 6,
+        "note": "Explode straight up from grounded landing compression into rising cleave"
+      }
+    ],
+    "tags": [
+      "attack",
+      "aerial",
+      "jump",
+      "heavy",
+      "offensive"
+    ]
+  }
+] as const;
+
+export function getCombatMotionV2B(id: CombatMotionV2BId): CombatMotionV2BEntry {
+  const found = COMBAT_MOTION_REGISTRY_V2B.find((e) => e.id === id);
+  if (!found) throw new Error(`Unknown V2B combat motion ID: ${id}`);
+  return found;
+}

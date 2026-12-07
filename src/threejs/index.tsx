@@ -152,6 +152,13 @@ import {
   MinecraftAdvancedDualCombatV3PixelFx1080p,
   Phase20VsPhase19AB720p,
 } from './Phase20AdvancedCombat';
+import {
+  MinecraftCombatPolish20BCinematic1080p,
+  MinecraftCombatPolish20BDebug720p,
+  MinecraftCombatPolish20BFixed1080p,
+  MinecraftCombatPolish20BHalfSpeed720p,
+  Phase20BVsPhase20AAB720p,
+} from './Phase20BCombatPolish';
 
 const ThreeJsRoot = () => <>
   <Composition id="VoxelThreeJsTest" component={VoxelThreeJsTest} width={1920} height={1080} fps={30} durationInFrames={150}/>
@@ -270,6 +277,11 @@ const ThreeJsRoot = () => <>
   <Composition id="MinecraftAdvancedDualCombatV3HalfSpeed720p" component={MinecraftAdvancedDualCombatV3HalfSpeed720p} width={1280} height={720} fps={30} durationInFrames={600}/>
   <Composition id="Phase20VsPhase19AB720p" component={Phase20VsPhase19AB720p} width={1280} height={720} fps={30} durationInFrames={180}/>
   <Composition id="MinecraftAdvancedDualCombatV3PixelFx1080p" component={MinecraftAdvancedDualCombatV3PixelFx1080p} width={1920} height={1080} fps={30} durationInFrames={300}/>
+  <Composition id="MinecraftCombatPolish20BFixed1080p" component={MinecraftCombatPolish20BFixed1080p} width={1920} height={1080} fps={30} durationInFrames={300}/>
+  <Composition id="MinecraftCombatPolish20BCinematic1080p" component={MinecraftCombatPolish20BCinematic1080p} width={1920} height={1080} fps={30} durationInFrames={300}/>
+  <Composition id="MinecraftCombatPolish20BHalfSpeed720p" component={MinecraftCombatPolish20BHalfSpeed720p} width={1280} height={720} fps={30} durationInFrames={600}/>
+  <Composition id="MinecraftCombatPolish20BDebug720p" component={MinecraftCombatPolish20BDebug720p} width={1280} height={720} fps={30} durationInFrames={300}/>
+  <Composition id="Phase20BVsPhase20AAB720p" component={Phase20BVsPhase20AAB720p} width={1280} height={720} fps={30} durationInFrames={300}/>
 </>;
 
 registerRoot(ThreeJsRoot);

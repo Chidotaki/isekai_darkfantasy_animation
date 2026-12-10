@@ -1,0 +1,37 @@
+{
+  "test": "voxel-cinematic-test-01",
+  "version": "0.1.0-source-only",
+  "status": "blocked-before-3d-render",
+  "pipelineDependency": {"pullRequest": 8, "merged": true},
+  "missingDependency": "Blender 4.2+ or another suitable local 3D application; none found in checked installation locations or PATH; bpy unavailable",
+  "sourceAssets": [
+    "models/asakura-yuu.bbmodel",
+    "models/male-classmate.bbmodel",
+    "models/school-bus-interior.bbmodel",
+    "textures/school-morning-atlas.png",
+    "blocking.py",
+    "build_scene.py",
+    "render_project.py",
+    "render-local.ps1"
+  ],
+  "sourceValidation": "JSON hierarchy, positive cuboid bounds, UV and embedded texture references, animation targets, 450-frame leg reach and Python syntax checked",
+  "editorImportValidated": false,
+  "blenderExecutionValidated": false,
+  "visualQualityGatePassed": false,
+  "actualMedia": [],
+  "measuredFrameCounts": null,
+  "plannedOutputs": [
+    {"filename": "s001-sh001-v001.mp4", "expectedFrames": 120, "sourceStartFrame": 0},
+    {"filename": "s001-sh002-v001.mp4", "expectedFrames": 150, "sourceStartFrame": 120},
+    {"filename": "s001-sh003-v001.mp4", "expectedFrames": 180, "sourceStartFrame": 270},
+    {"filename": "voxel-cinematic-test-01.mp4", "expectedFrames": 450, "sourceStartFrame": 0}
+  ],
+  "previewImages": [],
+  "notes": [
+    "Windows filesystem and installed Python executable access confirmed; no Blender installation found in checked locations. Launcher supports an explicit custom executable path.",
+    "Planned counts are not measurements. No MP4, rendered PNG or .blend has been produced.",
+    "Follow the supplied silent feasibility-test brief; private manuscript was not available in the repository.",
+    "Test-local shot IDs do not revise the canonical chapter1-plan.json descriptions.",
+    "School-uniform colors follow existing student-m01 artwork; Yuu hair/face follow the supplied brief and existing Yuu reference, without its fantasy outfit."
+  ]
+}

@@ -1,0 +1,151 @@
+"""Trusted local code only. No asset scripts, paths, add-ons, UI or save operations."""
+import collections
+from pathlib import Path
+import hashlib
+import json
+import sys
+import math
+out,name,mode,expected=sys.argv[sys.argv.index('--')+1:]
+out=Path(out)
+src=Path.cwd()/'input.blend'
+if hashlib.sha256(src.read_bytes()).hexdigest()!=expected:
+    raise ValueError('Input does not match static inspection')
+
+import bpy
+if bpy.app.version[:3]!=(4,5,18) or not bpy.app.background:
+    raise RuntimeError('Wrong Blender runtime')
+
+prefs=bpy.context.preferences
+prefs.filepaths.use_scripts_auto_execute=False
+# --offline-mode locks the preference. Verify effective state below.
+if prefs.filepaths.use_scripts_auto_execute or bpy.app.online_access or len(prefs.autoexec_paths):
+    raise RuntimeError('Unsafe preferences')
+print('Factory background, autoexec off, online off, no trust exceptions',flush=True)
+bpy.ops.wm.open_mainfile(filepath=str(src),load_ui=False,use_scripts=False)
+if bpy.context.preferences.filepaths.use_scripts_auto_execute or bpy.app.online_access:
+    raise RuntimeError('Unsafe load')
+if bpy.data.libraries or any(t.use_module for t in bpy.data.texts):
+    raise RuntimeError('Unexpected library or registered script')
+if 'MCPREP_PT_wold' in dir(bpy.types):
+    raise RuntimeError('Unexpected panel registered')
+
+def curves(action):
+    return [f for layer in action.layers for strip in layer.strips
+            for bag in strip.channelbags for f in bag.fcurves]
+
+def describe_action(a):
+    fc=curves(a)
+    return dict(name=a.name,range=list(a.frame_range),asset=bool(a.asset_data),
+                curves=len(fc),muted=sum(f.mute for f in fc),
+                keys=sum(len(f.keyframe_points) for f in fc),slots=[s.identifier for s in a.slots])
+
+def describe_rig(o):
+    ad=o.animation_data
+    return dict(name=o.name,bones=len(o.pose.bones),deform=sum(b.use_deform for b in o.data.bones),
+                constraints=dict(collections.Counter(c.type for b in o.pose.bones for c in b.constraints)),
+                active=ad.action.name if ad and ad.action else None,
+                nla=[(t.name,n.action and n.action.name,n.frame_start,n.frame_end,n.repeat)
+                     for t in ad.nla_tracks for n in t.strips] if ad else [],
+                hierarchy={b.name:b.parent and b.parent.name for b in o.data.bones})
+
+def write(tag,value):
+    with Path(tag+'.json').open('x',encoding='utf-8') as f:
+        json.dump(value,f,ensure_ascii=True,allow_nan=False,separators=(',',':'))
+
+scene=bpy.context.scene
+info=dict(asset=name,sha256=expected,version=bpy.app.version_string,background=bpy.app.background,
+          online=bpy.app.online_access,autoexec=bpy.context.preferences.filepaths.use_scripts_auto_execute,
+          autoexecFail=bpy.app.autoexec_fail,texts=[(t.name,t.use_module) for t in bpy.data.texts],
+          libraries=len(bpy.data.libraries),fps=scene.render.fps/scene.render.fps_base,
+          scenes=[(s.name,s.frame_start,s.frame_end) for s in bpy.data.scenes],
+          actions=[describe_action(a) for a in bpy.data.actions],
+          rigs=[describe_rig(o) for o in bpy.data.objects if o.type=='ARMATURE'],
+          props=[(o.name,o.type,o.parent and o.parent.name,o.parent_bone) for o in bpy.data.objects
+                 if any(token in o.name.lower() for token in ('sword','weapon','item','prop','blade'))])
+info['marked']=[(o.name,o.bl_rna.identifier) for group in (bpy.data.collections,bpy.data.objects,bpy.data.actions,bpy.data.scenes) for o in group if o.asset_data]
+info['linkage']={o.name:[c.name for c in o.users_collection] for o in bpy.data.objects if o.type=='ARMATURE'}
+info['sceneRigs']=[o.name for o in scene.objects if o.type=='ARMATURE']
+info['layers']=[(c.name,c.hide_viewport,c.hide_render) for c in bpy.data.collections]
+write('inventory',info)
+if mode=='sample':
+    if name!='wood' or info['autoexecFail']:
+        raise RuntimeError('Unauthorized sample')
+    clips={'M03':'Walk cycle 2 (L)','M04':'Run cycle 1 (L)','M14':'Sword swing horizontal (L)'}
+    roles=['Root','Pelvis','Hip','Torso','Head']+[b+'.'+side for side in 'RL' for b in
+            ('Top Leg','Bottom Leg','Fancy Feet','Top Arm','Bottom Arm','Hand')]
+    def vec(v):
+        return [round(x,6) for x in v]
+    for key,label in clips.items():
+        c=bpy.data.collections[label]
+        rig=bpy.data.objects[label]
+        if not c.asset_data or rig.name not in c.all_objects:
+            raise ValueError(label)
+        from mathutils import Matrix
+        from array import array
+        def show(layer):
+            if layer.collection==c or any(show(child) for child in layer.children):
+                layer.exclude=False
+                layer.hide_viewport=False
+                return True
+            return False
+        if not show(bpy.context.view_layer.layer_collection):
+            raise RuntimeError('Missing collection')
+        parts=['head','torso','arm.r','arm.l','leg.r','leg.l','face']
+        meshes=[next(o for o in c.all_objects if o.name.startswith('BPS v4 - mesh '+part+'.0')) for part in parts]
+        if key=='M14':
+            prop=c.all_objects['sword reference.007']
+            assert prop.parent==rig and prop.parent_bone=='Hand.R' and len(prop.constraints)==0
+            ad=prop.animation_data
+            if ad:
+                print('PROPINFO', [f.data_path for f in ad.drivers],len(ad.nla_tracks),flush=True)
+                assert not ad.action and not len(ad.nla_tracks) and all(f.data_path.startswith('hide_') for f in ad.drivers)
+            meshes.append(prop)
+        for o in [rig]+meshes:
+            o.hide_set(False)
+        bpy.context.view_layer.update()
+        graph=bpy.context.evaluated_depsgraph_get()
+        assert all(o.visible_get() for o in [rig]+meshes)
+        B=Matrix(((1,0,0),(0,0,1),(0,-1,0)))
+        def quat(m):
+            q=m.to_quaternion().normalized()
+            return vec((q.x,q.y,q.z,q.w))
+        def rotation(m):
+            return m.to_quaternion().to_matrix()
+        scale=.624/(B@(rig.matrix_world@rig.data.bones['Pelvis'].head_local)).y
+        def pos(p):
+            return vec((B@p)*scale)
+        rest={b:rotation(rig.matrix_world@rig.data.bones[b].matrix_local) for b in roles}
+        a=rig.animation_data.action
+        start,end=map(int,a.frame_range)
+        assert start==0 and end==dict(M03=29,M04=20,M14=44)[key] and info['fps']==30
+        rows=[]
+        topology=[]
+        with Path(key+'.bin').open('xb') as stream:
+            for i in range(end*2+1):
+                scene.frame_set(i//2,subframe=(i%2)*.5)
+                obj=rig.evaluated_get(graph)
+                m=obj.matrix_world
+                row=dict(frame=i/2,joints={})
+                for b in roles:
+                    bone=obj.pose.bones[b]
+                    delta=B@rotation(m@bone.matrix)@rest[b].transposed()@B.transposed()
+                    row['joints'][b]=[pos(m@bone.head),quat(delta),pos(m@bone.tail)]
+                for j,o in enumerate(meshes):
+                    evaluated=o.evaluated_get(graph)
+                    g=evaluated.data
+                    mw=evaluated.matrix_world
+                    verts=[pos(mw@v.co) for v in g.vertices]
+                    if i==0:
+                        g.calc_loop_triangles()
+                        topology.append([len(verts),[k for tri in g.loop_triangles for k in tri.vertices]])
+                    assert len(verts)==topology[j][0]
+                    array('f',(x for v in verts for x in v)).tofile(stream)
+                    if j>=4 and j<=5:
+                        row.setdefault('floor',[]).append(min(v[1] for v in verts))
+                    if j==7:
+                        row['prop']=[pos(mw.translation),quat(B@rotation(mw))]
+                        if i==0:
+                            row['bounds']=[vec(p) for p in o.bound_box]
+                            row['size']=vec(mw.to_scale()*scale)
+                rows.append(row)
+        write(key,dict(scale=scale,rows=rows,topology=topology))

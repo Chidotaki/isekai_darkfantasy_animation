@@ -1,0 +1,831 @@
+{
+ "frames": [
+  {
+   "filename": "phainon-sky-portal-v3 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 240,
+    "h": 240
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 240,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 240,
+    "h": 240
+   },
+   "duration": 67
+  },
+  {
+   "filename": "phainon-sky-portal-v3 1",
+   "frame": {
+    "x": 240,
+    "y": 0,
+    "w": 240,
+    "h": 240
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 240,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 240,
+    "h": 240
+   },
+   "duration": 67
+  },
+  {
+   "filename": "phainon-sky-portal-v3 2",
+   "frame": {
+    "x": 480,
+    "y": 0,
+    "w": 240,
+    "h": 240
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 240,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 240,
+    "h": 240
+   },
+   "duration": 67
+  },
+  {
+   "filename": "phainon-sky-portal-v3 3",
+   "frame": {
+    "x": 720,
+    "y": 0,
+    "w": 240,
+    "h": 240
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 240,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 240,
+    "h": 240
+   },
+   "duration": 67
+  },
+  {
+   "filename": "phainon-sky-portal-v3 4",
+   "frame": {
+    "x": 960,
+    "y": 0,
+    "w": 240,
+    "h": 240
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 240,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 240,
+    "h": 240
+   },
+   "duration": 67
+  },
+  {
+   "filename": "phainon-sky-portal-v3 5",
+   "frame": {
+    "x": 1200,
+    "y": 0,
+    "w": 240,
+    "h": 240
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 240,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 240,
+    "h": 240
+   },
+   "duration": 67
+  },
+  {
+   "filename": "phainon-sky-portal-v3 6",
+   "frame": {
+    "x": 0,
+    "y": 240,
+    "w": 240,
+    "h": 240
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 240,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 240,
+    "h": 240
+   },
+   "duration": 67
+  },
+  {
+   "filename": "phainon-sky-portal-v3 7",
+   "frame": {
+    "x": 240,
+    "y": 240,
+    "w": 240,
+    "h": 240
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 240,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 240,
+    "h": 240
+   },
+   "duration": 67
+  },
+  {
+   "filename": "phainon-sky-portal-v3 8",
+   "frame": {
+    "x": 480,
+    "y": 240,
+    "w": 240,
+    "h": 240
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 240,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 240,
+    "h": 240
+   },
+   "duration": 67
+  },
+  {
+   "filename": "phainon-sky-portal-v3 9",
+   "frame": {
+    "x": 720,
+    "y": 240,
+    "w": 240,
+    "h": 240
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 240,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 240,
+    "h": 240
+   },
+   "duration": 67
+  },
+  {
+   "filename": "phainon-sky-portal-v3 10",
+   "frame": {
+    "x": 960,
+    "y": 240,
+    "w": 240,
+    "h": 240
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 240,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 240,
+    "h": 240
+   },
+   "duration": 67
+  },
+  {
+   "filename": "phainon-sky-portal-v3 11",
+   "frame": {
+    "x": 1200,
+    "y": 240,
+    "w": 240,
+    "h": 240
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 240,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 240,
+    "h": 240
+   },
+   "duration": 67
+  },
+  {
+   "filename": "phainon-sky-portal-v3 12",
+   "frame": {
+    "x": 0,
+    "y": 480,
+    "w": 240,
+    "h": 240
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 240,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 240,
+    "h": 240
+   },
+   "duration": 67
+  },
+  {
+   "filename": "phainon-sky-portal-v3 13",
+   "frame": {
+    "x": 240,
+    "y": 480,
+    "w": 240,
+    "h": 240
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 240,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 240,
+    "h": 240
+   },
+   "duration": 67
+  },
+  {
+   "filename": "phainon-sky-portal-v3 14",
+   "frame": {
+    "x": 480,
+    "y": 480,
+    "w": 240,
+    "h": 240
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 240,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 240,
+    "h": 240
+   },
+   "duration": 67
+  },
+  {
+   "filename": "phainon-sky-portal-v3 15",
+   "frame": {
+    "x": 720,
+    "y": 480,
+    "w": 240,
+    "h": 240
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 240,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 240,
+    "h": 240
+   },
+   "duration": 67
+  },
+  {
+   "filename": "phainon-sky-portal-v3 16",
+   "frame": {
+    "x": 960,
+    "y": 480,
+    "w": 240,
+    "h": 240
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 240,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 240,
+    "h": 240
+   },
+   "duration": 67
+  },
+  {
+   "filename": "phainon-sky-portal-v3 17",
+   "frame": {
+    "x": 1200,
+    "y": 480,
+    "w": 240,
+    "h": 240
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 240,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 240,
+    "h": 240
+   },
+   "duration": 67
+  },
+  {
+   "filename": "phainon-sky-portal-v3 18",
+   "frame": {
+    "x": 0,
+    "y": 720,
+    "w": 240,
+    "h": 240
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 240,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 240,
+    "h": 240
+   },
+   "duration": 67
+  },
+  {
+   "filename": "phainon-sky-portal-v3 19",
+   "frame": {
+    "x": 240,
+    "y": 720,
+    "w": 240,
+    "h": 240
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 240,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 240,
+    "h": 240
+   },
+   "duration": 67
+  },
+  {
+   "filename": "phainon-sky-portal-v3 20",
+   "frame": {
+    "x": 480,
+    "y": 720,
+    "w": 240,
+    "h": 240
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 240,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 240,
+    "h": 240
+   },
+   "duration": 67
+  },
+  {
+   "filename": "phainon-sky-portal-v3 21",
+   "frame": {
+    "x": 720,
+    "y": 720,
+    "w": 240,
+    "h": 240
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 240,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 240,
+    "h": 240
+   },
+   "duration": 67
+  },
+  {
+   "filename": "phainon-sky-portal-v3 22",
+   "frame": {
+    "x": 960,
+    "y": 720,
+    "w": 240,
+    "h": 240
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 240,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 240,
+    "h": 240
+   },
+   "duration": 67
+  },
+  {
+   "filename": "phainon-sky-portal-v3 23",
+   "frame": {
+    "x": 1200,
+    "y": 720,
+    "w": 240,
+    "h": 240
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 240,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 240,
+    "h": 240
+   },
+   "duration": 67
+  },
+  {
+   "filename": "phainon-sky-portal-v3 24",
+   "frame": {
+    "x": 0,
+    "y": 960,
+    "w": 240,
+    "h": 240
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 240,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 240,
+    "h": 240
+   },
+   "duration": 67
+  },
+  {
+   "filename": "phainon-sky-portal-v3 25",
+   "frame": {
+    "x": 240,
+    "y": 960,
+    "w": 240,
+    "h": 240
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 240,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 240,
+    "h": 240
+   },
+   "duration": 67
+  },
+  {
+   "filename": "phainon-sky-portal-v3 26",
+   "frame": {
+    "x": 480,
+    "y": 960,
+    "w": 240,
+    "h": 240
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 240,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 240,
+    "h": 240
+   },
+   "duration": 67
+  },
+  {
+   "filename": "phainon-sky-portal-v3 27",
+   "frame": {
+    "x": 720,
+    "y": 960,
+    "w": 240,
+    "h": 240
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 240,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 240,
+    "h": 240
+   },
+   "duration": 67
+  },
+  {
+   "filename": "phainon-sky-portal-v3 28",
+   "frame": {
+    "x": 960,
+    "y": 960,
+    "w": 240,
+    "h": 240
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 240,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 240,
+    "h": 240
+   },
+   "duration": 67
+  },
+  {
+   "filename": "phainon-sky-portal-v3 29",
+   "frame": {
+    "x": 1200,
+    "y": 960,
+    "w": 240,
+    "h": 240
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 240,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 240,
+    "h": 240
+   },
+   "duration": 67
+  },
+  {
+   "filename": "phainon-sky-portal-v3 30",
+   "frame": {
+    "x": 0,
+    "y": 1200,
+    "w": 240,
+    "h": 240
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 240,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 240,
+    "h": 240
+   },
+   "duration": 67
+  },
+  {
+   "filename": "phainon-sky-portal-v3 31",
+   "frame": {
+    "x": 240,
+    "y": 1200,
+    "w": 240,
+    "h": 240
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 240,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 240,
+    "h": 240
+   },
+   "duration": 67
+  },
+  {
+   "filename": "phainon-sky-portal-v3 32",
+   "frame": {
+    "x": 480,
+    "y": 1200,
+    "w": 240,
+    "h": 240
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 240,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 240,
+    "h": 240
+   },
+   "duration": 67
+  },
+  {
+   "filename": "phainon-sky-portal-v3 33",
+   "frame": {
+    "x": 720,
+    "y": 1200,
+    "w": 240,
+    "h": 240
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 240,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 240,
+    "h": 240
+   },
+   "duration": 67
+  },
+  {
+   "filename": "phainon-sky-portal-v3 34",
+   "frame": {
+    "x": 960,
+    "y": 1200,
+    "w": 240,
+    "h": 240
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 240,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 240,
+    "h": 240
+   },
+   "duration": 67
+  },
+  {
+   "filename": "phainon-sky-portal-v3 35",
+   "frame": {
+    "x": 1200,
+    "y": 1200,
+    "w": 240,
+    "h": 240
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 240,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 240,
+    "h": 240
+   },
+   "duration": 67
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "phainon-sky-portal-v3.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 1440,
+   "h": 1440
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "phainon-sky-portal-v3",
+    "from": 0,
+    "to": 35,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "custom/phainon-sky-portal-v3",
+   "name": "Phainon Apocalyptic Sky Portal V3",
+   "fps": 15,
+   "loop": true,
+   "frames": 36,
+   "frameSize": [
+    240,
+    240
+   ],
+   "pivot": [
+    120,
+    120
+   ],
+   "columns": 6
+  }
+ }
+}

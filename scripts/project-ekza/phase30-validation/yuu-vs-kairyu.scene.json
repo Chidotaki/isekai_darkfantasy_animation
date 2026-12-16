@@ -1,0 +1,475 @@
+{
+  "schemaVersion": "ekza-scene/v1",
+  "id": "yuu_vs_kairyu_24s",
+  "fps": 60,
+  "durationSec": 24,
+  "floorY": 0,
+  "physicsAssist": {
+    "weightTransferStrength": 0.38,
+    "overlapStrength": 0.45,
+    "artisticOverride": 0.15
+  },
+  "enableFootPlanting": true,
+  "characters": [
+    {
+      "id": "yuu",
+      "rigPreset": "asakura-yuu",
+      "startPos": [
+        0,
+        0,
+        -1.05
+      ],
+      "startYawRad": 0
+    },
+    {
+      "id": "kairyu",
+      "rigPreset": "tachibana-kairyu",
+      "startPos": [
+        0,
+        0,
+        1.05
+      ],
+      "startYawRad": 3.141592653589793
+    }
+  ],
+  "actions": [
+    {
+      "id": "yuu_0_guard",
+      "characterId": "yuu",
+      "primitive": "guard",
+      "startTime": 0,
+      "duration": 0.8
+    },
+    {
+      "id": "yuu_1_advance",
+      "characterId": "yuu",
+      "primitive": "advance",
+      "startTime": 0.8,
+      "duration": 0.9,
+      "strideM": 0.42
+    },
+    {
+      "id": "yuu_2_anticipation",
+      "characterId": "yuu",
+      "primitive": "anticipation",
+      "startTime": 1.7000000000000002,
+      "duration": 0.7
+    },
+    {
+      "id": "yuu_3_diagonalSlash",
+      "characterId": "yuu",
+      "primitive": "diagonalSlash",
+      "startTime": 2.4000000000000004,
+      "duration": 1.1,
+      "intensity": 1.05
+    },
+    {
+      "id": "yuu_4_recoil",
+      "characterId": "yuu",
+      "primitive": "recoil",
+      "startTime": 3.5000000000000004,
+      "duration": 0.7
+    },
+    {
+      "id": "yuu_5_retreat",
+      "characterId": "yuu",
+      "primitive": "retreat",
+      "startTime": 4.2,
+      "duration": 1.2,
+      "strideM": 0.34
+    },
+    {
+      "id": "yuu_6_sidestep",
+      "characterId": "yuu",
+      "primitive": "sidestep",
+      "startTime": 5.4,
+      "duration": 0.85,
+      "side": "R",
+      "strideM": 0.72
+    },
+    {
+      "id": "yuu_7_sidestep",
+      "characterId": "yuu",
+      "primitive": "sidestep",
+      "startTime": 6.25,
+      "duration": 0.85,
+      "side": "L",
+      "strideM": 0.72
+    },
+    {
+      "id": "yuu_8_block",
+      "characterId": "yuu",
+      "primitive": "block",
+      "startTime": 7.1,
+      "duration": 1.1
+    },
+    {
+      "id": "yuu_9_recovery",
+      "characterId": "yuu",
+      "primitive": "recovery",
+      "startTime": 8.2,
+      "duration": 0.8
+    },
+    {
+      "id": "yuu_10_horizontalSlash",
+      "characterId": "yuu",
+      "primitive": "horizontalSlash",
+      "startTime": 9,
+      "duration": 1.1,
+      "intensity": 1
+    },
+    {
+      "id": "yuu_11_diagonalSlash",
+      "characterId": "yuu",
+      "primitive": "diagonalSlash",
+      "startTime": 10.1,
+      "duration": 1.2,
+      "intensity": 1
+    },
+    {
+      "id": "yuu_12_verticalSlash",
+      "characterId": "yuu",
+      "primitive": "verticalSlash",
+      "startTime": 11.299999999999999,
+      "duration": 1.3,
+      "intensity": 1.05
+    },
+    {
+      "id": "yuu_13_recovery",
+      "characterId": "yuu",
+      "primitive": "recovery",
+      "startTime": 12.6,
+      "duration": 0.9
+    },
+    {
+      "id": "yuu_14_retreat",
+      "characterId": "yuu",
+      "primitive": "retreat",
+      "startTime": 13.5,
+      "duration": 0.9,
+      "strideM": 0.14
+    },
+    {
+      "id": "yuu_15_guard",
+      "characterId": "yuu",
+      "primitive": "guard",
+      "startTime": 14.4,
+      "duration": 0.9
+    },
+    {
+      "id": "yuu_16_highParry",
+      "characterId": "yuu",
+      "primitive": "highParry",
+      "startTime": 15.3,
+      "duration": 1.3
+    },
+    {
+      "id": "yuu_17_stagger",
+      "characterId": "yuu",
+      "primitive": "stagger",
+      "startTime": 16.6,
+      "duration": 0.7,
+      "intensity": 0.9
+    },
+    {
+      "id": "yuu_18_recovery",
+      "characterId": "yuu",
+      "primitive": "recovery",
+      "startTime": 17.3,
+      "duration": 0.7
+    },
+    {
+      "id": "yuu_19_advance",
+      "characterId": "yuu",
+      "primitive": "advance",
+      "startTime": 18,
+      "duration": 0.7,
+      "strideM": 0.28
+    },
+    {
+      "id": "yuu_20_weaponClash",
+      "characterId": "yuu",
+      "primitive": "weaponClash",
+      "startTime": 18.7,
+      "duration": 1.2
+    },
+    {
+      "id": "yuu_21_disengage",
+      "characterId": "yuu",
+      "primitive": "disengage",
+      "startTime": 19.9,
+      "duration": 1.6,
+      "strideM": 0.48
+    },
+    {
+      "id": "yuu_22_recovery",
+      "characterId": "yuu",
+      "primitive": "recovery",
+      "startTime": 21.5,
+      "duration": 1
+    },
+    {
+      "id": "yuu_23_guard",
+      "characterId": "yuu",
+      "primitive": "guard",
+      "startTime": 22.5,
+      "duration": 1.5
+    },
+    {
+      "id": "kairyu_24_guard",
+      "characterId": "kairyu",
+      "primitive": "guard",
+      "startTime": 0,
+      "duration": 0.9
+    },
+    {
+      "id": "kairyu_25_advance",
+      "characterId": "kairyu",
+      "primitive": "advance",
+      "startTime": 0.9,
+      "duration": 0.9,
+      "strideM": 0.42
+    },
+    {
+      "id": "kairyu_26_guard",
+      "characterId": "kairyu",
+      "primitive": "guard",
+      "startTime": 1.8,
+      "duration": 0.6
+    },
+    {
+      "id": "kairyu_27_highParry",
+      "characterId": "kairyu",
+      "primitive": "highParry",
+      "startTime": 2.4,
+      "duration": 1.1
+    },
+    {
+      "id": "kairyu_28_horizontalSlash",
+      "characterId": "kairyu",
+      "primitive": "horizontalSlash",
+      "startTime": 3.5,
+      "duration": 1
+    },
+    {
+      "id": "kairyu_29_recovery",
+      "characterId": "kairyu",
+      "primitive": "recovery",
+      "startTime": 4.5,
+      "duration": 0.9
+    },
+    {
+      "id": "kairyu_30_thrust",
+      "characterId": "kairyu",
+      "primitive": "thrust",
+      "startTime": 5.4,
+      "duration": 1.2,
+      "intensity": 0.9
+    },
+    {
+      "id": "kairyu_31_retreat",
+      "characterId": "kairyu",
+      "primitive": "retreat",
+      "startTime": 6.6000000000000005,
+      "duration": 0.5,
+      "strideM": 0.16
+    },
+    {
+      "id": "kairyu_32_diagonalSlash",
+      "characterId": "kairyu",
+      "primitive": "diagonalSlash",
+      "startTime": 7.1000000000000005,
+      "duration": 1.1,
+      "intensity": 1
+    },
+    {
+      "id": "kairyu_33_stagger",
+      "characterId": "kairyu",
+      "primitive": "stagger",
+      "startTime": 8.200000000000001,
+      "duration": 0.8,
+      "intensity": 0.9
+    },
+    {
+      "id": "kairyu_34_lowParry",
+      "characterId": "kairyu",
+      "primitive": "lowParry",
+      "startTime": 9.000000000000002,
+      "duration": 1
+    },
+    {
+      "id": "kairyu_35_dodge",
+      "characterId": "kairyu",
+      "primitive": "dodge",
+      "startTime": 10.000000000000002,
+      "duration": 1.2,
+      "side": "L",
+      "strideM": 0.4
+    },
+    {
+      "id": "kairyu_36_deflection",
+      "characterId": "kairyu",
+      "primitive": "deflection",
+      "startTime": 11.200000000000001,
+      "duration": 1.4
+    },
+    {
+      "id": "kairyu_37_retreat",
+      "characterId": "kairyu",
+      "primitive": "retreat",
+      "startTime": 12.600000000000001,
+      "duration": 0.9,
+      "strideM": 0.12
+    },
+    {
+      "id": "kairyu_38_guard",
+      "characterId": "kairyu",
+      "primitive": "guard",
+      "startTime": 13.500000000000002,
+      "duration": 1
+    },
+    {
+      "id": "kairyu_39_anticipation",
+      "characterId": "kairyu",
+      "primitive": "anticipation",
+      "startTime": 14.500000000000002,
+      "duration": 0.8
+    },
+    {
+      "id": "kairyu_40_counterattack",
+      "characterId": "kairyu",
+      "primitive": "counterattack",
+      "startTime": 15.300000000000002,
+      "duration": 1.3,
+      "intensity": 1.1
+    },
+    {
+      "id": "kairyu_41_recoil",
+      "characterId": "kairyu",
+      "primitive": "recoil",
+      "startTime": 16.6,
+      "duration": 0.7
+    },
+    {
+      "id": "kairyu_42_guard",
+      "characterId": "kairyu",
+      "primitive": "guard",
+      "startTime": 17.3,
+      "duration": 0.7
+    },
+    {
+      "id": "kairyu_43_anticipation",
+      "characterId": "kairyu",
+      "primitive": "anticipation",
+      "startTime": 18,
+      "duration": 0.7
+    },
+    {
+      "id": "kairyu_44_diagonalSlash",
+      "characterId": "kairyu",
+      "primitive": "diagonalSlash",
+      "startTime": 18.7,
+      "duration": 1.2,
+      "intensity": 1
+    },
+    {
+      "id": "kairyu_45_disengage",
+      "characterId": "kairyu",
+      "primitive": "disengage",
+      "startTime": 19.9,
+      "duration": 1.6,
+      "strideM": 0.5
+    },
+    {
+      "id": "kairyu_46_recovery",
+      "characterId": "kairyu",
+      "primitive": "recovery",
+      "startTime": 21.5,
+      "duration": 1
+    },
+    {
+      "id": "kairyu_47_guard",
+      "characterId": "kairyu",
+      "primitive": "guard",
+      "startTime": 22.5,
+      "duration": 1.5
+    }
+  ],
+  "interactions": [
+    {
+      "id": "clash_1",
+      "kind": "clash",
+      "attackerId": "yuu",
+      "defenderId": "kairyu",
+      "contactTime": 2.86,
+      "leadInSec": 0.16,
+      "holdDurationSec": 0.16,
+      "releaseSec": 0.24,
+      "targetZone": "mid",
+      "impulseStrength": 0.95
+    },
+    {
+      "id": "evasion_1",
+      "kind": "evasion",
+      "attackerId": "kairyu",
+      "defenderId": "yuu",
+      "contactTime": 6.02
+    },
+    {
+      "id": "clash_2",
+      "kind": "clash",
+      "attackerId": "kairyu",
+      "defenderId": "yuu",
+      "contactTime": 7.62,
+      "leadInSec": 0.16,
+      "holdDurationSec": 0.14,
+      "releaseSec": 0.24,
+      "targetZone": "mid",
+      "impulseStrength": 0.9
+    },
+    {
+      "id": "evasion_2",
+      "kind": "evasion",
+      "attackerId": "yuu",
+      "defenderId": "kairyu",
+      "contactTime": 10.65
+    },
+    {
+      "id": "clash_3",
+      "kind": "clash",
+      "attackerId": "yuu",
+      "defenderId": "kairyu",
+      "contactTime": 12.05,
+      "leadInSec": 0.16,
+      "holdDurationSec": 0.18,
+      "releaseSec": 0.26,
+      "targetZone": "high",
+      "impulseStrength": 1.05
+    },
+    {
+      "id": "clash_4",
+      "kind": "clash",
+      "attackerId": "kairyu",
+      "defenderId": "yuu",
+      "contactTime": 16.05,
+      "leadInSec": 0.18,
+      "holdDurationSec": 0.2,
+      "releaseSec": 0.28,
+      "targetZone": "high",
+      "impulseStrength": 1.15
+    },
+    {
+      "id": "clash_5",
+      "kind": "clash",
+      "attackerId": "yuu",
+      "defenderId": "kairyu",
+      "contactTime": 19.35,
+      "leadInSec": 0.16,
+      "holdDurationSec": 0.16,
+      "releaseSec": 0.26,
+      "targetZone": "mid",
+      "impulseStrength": 1
+    }
+  ],
+  "cameras": []
+}

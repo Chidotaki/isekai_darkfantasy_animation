@@ -80,6 +80,78 @@ import {
   FulgurantLeapStoryboardSheet,
   MinecraftDragonPreview,
 } from './FulgurantLeap1to1';
+import {
+  PhainonMeteorBlockout,
+  PhainonMotionOnly,
+  PhainonPixelGearFinal1080p,
+  PhainonPixelGearPreview,
+  PhainonPixelV1vsV2AB,
+  PhainonPixelV1vsV2Sheet,
+  PhainonStardeathCinematic,
+  PhainonStardeathSheet,
+  PhainonV3Final1080p,
+  PhainonV3Preview720p,
+  PhainonV3ReviewSheet,
+  PhainonV3vsOriginalAB,
+  PhainonWingsSwordAB,
+  PhainonWingsSwordReviewSheet,
+} from './PhainonStardeathVerdict';
+import {
+  MinecraftPixelFxComparison,
+  MinecraftPixelFxComparisonSheet,
+  PixelFxBench3D,
+  PixelFxBenchHybrid,
+  PixelFxBenchSprite,
+  PixelFxExplosionTest,
+  PixelFxMeteorTest,
+  PixelFxWaterTest,
+} from './PixelFxExperiments';
+import {
+  MinecraftTengenDuelDiagnostic720p,
+  MinecraftTengenDuelMotionOnly720p,
+  MinecraftTengenDuelReviewSheet,
+  MinecraftTengenStyleDuelTest,
+  MinecraftTengenStyleDuelTest720p,
+} from './TengenStyleDuel';
+import {
+  MinecraftTengenDuelV1vsV2AB,
+  MinecraftTengenDuelV2Diagnostic720p,
+  MinecraftTengenDuelV2Final1080p,
+  MinecraftTengenDuelV2MotionOnly720p,
+  MinecraftTengenDuelV2PixelPass720p,
+  MinecraftTengenDuelV2ReviewSheet,
+} from './TengenStyleDuelV2';
+import {
+  AnimStudioPocContactSheet,
+  AnimStudioSwordPoc1080p,
+  AnimStudioVsDuelV2AB,
+} from './AnimStudioRigPoc';
+import {
+  Phase18DualMotionCinematic1080p,
+  Phase18DualMotionCinematic720p,
+  Phase18DualMotionContactSheet,
+  Phase18DualMotionFixed1080p,
+  Phase18DualMotionFixed720p,
+  Phase18VsDuelV2AB720p,
+} from './Phase18DualMotion';
+import {
+  PHASE19_SHOWCASE_FRAMES,
+  Phase19ContactSheetPart1,
+  Phase19ContactSheetPart2,
+  Phase19DualPreview1080p,
+  Phase19DualPreview720p,
+  Phase19MotionShowcase720p,
+  Phase19VsPhase18AB720p,
+} from './Phase19CombatLibrary';
+import {
+  MinecraftAdvancedDualCombatV3,
+  MinecraftAdvancedDualCombatV3Cinematic720p,
+  MinecraftAdvancedDualCombatV3Fixed1080p,
+  MinecraftAdvancedDualCombatV3Fixed720p,
+  MinecraftAdvancedDualCombatV3HalfSpeed720p,
+  MinecraftAdvancedDualCombatV3PixelFx1080p,
+  Phase20VsPhase19AB720p,
+} from './Phase20AdvancedCombat';
 
 const ThreeJsRoot = () => <>
   <Composition id="VoxelThreeJsTest" component={VoxelThreeJsTest} width={1920} height={1080} fps={30} durationInFrames={150}/>
@@ -142,6 +214,62 @@ const ThreeJsRoot = () => <>
   <Composition id="FulgurantLeap1to1Preview720p" component={FulgurantLeap1to1} width={1280} height={720} fps={30} durationInFrames={180}/>
   <Composition id="FulgurantLeap1to1" component={FulgurantLeap1to1} width={1920} height={1080} fps={30} durationInFrames={180}/>
   <Composition id="FulgurantLeapStoryboardSheet" component={FulgurantLeapStoryboardSheet} width={1920} height={1080} fps={30} durationInFrames={1}/>
+  <Composition id="PhainonMotionOnly" component={PhainonMotionOnly} width={1280} height={720} fps={30} durationInFrames={204}/>
+  <Composition id="PhainonMeteorBlockout" component={PhainonMeteorBlockout} width={1280} height={720} fps={30} durationInFrames={204}/>
+  <Composition id="PhainonStardeath720p" component={PhainonStardeathCinematic} width={1280} height={720} fps={30} durationInFrames={204}/>
+  <Composition id="PhainonStardeath1080p" component={PhainonStardeathCinematic} width={1920} height={1080} fps={30} durationInFrames={204}/>
+  <Composition id="PhainonStardeathSheet" component={PhainonStardeathSheet} width={1920} height={1080} fps={30} durationInFrames={1}/>
+  <Composition id="PhainonPixelGearPreview" component={PhainonPixelGearPreview} width={1280} height={720} fps={30} durationInFrames={204}/>
+  <Composition id="PhainonWingsSwordAB" component={PhainonWingsSwordAB} width={1280} height={720} fps={30} durationInFrames={204}/>
+  <Composition id="PhainonWingsSwordReviewSheet" component={PhainonWingsSwordReviewSheet} width={1920} height={1080} fps={30} durationInFrames={1}/>
+  <Composition id="PhainonPixelGearFinal1080p" component={PhainonPixelGearFinal1080p} width={1920} height={1080} fps={30} durationInFrames={204}/>
+  <Composition id="PhainonPixelV1vsV2AB" component={PhainonPixelV1vsV2AB} width={1280} height={720} fps={30} durationInFrames={115}/>
+  <Composition id="PhainonPixelV1vsV2Sheet" component={PhainonPixelV1vsV2Sheet} width={1920} height={1080} fps={30} durationInFrames={1}/>
+  <Composition id="PhainonV3ReviewSheet" component={PhainonV3ReviewSheet} width={1920} height={1080} fps={30} durationInFrames={1}/>
+  <Composition id="PhainonV3Preview720p" component={PhainonV3Preview720p} width={1280} height={720} fps={30} durationInFrames={204}/>
+  <Composition id="PhainonV3vsOriginalAB" component={PhainonV3vsOriginalAB} width={1280} height={720} fps={30} durationInFrames={204}/>
+  <Composition id="PhainonV3Final1080p" component={PhainonV3Final1080p} width={1920} height={1080} fps={30} durationInFrames={204}/>
+  <Composition id="PixelFxMeteorTest" component={PixelFxMeteorTest} width={1280} height={720} fps={30} durationInFrames={150}/>
+  <Composition id="PixelFxExplosionTest" component={PixelFxExplosionTest} width={1280} height={720} fps={30} durationInFrames={150}/>
+  <Composition id="PixelFxWaterTest" component={PixelFxWaterTest} width={1280} height={720} fps={30} durationInFrames={120}/>
+  <Composition id="MinecraftPixelFxComparison" component={MinecraftPixelFxComparison} width={1280} height={720} fps={30} durationInFrames={270}/>
+  <Composition id="MinecraftPixelFxComparisonSheet" component={MinecraftPixelFxComparisonSheet} width={1920} height={1080} fps={30} durationInFrames={1}/>
+  <Composition id="PixelFxBench3D" component={PixelFxBench3D} width={1280} height={720} fps={30} durationInFrames={60}/>
+  <Composition id="PixelFxBenchSprite" component={PixelFxBenchSprite} width={1280} height={720} fps={30} durationInFrames={60}/>
+  <Composition id="PixelFxBenchHybrid" component={PixelFxBenchHybrid} width={1280} height={720} fps={30} durationInFrames={60}/>
+  <Composition id="MinecraftTengenDuelMotionOnly720p" component={MinecraftTengenDuelMotionOnly720p} width={1280} height={720} fps={30} durationInFrames={300}/>
+  <Composition id="MinecraftTengenDuelDiagnostic720p" component={MinecraftTengenDuelDiagnostic720p} width={1280} height={720} fps={30} durationInFrames={300}/>
+  <Composition id="MinecraftTengenDuelReviewSheet" component={MinecraftTengenDuelReviewSheet} width={1920} height={1080} fps={30} durationInFrames={1}/>
+  <Composition id="MinecraftTengenStyleDuelTest720p" component={MinecraftTengenStyleDuelTest720p} width={1280} height={720} fps={30} durationInFrames={300}/>
+  <Composition id="MinecraftTengenStyleDuelTest" component={MinecraftTengenStyleDuelTest} width={1920} height={1080} fps={30} durationInFrames={300}/>
+  <Composition id="MinecraftTengenDuelV2MotionOnly720p" component={MinecraftTengenDuelV2MotionOnly720p} width={1280} height={720} fps={30} durationInFrames={300}/>
+  <Composition id="MinecraftTengenDuelV2Diagnostic720p" component={MinecraftTengenDuelV2Diagnostic720p} width={1280} height={720} fps={30} durationInFrames={300}/>
+  <Composition id="MinecraftTengenDuelV2PixelPass720p" component={MinecraftTengenDuelV2PixelPass720p} width={1280} height={720} fps={30} durationInFrames={300}/>
+  <Composition id="MinecraftTengenDuelV2Final1080p" component={MinecraftTengenDuelV2Final1080p} width={1920} height={1080} fps={30} durationInFrames={300}/>
+  <Composition id="MinecraftTengenDuelV1vsV2AB" component={MinecraftTengenDuelV1vsV2AB} width={1280} height={720} fps={30} durationInFrames={300}/>
+  <Composition id="MinecraftTengenDuelV2ReviewSheet" component={MinecraftTengenDuelV2ReviewSheet} width={1920} height={1080} fps={30} durationInFrames={1}/>
+  <Composition id="AnimStudioSwordPoc1080p" component={AnimStudioSwordPoc1080p} width={1920} height={1080} fps={30} durationInFrames={90}/>
+  <Composition id="AnimStudioVsDuelV2AB" component={AnimStudioVsDuelV2AB} width={1280} height={720} fps={30} durationInFrames={90}/>
+  <Composition id="AnimStudioPocContactSheet" component={AnimStudioPocContactSheet} width={1920} height={1080} fps={30} durationInFrames={1}/>
+  <Composition id="Phase18DualMotionFixed720p" component={Phase18DualMotionFixed720p} width={1280} height={720} fps={30} durationInFrames={150}/>
+  <Composition id="Phase18DualMotionCinematic720p" component={Phase18DualMotionCinematic720p} width={1280} height={720} fps={30} durationInFrames={150}/>
+  <Composition id="Phase18VsDuelV2AB720p" component={Phase18VsDuelV2AB720p} width={1280} height={720} fps={30} durationInFrames={150}/>
+  <Composition id="Phase18DualMotionContactSheet" component={Phase18DualMotionContactSheet} width={1920} height={1080} fps={30} durationInFrames={1}/>
+  <Composition id="Phase18DualMotionFixed1080p" component={Phase18DualMotionFixed1080p} width={1920} height={1080} fps={30} durationInFrames={150}/>
+  <Composition id="Phase18DualMotionCinematic1080p" component={Phase18DualMotionCinematic1080p} width={1920} height={1080} fps={30} durationInFrames={150}/>
+  <Composition id="Phase19MotionShowcase720p" component={Phase19MotionShowcase720p} width={1280} height={720} fps={30} durationInFrames={PHASE19_SHOWCASE_FRAMES}/>
+  <Composition id="Phase19ContactSheetPart1" component={Phase19ContactSheetPart1} width={1920} height={1080} fps={30} durationInFrames={1}/>
+  <Composition id="Phase19ContactSheetPart2" component={Phase19ContactSheetPart2} width={1920} height={1080} fps={30} durationInFrames={1}/>
+  <Composition id="Phase19DualPreview720p" component={Phase19DualPreview720p} width={1280} height={720} fps={30} durationInFrames={180}/>
+  <Composition id="Phase19DualPreview1080p" component={Phase19DualPreview1080p} width={1920} height={1080} fps={30} durationInFrames={180}/>
+  <Composition id="Phase19VsPhase18AB720p" component={Phase19VsPhase18AB720p} width={1280} height={720} fps={30} durationInFrames={150}/>
+  <Composition id="MinecraftAdvancedDualCombatV3Fixed720p" component={MinecraftAdvancedDualCombatV3Fixed720p} width={1280} height={720} fps={30} durationInFrames={300}/>
+  <Composition id="MinecraftAdvancedDualCombatV3Fixed1080p" component={MinecraftAdvancedDualCombatV3Fixed1080p} width={1920} height={1080} fps={30} durationInFrames={300}/>
+  <Composition id="MinecraftAdvancedDualCombatV3Cinematic720p" component={MinecraftAdvancedDualCombatV3Cinematic720p} width={1280} height={720} fps={30} durationInFrames={300}/>
+  <Composition id="MinecraftAdvancedDualCombatV3" component={MinecraftAdvancedDualCombatV3} width={1920} height={1080} fps={30} durationInFrames={300}/>
+  <Composition id="MinecraftAdvancedDualCombatV3HalfSpeed720p" component={MinecraftAdvancedDualCombatV3HalfSpeed720p} width={1280} height={720} fps={30} durationInFrames={600}/>
+  <Composition id="Phase20VsPhase19AB720p" component={Phase20VsPhase19AB720p} width={1280} height={720} fps={30} durationInFrames={180}/>
+  <Composition id="MinecraftAdvancedDualCombatV3PixelFx1080p" component={MinecraftAdvancedDualCombatV3PixelFx1080p} width={1920} height={1080} fps={30} durationInFrames={300}/>
 </>;
 
 registerRoot(ThreeJsRoot);

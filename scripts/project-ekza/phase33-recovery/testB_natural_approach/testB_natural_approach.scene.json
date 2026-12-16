@@ -1,0 +1,76 @@
+{
+  "schemaVersion": "ekza-scene/v1",
+  "id": "testB_natural_approach",
+  "fps": 60,
+  "durationSec": 3.5,
+  "floorY": 0,
+  "characters": [
+    {
+      "id": "yuu",
+      "rigPreset": "asakura-yuu",
+      "startPos": [
+        0,
+        0,
+        -1.48
+      ],
+      "startYawRad": 0
+    },
+    {
+      "id": "kairyu",
+      "rigPreset": "tachibana-kairyu",
+      "startPos": [
+        0,
+        0,
+        1.36
+      ],
+      "startYawRad": 3.141592653589793
+    }
+  ],
+  "actions": [
+    {
+      "id": "yuu_poise",
+      "characterId": "yuu",
+      "primitive": "guard",
+      "startTime": 0,
+      "duration": 0.55
+    },
+    {
+      "id": "yuu_step_in",
+      "characterId": "yuu",
+      "primitive": "advance",
+      "startTime": 0.55,
+      "duration": 1.85,
+      "strideM": 0.74
+    },
+    {
+      "id": "yuu_settle",
+      "characterId": "yuu",
+      "primitive": "guard",
+      "startTime": 2.4,
+      "duration": 1.1
+    },
+    {
+      "id": "kai_poise",
+      "characterId": "kairyu",
+      "primitive": "guard",
+      "startTime": 0,
+      "duration": 0.75
+    },
+    {
+      "id": "kai_measure_step",
+      "characterId": "kairyu",
+      "primitive": "advance",
+      "startTime": 0.75,
+      "duration": 1.55,
+      "strideM": 0.54
+    },
+    {
+      "id": "kai_settle",
+      "characterId": "kairyu",
+      "primitive": "guard",
+      "startTime": 2.3,
+      "duration": 1.2
+    }
+  ],
+  "interactions": []
+}

@@ -1,0 +1,177 @@
+{
+  "schemaVersion": "ekza-scene/v1",
+  "id": "testE_continuous_combo",
+  "fps": 60,
+  "durationSec": 6.8,
+  "floorY": 0,
+  "characters": [
+    {
+      "id": "yuu",
+      "rigPreset": "asakura-yuu",
+      "startPos": [
+        0,
+        0,
+        -1.21
+      ],
+      "startYawRad": 0
+    },
+    {
+      "id": "kairyu",
+      "rigPreset": "tachibana-kairyu",
+      "startPos": [
+        0,
+        0,
+        1.13
+      ],
+      "startYawRad": 3.141592653589793
+    }
+  ],
+  "actions": [
+    {
+      "id": "yuu_e1_advance",
+      "characterId": "yuu",
+      "primitive": "advance",
+      "startTime": 0,
+      "duration": 0.95,
+      "strideM": 0.46
+    },
+    {
+      "id": "yuu_e2_slash1",
+      "characterId": "yuu",
+      "primitive": "diagonalSlash",
+      "startTime": 0.95,
+      "duration": 1.15,
+      "intensity": 1.05
+    },
+    {
+      "id": "yuu_e3_slip_dodge",
+      "characterId": "yuu",
+      "primitive": "dodge",
+      "startTime": 2.1,
+      "duration": 1.05,
+      "side": "L",
+      "strideM": 0.34
+    },
+    {
+      "id": "yuu_e4_cut_in",
+      "characterId": "yuu",
+      "primitive": "horizontalSlash",
+      "startTime": 3.15,
+      "duration": 1.15,
+      "intensity": 1.05
+    },
+    {
+      "id": "yuu_e5_reverse_cleave",
+      "characterId": "yuu",
+      "primitive": "diagonalSlash",
+      "startTime": 4.3,
+      "duration": 1.2,
+      "intensity": 1.1
+    },
+    {
+      "id": "yuu_e6_recoil_step",
+      "characterId": "yuu",
+      "primitive": "disengage",
+      "startTime": 5.5,
+      "duration": 0.75,
+      "strideM": 0.48
+    },
+    {
+      "id": "yuu_e7_settle",
+      "characterId": "yuu",
+      "primitive": "recovery",
+      "startTime": 6.25,
+      "duration": 0.55
+    },
+    {
+      "id": "kai_e1_advance",
+      "characterId": "kairyu",
+      "primitive": "advance",
+      "startTime": 0,
+      "duration": 0.95,
+      "strideM": 0.36
+    },
+    {
+      "id": "kai_e2_high_parry",
+      "characterId": "kairyu",
+      "primitive": "highParry",
+      "startTime": 0.95,
+      "duration": 1.1
+    },
+    {
+      "id": "kai_e3_riposte",
+      "characterId": "kairyu",
+      "primitive": "counterattack",
+      "startTime": 2.05,
+      "duration": 1.1,
+      "intensity": 1.05
+    },
+    {
+      "id": "kai_e4_deflect",
+      "characterId": "kairyu",
+      "primitive": "deflection",
+      "startTime": 3.15,
+      "duration": 1.15
+    },
+    {
+      "id": "kai_e5_heavy_block",
+      "characterId": "kairyu",
+      "primitive": "block",
+      "startTime": 4.3,
+      "duration": 1.2
+    },
+    {
+      "id": "kai_e6_disengage",
+      "characterId": "kairyu",
+      "primitive": "disengage",
+      "startTime": 5.5,
+      "duration": 1.3,
+      "strideM": 0.68
+    }
+  ],
+  "interactions": [
+    {
+      "id": "clash_e1_opening",
+      "kind": "parry",
+      "attackerId": "yuu",
+      "defenderId": "kairyu",
+      "contactTime": 1.52,
+      "leadInSec": 0.18,
+      "holdDurationSec": 0.14,
+      "releaseSec": 0.24,
+      "targetZone": "high",
+      "impulseStrength": 0.82
+    },
+    {
+      "id": "evasion_e1_slip",
+      "kind": "evasion",
+      "attackerId": "kairyu",
+      "defenderId": "yuu",
+      "contactTime": 2.6
+    },
+    {
+      "id": "clash_e2_deflect",
+      "kind": "deflection",
+      "attackerId": "yuu",
+      "defenderId": "kairyu",
+      "contactTime": 3.72,
+      "leadInSec": 0.16,
+      "holdDurationSec": 0.12,
+      "releaseSec": 0.22,
+      "targetZone": "mid",
+      "impulseStrength": 0.78
+    },
+    {
+      "id": "clash_e3_heavy_finish",
+      "kind": "clash",
+      "attackerId": "yuu",
+      "defenderId": "kairyu",
+      "contactTime": 4.9,
+      "leadInSec": 0.18,
+      "holdDurationSec": 0.16,
+      "releaseSec": 0.26,
+      "targetZone": "high",
+      "impulseStrength": 0.96
+    }
+  ]
+}

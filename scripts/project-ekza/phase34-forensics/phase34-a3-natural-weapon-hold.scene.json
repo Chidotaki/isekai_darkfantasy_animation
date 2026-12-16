@@ -1,0 +1,30 @@
+{
+  "schemaVersion": "ekza-scene/v1",
+  "id": "phase34_a3_natural_weapon_hold",
+  "fps": 60,
+  "durationSec": 3.5,
+  "floorY": 0,
+  "characters": [
+    {
+      "id": "yuu",
+      "rigPreset": "asakura-yuu",
+      "startPos": [
+        0,
+        0,
+        0
+      ],
+      "startYawRad": 0
+    }
+  ],
+  "actions": [
+    {
+      "id": "yuu_hold",
+      "characterId": "yuu",
+      "primitive": "guard",
+      "startTime": 0,
+      "duration": 3.5,
+      "posePreset": "relaxed_weapon_hold"
+    }
+  ],
+  "interactions": []
+}

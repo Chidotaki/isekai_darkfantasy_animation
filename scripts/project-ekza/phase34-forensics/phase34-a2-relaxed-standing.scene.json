@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "ekza-scene/v1",
+  "id": "phase34_a2_relaxed_standing",
+  "fps": 60,
+  "durationSec": 3.5,
+  "floorY": 0,
+  "characters": [
+    {
+      "id": "yuu",
+      "rigPreset": "asakura-yuu",
+      "startPos": [
+        0,
+        0,
+        0
+      ],
+      "startYawRad": 0,
+      "includeWeapon": false
+    }
+  ],
+  "actions": [
+    {
+      "id": "yuu_relaxed",
+      "characterId": "yuu",
+      "primitive": "guard",
+      "startTime": 0,
+      "duration": 3.5,
+      "posePreset": "neutral_relaxed_stance"
+    }
+  ],
+  "interactions": []
+}

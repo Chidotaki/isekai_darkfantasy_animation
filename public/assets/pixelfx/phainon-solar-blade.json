@@ -1,0 +1,435 @@
+{
+ "frames": [
+  {
+   "filename": "phainon-solar-blade 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 88,
+    "h": 192
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 88,
+    "h": 192
+   },
+   "sourceSize": {
+    "w": 88,
+    "h": 192
+   },
+   "duration": 67
+  },
+  {
+   "filename": "phainon-solar-blade 1",
+   "frame": {
+    "x": 88,
+    "y": 0,
+    "w": 88,
+    "h": 192
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 88,
+    "h": 192
+   },
+   "sourceSize": {
+    "w": 88,
+    "h": 192
+   },
+   "duration": 67
+  },
+  {
+   "filename": "phainon-solar-blade 2",
+   "frame": {
+    "x": 176,
+    "y": 0,
+    "w": 88,
+    "h": 192
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 88,
+    "h": 192
+   },
+   "sourceSize": {
+    "w": 88,
+    "h": 192
+   },
+   "duration": 67
+  },
+  {
+   "filename": "phainon-solar-blade 3",
+   "frame": {
+    "x": 264,
+    "y": 0,
+    "w": 88,
+    "h": 192
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 88,
+    "h": 192
+   },
+   "sourceSize": {
+    "w": 88,
+    "h": 192
+   },
+   "duration": 67
+  },
+  {
+   "filename": "phainon-solar-blade 4",
+   "frame": {
+    "x": 352,
+    "y": 0,
+    "w": 88,
+    "h": 192
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 88,
+    "h": 192
+   },
+   "sourceSize": {
+    "w": 88,
+    "h": 192
+   },
+   "duration": 67
+  },
+  {
+   "filename": "phainon-solar-blade 5",
+   "frame": {
+    "x": 440,
+    "y": 0,
+    "w": 88,
+    "h": 192
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 88,
+    "h": 192
+   },
+   "sourceSize": {
+    "w": 88,
+    "h": 192
+   },
+   "duration": 67
+  },
+  {
+   "filename": "phainon-solar-blade 6",
+   "frame": {
+    "x": 528,
+    "y": 0,
+    "w": 88,
+    "h": 192
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 88,
+    "h": 192
+   },
+   "sourceSize": {
+    "w": 88,
+    "h": 192
+   },
+   "duration": 67
+  },
+  {
+   "filename": "phainon-solar-blade 7",
+   "frame": {
+    "x": 0,
+    "y": 192,
+    "w": 88,
+    "h": 192
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 88,
+    "h": 192
+   },
+   "sourceSize": {
+    "w": 88,
+    "h": 192
+   },
+   "duration": 67
+  },
+  {
+   "filename": "phainon-solar-blade 8",
+   "frame": {
+    "x": 88,
+    "y": 192,
+    "w": 88,
+    "h": 192
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 88,
+    "h": 192
+   },
+   "sourceSize": {
+    "w": 88,
+    "h": 192
+   },
+   "duration": 67
+  },
+  {
+   "filename": "phainon-solar-blade 9",
+   "frame": {
+    "x": 176,
+    "y": 192,
+    "w": 88,
+    "h": 192
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 88,
+    "h": 192
+   },
+   "sourceSize": {
+    "w": 88,
+    "h": 192
+   },
+   "duration": 67
+  },
+  {
+   "filename": "phainon-solar-blade 10",
+   "frame": {
+    "x": 264,
+    "y": 192,
+    "w": 88,
+    "h": 192
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 88,
+    "h": 192
+   },
+   "sourceSize": {
+    "w": 88,
+    "h": 192
+   },
+   "duration": 67
+  },
+  {
+   "filename": "phainon-solar-blade 11",
+   "frame": {
+    "x": 352,
+    "y": 192,
+    "w": 88,
+    "h": 192
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 88,
+    "h": 192
+   },
+   "sourceSize": {
+    "w": 88,
+    "h": 192
+   },
+   "duration": 67
+  },
+  {
+   "filename": "phainon-solar-blade 12",
+   "frame": {
+    "x": 440,
+    "y": 192,
+    "w": 88,
+    "h": 192
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 88,
+    "h": 192
+   },
+   "sourceSize": {
+    "w": 88,
+    "h": 192
+   },
+   "duration": 67
+  },
+  {
+   "filename": "phainon-solar-blade 13",
+   "frame": {
+    "x": 528,
+    "y": 192,
+    "w": 88,
+    "h": 192
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 88,
+    "h": 192
+   },
+   "sourceSize": {
+    "w": 88,
+    "h": 192
+   },
+   "duration": 67
+  },
+  {
+   "filename": "phainon-solar-blade 14",
+   "frame": {
+    "x": 0,
+    "y": 384,
+    "w": 88,
+    "h": 192
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 88,
+    "h": 192
+   },
+   "sourceSize": {
+    "w": 88,
+    "h": 192
+   },
+   "duration": 67
+  },
+  {
+   "filename": "phainon-solar-blade 15",
+   "frame": {
+    "x": 88,
+    "y": 384,
+    "w": 88,
+    "h": 192
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 88,
+    "h": 192
+   },
+   "sourceSize": {
+    "w": 88,
+    "h": 192
+   },
+   "duration": 67
+  },
+  {
+   "filename": "phainon-solar-blade 16",
+   "frame": {
+    "x": 176,
+    "y": 384,
+    "w": 88,
+    "h": 192
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 88,
+    "h": 192
+   },
+   "sourceSize": {
+    "w": 88,
+    "h": 192
+   },
+   "duration": 67
+  },
+  {
+   "filename": "phainon-solar-blade 17",
+   "frame": {
+    "x": 264,
+    "y": 384,
+    "w": 88,
+    "h": 192
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 88,
+    "h": 192
+   },
+   "sourceSize": {
+    "w": 88,
+    "h": 192
+   },
+   "duration": 67
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "phainon-solar-blade.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 616,
+   "h": 576
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "phainon-solar-blade",
+    "from": 0,
+    "to": 17,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "custom/phainon-solar-blade",
+   "name": "Phainon Solar Greatsword Blade",
+   "fps": 15,
+   "loop": true,
+   "frames": 18,
+   "frameSize": [
+    88,
+    192
+   ],
+   "pivot": [
+    44,
+    170
+   ],
+   "columns": 7
+  }
+ }
+}

@@ -1,0 +1,30 @@
+{
+  "schemaVersion": "ekza-scene/v1",
+  "id": "phase34_a4_natural_combat_guard",
+  "fps": 60,
+  "durationSec": 3.5,
+  "floorY": 0,
+  "characters": [
+    {
+      "id": "yuu",
+      "rigPreset": "asakura-yuu",
+      "startPos": [
+        0,
+        0,
+        0
+      ],
+      "startYawRad": 0
+    }
+  ],
+  "actions": [
+    {
+      "id": "yuu_guard",
+      "characterId": "yuu",
+      "primitive": "guard",
+      "startTime": 0,
+      "duration": 3.5,
+      "posePreset": "natural_combat_guard_yuu"
+    }
+  ],
+  "interactions": []
+}

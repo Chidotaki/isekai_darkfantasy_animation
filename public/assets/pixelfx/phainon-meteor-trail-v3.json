@@ -1,0 +1,369 @@
+{
+ "frames": [
+  {
+   "filename": "phainon-meteor-trail-v3 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 144,
+    "h": 224
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 144,
+    "h": 224
+   },
+   "sourceSize": {
+    "w": 144,
+    "h": 224
+   },
+   "duration": 67
+  },
+  {
+   "filename": "phainon-meteor-trail-v3 1",
+   "frame": {
+    "x": 144,
+    "y": 0,
+    "w": 144,
+    "h": 224
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 144,
+    "h": 224
+   },
+   "sourceSize": {
+    "w": 144,
+    "h": 224
+   },
+   "duration": 67
+  },
+  {
+   "filename": "phainon-meteor-trail-v3 2",
+   "frame": {
+    "x": 288,
+    "y": 0,
+    "w": 144,
+    "h": 224
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 144,
+    "h": 224
+   },
+   "sourceSize": {
+    "w": 144,
+    "h": 224
+   },
+   "duration": 67
+  },
+  {
+   "filename": "phainon-meteor-trail-v3 3",
+   "frame": {
+    "x": 432,
+    "y": 0,
+    "w": 144,
+    "h": 224
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 144,
+    "h": 224
+   },
+   "sourceSize": {
+    "w": 144,
+    "h": 224
+   },
+   "duration": 67
+  },
+  {
+   "filename": "phainon-meteor-trail-v3 4",
+   "frame": {
+    "x": 576,
+    "y": 0,
+    "w": 144,
+    "h": 224
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 144,
+    "h": 224
+   },
+   "sourceSize": {
+    "w": 144,
+    "h": 224
+   },
+   "duration": 67
+  },
+  {
+   "filename": "phainon-meteor-trail-v3 5",
+   "frame": {
+    "x": 0,
+    "y": 224,
+    "w": 144,
+    "h": 224
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 144,
+    "h": 224
+   },
+   "sourceSize": {
+    "w": 144,
+    "h": 224
+   },
+   "duration": 67
+  },
+  {
+   "filename": "phainon-meteor-trail-v3 6",
+   "frame": {
+    "x": 144,
+    "y": 224,
+    "w": 144,
+    "h": 224
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 144,
+    "h": 224
+   },
+   "sourceSize": {
+    "w": 144,
+    "h": 224
+   },
+   "duration": 67
+  },
+  {
+   "filename": "phainon-meteor-trail-v3 7",
+   "frame": {
+    "x": 288,
+    "y": 224,
+    "w": 144,
+    "h": 224
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 144,
+    "h": 224
+   },
+   "sourceSize": {
+    "w": 144,
+    "h": 224
+   },
+   "duration": 67
+  },
+  {
+   "filename": "phainon-meteor-trail-v3 8",
+   "frame": {
+    "x": 432,
+    "y": 224,
+    "w": 144,
+    "h": 224
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 144,
+    "h": 224
+   },
+   "sourceSize": {
+    "w": 144,
+    "h": 224
+   },
+   "duration": 67
+  },
+  {
+   "filename": "phainon-meteor-trail-v3 9",
+   "frame": {
+    "x": 576,
+    "y": 224,
+    "w": 144,
+    "h": 224
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 144,
+    "h": 224
+   },
+   "sourceSize": {
+    "w": 144,
+    "h": 224
+   },
+   "duration": 67
+  },
+  {
+   "filename": "phainon-meteor-trail-v3 10",
+   "frame": {
+    "x": 0,
+    "y": 448,
+    "w": 144,
+    "h": 224
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 144,
+    "h": 224
+   },
+   "sourceSize": {
+    "w": 144,
+    "h": 224
+   },
+   "duration": 67
+  },
+  {
+   "filename": "phainon-meteor-trail-v3 11",
+   "frame": {
+    "x": 144,
+    "y": 448,
+    "w": 144,
+    "h": 224
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 144,
+    "h": 224
+   },
+   "sourceSize": {
+    "w": 144,
+    "h": 224
+   },
+   "duration": 67
+  },
+  {
+   "filename": "phainon-meteor-trail-v3 12",
+   "frame": {
+    "x": 288,
+    "y": 448,
+    "w": 144,
+    "h": 224
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 144,
+    "h": 224
+   },
+   "sourceSize": {
+    "w": 144,
+    "h": 224
+   },
+   "duration": 67
+  },
+  {
+   "filename": "phainon-meteor-trail-v3 13",
+   "frame": {
+    "x": 432,
+    "y": 448,
+    "w": 144,
+    "h": 224
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 144,
+    "h": 224
+   },
+   "sourceSize": {
+    "w": 144,
+    "h": 224
+   },
+   "duration": 67
+  },
+  {
+   "filename": "phainon-meteor-trail-v3 14",
+   "frame": {
+    "x": 576,
+    "y": 448,
+    "w": 144,
+    "h": 224
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 144,
+    "h": 224
+   },
+   "sourceSize": {
+    "w": 144,
+    "h": 224
+   },
+   "duration": 67
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "phainon-meteor-trail-v3.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 720,
+   "h": 672
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "phainon-meteor-trail-v3",
+    "from": 0,
+    "to": 14,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "custom/phainon-meteor-trail-v3",
+   "name": "Phainon Meteor Fire Trail V3",
+   "fps": 15,
+   "loop": true,
+   "frames": 15,
+   "frameSize": [
+    144,
+    224
+   ],
+   "pivot": [
+    72,
+    196
+   ],
+   "columns": 5
+  }
+ }
+}

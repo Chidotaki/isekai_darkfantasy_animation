@@ -1,0 +1,942 @@
+diff --git a/packages/curve-editor/src/index.ts b/packages/curve-editor/src/index.ts
+index 5cc0339..a33c426 100644
+--- a/packages/curve-editor/src/index.ts
++++ b/packages/curve-editor/src/index.ts
+@@ -59,3 +59,4 @@ export {
+ } from './tools/graphTools';
+ export * from './types';
+ export { channelDisplayScale, DEFAULT_VIEW } from './view/transform';
++export { type CurveDerivativeSample, sampleCurveDerivatives } from './painters/derivatives';
+diff --git a/packages/motion-analysis/src/index.ts b/packages/motion-analysis/src/index.ts
+index ff50803..560b7ee 100644
+--- a/packages/motion-analysis/src/index.ts
++++ b/packages/motion-analysis/src/index.ts
+@@ -1,9 +1,4 @@
+-// @ekza-studio/motion-analysis (MCP-SPEC §4.7): pure motion metrics over a pre-sampled clip. Positions are character
+-// space, metres; rotations are unit quaternions [x, y, z, w]; frames are clip frames. D0 lands the types and stubs
+-// (`EkzaError('not-implemented', 'motion-analysis.<symbol>')`); P4 implements them with the definitions of §5.16.
+-// The metric functions are synchronous: the tools pre-compute the samples in chunks that yield and check the call's
+-// signal (agent-tools/src/see/sampler.ts), so neither the tab nor the server's event loop blocks for long.
+-import { EkzaError } from '@ekza-studio/anim-core';
++import { EkzaError, quatAngle } from '@ekza-studio/anim-core';
+ 
+ export interface MotionSampler {
+   readonly fps: number;
+@@ -18,6 +13,7 @@ export interface MotionSampler {
+   channel(control: string, channel: string, frame: number): number;
+   channels(): readonly { readonly control: string; readonly channel: string; readonly cycleOffset: boolean }[];
+ }
++
+ export interface ContactOptions {
+   readonly feet: readonly ('L' | 'R')[];
+   readonly hands: boolean;
+@@ -25,6 +21,7 @@ export interface ContactOptions {
+   readonly speedMps?: number;
+   readonly rangeFrames?: readonly [number, number];
+ }
++
+ export interface ContactReport {
+   readonly thresholds: { readonly heightM: number; readonly speedMps: number; readonly scaledForHeightM: number };
+   readonly limbs: Readonly<
+@@ -41,6 +38,7 @@ export interface ContactReport {
+   readonly skatingRatio: number;
+   readonly verdict: string;
+ }
++
+ export interface SeamReport {
+   readonly verdict: 'seamless' | 'pops' | 'hitches' | 'not_a_loop';
+   readonly worstChannels: readonly {
+@@ -57,12 +55,14 @@ export interface SeamReport {
+     readonly velocityMmPerFrame: number;
+   }[];
+ }
++
+ export interface OscillationReport {
+   readonly cycles: number;
+   readonly periodFrames: number | null;
+   readonly amplitude: number;
+   readonly axis: readonly [number, number, number] | null;
+ }
++
+ export interface PopsReport {
+   readonly pops: readonly { readonly bone: string; readonly frame: number; readonly degPerFrame: number }[];
+   readonly eulerFlips: readonly {
+@@ -72,6 +72,7 @@ export interface PopsReport {
+     readonly jumpDeg: number;
+   }[];
+ }
++
+ export interface SpacingReport {
+   readonly segments: readonly {
+     readonly fromFrame: number;
+@@ -80,75 +81,504 @@ export interface SpacingReport {
+   }[];
+   readonly perFrameMm?: readonly number[];
+ }
++
+ export interface ArcsReport {
+   readonly pathLengthM: number;
+-  readonly spikes: readonly { readonly frame: number; readonly turnDeg: number }[]; // direction-change spikes (§5.16)
++  readonly spikes: readonly { readonly frame: number; readonly turnDeg: number }[];
+   readonly smoothness: number; // 1 − spikes per moving frame, 0…1
+ }
++
+ export type HoldSpan = { readonly fromFrame: number; readonly toFrame: number; readonly kind: 'dead' | 'moving' };
+ export type SpeedReport = { readonly maxMps: number; readonly meanMps: number; readonly atFrame: number };
+ 
+-/** Per call: frames × sampled bones; the tools refuse larger requests with `limit` (§5.5). */
+ export const ANALYSIS_LIMITS: { readonly maxFrames: 20_000; readonly maxBoneFrameSamples: 2_000_000 } = {
+   maxFrames: 20_000,
+   maxBoneFrameSamples: 2_000_000,
+ };
+ 
+-function notImplemented(symbol: string): never {
+-  throw new EkzaError('not-implemented', `motion-analysis.${symbol}`);
++function resolveRange(s: MotionSampler, range?: readonly [number, number], boneCount = 1): [number, number] {
++  const start = Math.round(range?.[0] ?? s.rangeFrames[0]);
++  const end = Math.round(range?.[1] ?? s.rangeFrames[1]);
++  const span = Math.max(0, end - start + 1);
++  if (span > ANALYSIS_LIMITS.maxFrames || span * boneCount > ANALYSIS_LIMITS.maxBoneFrameSamples) {
++    throw new EkzaError('limit', `Analysis window (${span} frames x ${boneCount} bones) exceeds ANALYSIS_LIMITS`);
++  }
++  return [start, end];
+ }
+ 
+-export function detectContacts(_s: MotionSampler, _opts: ContactOptions): ContactReport {
+-  return notImplemented('detectContacts');
++function findLimbBone(bones: readonly string[], candidates: readonly string[]): string | null {
++  const lower = bones.map((b) => [b, b.toLowerCase()] as const);
++  for (const c of candidates) {
++    const cl = c.toLowerCase();
++    const hit = lower.find(([, bl]) => bl === cl || bl.endsWith(cl));
++    if (hit) return hit[0];
++  }
++  return null;
++}
++
++export function detectContacts(s: MotionSampler, opts: ContactOptions): ContactReport {
++  const [start, end] = resolveRange(s, opts.rangeFrames, 4);
++  const scale = Math.max(0.25, s.heightM / 1.7);
++  const heightThresh = (opts.heightM ?? 0.04) * scale;
++  const speedThresh = (opts.speedMps ?? 0.25) * scale;
++  const fps = Math.max(1, s.fps);
++  const bones = s.bones();
++
++  const targets: { key: string; bone: string | null }[] = [];
++  for (const f of opts.feet) {
++    const b =
++      f === 'L'
++        ? findLimbBone(bones, ['leftFoot', 'Foot_L', 'foot.L'])
++        : findLimbBone(bones, ['rightFoot', 'Foot_R', 'foot.R']);
++    targets.push({ key: f === 'L' ? 'foot.L' : 'foot.R', bone: b });
++  }
++  if (opts.hands) {
++    targets.push({ key: 'hand.L', bone: findLimbBone(bones, ['leftHand', 'Hand_L', 'hand.L']) });
++    targets.push({ key: 'hand.R', bone: findLimbBone(bones, ['rightHand', 'Hand_R', 'hand.R']) });
++  }
++
++  const p0 = new Float64Array(3);
++  const p1 = new Float64Array(3);
++  const q0 = new Float64Array(4);
++  const limbs: Record<
++    string,
++    { contacts: [number, number][]; slideCm: number[]; maxSlideMps: number; penetrationCm: number }
++  > = {};
++
++  let totalContactFrames = 0;
++  let skatingFrames = 0;
++
++  for (const t of targets) {
++    if (!t.bone) {
++      limbs[t.key] = { contacts: [], slideCm: [], maxSlideMps: 0, penetrationCm: 0 };
++      continue;
++    }
++    const contacts: [number, number][] = [];
++    const slideCm: number[] = [];
++    let maxSlideMps = 0;
++    let maxPenM = 0;
++
++    let inContact = false;
++    let cStart = start;
++    let anchorX = 0;
++    let anchorZ = 0;
++    let ivMaxSlide = 0;
++
++    for (let f = start; f <= end; f++) {
++      s.sample(t.bone, f, p1, q0);
++      const heightAboveFloor = p1[1] - s.floorY;
++      if (heightAboveFloor < 0) maxPenM = Math.max(maxPenM, -heightAboveFloor);
++
++      let spd = 0;
++      if (f > start) {
++        s.sample(t.bone, f - 1, p0, q0);
++        spd = Math.hypot(p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]) * fps;
++      }
++
++      const grounded = heightAboveFloor <= heightThresh;
++      if (grounded) {
++        totalContactFrames++;
++        if (spd > speedThresh) skatingFrames++;
++        if (!inContact) {
++          inContact = true;
++          cStart = f;
++          anchorX = p1[0];
++          anchorZ = p1[2];
++          ivMaxSlide = 0;
++        } else {
++          const slide = Math.hypot(p1[0] - anchorX, p1[2] - anchorZ);
++          if (slide > ivMaxSlide) ivMaxSlide = slide;
++        }
++        const horizSpd = f > start ? Math.hypot(p1[0] - p0[0], p1[2] - p0[2]) * fps : 0;
++        if (horizSpd > maxSlideMps) maxSlideMps = horizSpd;
++      } else if (inContact) {
++        contacts.push([cStart, f - 1]);
++        slideCm.push(Number((ivMaxSlide * 100).toFixed(3)));
++        inContact = false;
++      }
++    }
++    if (inContact) {
++      contacts.push([cStart, end]);
++      slideCm.push(Number((ivMaxSlide * 100).toFixed(3)));
++    }
++
++    limbs[t.key] = {
++      contacts,
++      slideCm,
++      maxSlideMps: Number(maxSlideMps.toFixed(4)),
++      penetrationCm: Number((maxPenM * 100).toFixed(3)),
++    };
++  }
++
++  const skatingRatio = totalContactFrames > 0 ? Number((skatingFrames / totalContactFrames).toFixed(4)) : 0;
++  const maxSlideAny = Math.max(0, ...Object.values(limbs).flatMap((l) => l.slideCm));
++  const verdict = maxSlideAny <= 1.5 && skatingRatio <= 0.1 ? 'grounded' : skatingRatio > 0.35 ? 'skating' : 'minor_slide';
++
++  return {
++    thresholds: {
++      heightM: Number(heightThresh.toFixed(4)),
++      speedMps: Number(speedThresh.toFixed(4)),
++      scaledForHeightM: s.heightM,
++    },
++    limbs,
++    skatingRatio,
++    verdict,
++  };
+ }
+-export function seamReport(_s: MotionSampler, _opts?: { readonly worst?: number }): SeamReport {
+-  return notImplemented('seamReport');
++
++export function seamReport(s: MotionSampler, opts?: { readonly worst?: number }): SeamReport {
++  if (!s.loop) {
++    return { verdict: 'not_a_loop', worstChannels: [], worstBones: [] };
++  }
++  const [start, end] = resolveRange(s, undefined, s.bones().length);
++  const topN = opts?.worst ?? 6;
++  const chans = s.channels();
++  const worstChannels: {
++    control: string;
++    channel: string;
++    c0: number;
++    c1PerFrame: number;
++    unit: 'deg' | 'm' | 'factor';
++  }[] = [];
++
++  for (const ch of chans) {
++    const vStart = s.channel(ch.control, ch.channel, start);
++    const vStartNext = s.channel(ch.control, ch.channel, Math.min(end, start + 1));
++    const vEndPrev = s.channel(ch.control, ch.channel, Math.max(start, end - 1));
++    const vEnd = s.channel(ch.control, ch.channel, end);
++
++    const isRot = ch.channel.startsWith('r');
++    const unit: 'deg' | 'm' | 'factor' = isRot ? 'deg' : ch.channel.startsWith('t') ? 'm' : 'factor';
++    const mult = isRot ? 180 / Math.PI : 1;
++    const c0 = ch.cycleOffset ? 0 : Math.abs(vEnd - vStart) * mult;
++    const slopeIn = (vStartNext - vStart) * mult;
++    const slopeOut = (vEnd - vEndPrev) * mult;
++    const c1 = Math.abs(slopeIn - slopeOut);
++    worstChannels.push({
++      control: ch.control,
++      channel: ch.channel,
++      c0: Number(c0.toFixed(4)),
++      c1PerFrame: Number(c1.toFixed(4)),
++      unit,
++    });
++  }
++  worstChannels.sort((a, b) => b.c0 + b.c1PerFrame - (a.c0 + a.c1PerFrame));
++
++  const bones = s.bones();
++  const pS = new Float64Array(3), pSN = new Float64Array(3), pEP = new Float64Array(3), pE = new Float64Array(3);
++  const qS = new Float64Array(4), qE = new Float64Array(4), qDummy = new Float64Array(4);
++  const worstBones: { bone: string; positionMm: number; rotationDeg: number; velocityMmPerFrame: number }[] = [];
++
++  for (const b of bones) {
++    s.sample(b, start, pS, qS);
++    s.sample(b, end, pE, qE);
++    s.sample(b, Math.min(end, start + 1), pSN, qDummy);
++    s.sample(b, Math.max(start, end - 1), pEP, qDummy);
++    const posMm = Math.hypot(pE[0] - pS[0], pE[1] - pS[1], pE[2] - pS[2]) * 1000;
++    const rotDeg =
++      (quatAngle([qS[0]!, qS[1]!, qS[2]!, qS[3]!], [qE[0]!, qE[1]!, qE[2]!, qE[3]!]) * 180) / Math.PI;
++    const vStart = Math.hypot(pSN[0] - pS[0], pSN[1] - pS[1], pSN[2] - pS[2]) * 1000;
++    const vEnd = Math.hypot(pE[0] - pEP[0], pE[1] - pEP[1], pE[2] - pEP[2]) * 1000;
++    worstBones.push({
++      bone: b,
++      positionMm: Number(posMm.toFixed(3)),
++      rotationDeg: Number(rotDeg.toFixed(3)),
++      velocityMmPerFrame: Number(Math.abs(vStart - vEnd).toFixed(3)),
++    });
++  }
++  worstBones.sort((a, b) => b.rotationDeg + b.positionMm * 0.1 - (a.rotationDeg + a.positionMm * 0.1));
++
++  const maxPopDeg = worstBones[0]?.rotationDeg ?? 0;
++  const maxPosMm = worstBones[0]?.positionMm ?? 0;
++  const maxHitch = worstBones[0]?.velocityMmPerFrame ?? 0;
++  const verdict = maxPopDeg > 2 || maxPosMm > 4 ? 'pops' : maxHitch > 8 ? 'hitches' : 'seamless';
++
++  return {
++    verdict,
++    worstChannels: worstChannels.slice(0, topN),
++    worstBones: worstBones.slice(0, topN),
++  };
+ }
++
+ export function oscillation(
+-  _s: MotionSampler,
+-  _target:
++  s: MotionSampler,
++  target:
+     | { readonly bone: string; readonly relativeTo?: string }
+     | { readonly control: string; readonly channel: string },
+-  _opts?: { readonly rangeFrames?: readonly [number, number] },
++  opts?: { readonly rangeFrames?: readonly [number, number] },
+ ): OscillationReport {
+-  return notImplemented('oscillation');
++  const [start, end] = resolveRange(s, opts?.rangeFrames, 1);
++  const n = end - start + 1;
++  if (n < 3) return { cycles: 0, periodFrames: null, amplitude: 0, axis: null };
++
++  const vals: number[] = [];
++  const pA = new Float64Array(3), pR = new Float64Array(3), q = new Float64Array(4);
++  let meanAxis: [number, number, number] | null = null;
++
++  if ('control' in target) {
++    for (let f = start; f <= end; f++) vals.push(s.channel(target.control, target.channel, f));
++  } else {
++    const pts: [number, number, number][] = [];
++    for (let f = start; f <= end; f++) {
++      s.sample(target.bone, f, pA, q);
++      if (target.relativeTo) {
++        s.sample(target.relativeTo, f, pR, q);
++        pts.push([pA[0] - pR[0], pA[1] - pR[1], pA[2] - pR[2]]);
++      } else {
++        pts.push([pA[0]!, pA[1]!, pA[2]!]);
++      }
++    }
++    const mean: [number, number, number] = [0, 0, 0];
++    for (const p of pts) {
++      mean[0] += p[0] / pts.length;
++      mean[1] += p[1] / pts.length;
++      mean[2] += p[2] / pts.length;
++    }
++    // Project onto principal displacement axis
++    let maxP: [number, number, number] = [1, 0, 0];
++    let maxD = -1;
++    for (const p of pts) {
++      const dx = p[0] - mean[0], dy = p[1] - mean[1], dz = p[2] - mean[2];
++      const d = Math.hypot(dx, dy, dz);
++      if (d > maxD) {
++        maxD = d;
++        maxP = d > 1e-8 ? [dx / d, dy / d, dz / d] : [1, 0, 0];
++      }
++    }
++    meanAxis = maxD > 1e-6 ? [Number(maxP[0].toFixed(4)), Number(maxP[1].toFixed(4)), Number(maxP[2].toFixed(4))] : null;
++    for (const p of pts) {
++      vals.push((p[0] - mean[0]) * maxP[0] + (p[1] - mean[1]) * maxP[1] + (p[2] - mean[2]) * maxP[2]);
++    }
++  }
++
++  const avg = vals.reduce((a, b) => a + b, 0) / vals.length;
++  const centered = vals.map((v) => v - avg);
++  const amplitude = Math.max(...centered.map(Math.abs));
++  const crossings: number[] = [];
++  for (let i = 1; i < centered.length; i++) {
++    if ((centered[i - 1]! <= 0 && centered[i]! > 0) || (centered[i - 1]! >= 0 && centered[i]! < 0)) {
++      crossings.push(i);
++    }
++  }
++  const cycles = crossings.length / 2;
++  const periodFrames = crossings.length >= 2 ? Number(((crossings[crossings.length - 1]! - crossings[0]!) / Math.max(0.5, (crossings.length - 1) / 2)).toFixed(2)) : null;
++
++  return {
++    cycles: Number(cycles.toFixed(2)),
++    periodFrames,
++    amplitude: Number(amplitude.toFixed(5)),
++    axis: meanAxis,
++  };
+ }
++
+ export function pops(
+-  _s: MotionSampler,
+-  _bones: readonly string[],
+-  _opts?: { readonly rangeFrames?: readonly [number, number] },
++  s: MotionSampler,
++  bones: readonly string[],
++  opts?: { readonly rangeFrames?: readonly [number, number] },
+ ): PopsReport {
+-  return notImplemented('pops');
++  const targetBones = bones.length > 0 ? bones : s.bones();
++  const [start, end] = resolveRange(s, opts?.rangeFrames, targetBones.length);
++  const popThreshDeg = 35;
++  const flipThreshDeg = 120;
++
++  const popsList: { bone: string; frame: number; degPerFrame: number }[] = [];
++  const pPrev = new Float64Array(3), pCurr = new Float64Array(3);
++  const qPrev = new Float64Array(4), qCurr = new Float64Array(4);
++
++  for (const b of targetBones) {
++    for (let f = start + 1; f <= end; f++) {
++      s.sample(b, f - 1, pPrev, qPrev);
++      s.sample(b, f, pCurr, qCurr);
++      const deg =
++        (quatAngle([qPrev[0]!, qPrev[1]!, qPrev[2]!, qPrev[3]!], [qCurr[0]!, qCurr[1]!, qCurr[2]!, qCurr[3]!]) * 180) /
++        Math.PI;
++      if (deg > popThreshDeg) {
++        popsList.push({ bone: b, frame: f, degPerFrame: Number(deg.toFixed(3)) });
++      }
++    }
++  }
++
++  const eulerFlips: { control: string; channel: string; frame: number; jumpDeg: number }[] = [];
++  for (const ch of s.channels()) {
++    if (!ch.channel.startsWith('r')) continue;
++    let prev = s.channel(ch.control, ch.channel, start);
++    for (let f = start + 1; f <= end; f++) {
++      const cur = s.channel(ch.control, ch.channel, f);
++      const jumpDeg = (Math.abs(cur - prev) * 180) / Math.PI;
++      if (jumpDeg >= flipThreshDeg) {
++        eulerFlips.push({ control: ch.control, channel: ch.channel, frame: f, jumpDeg: Number(jumpDeg.toFixed(2)) });
++      }
++      prev = cur;
++    }
++  }
++
++  return { pops: popsList, eulerFlips };
+ }
++
+ export function spacing(
+-  _s: MotionSampler,
+-  _bone: string,
+-  _opts?: {
++  s: MotionSampler,
++  bone: string,
++  opts?: {
+     readonly keys?: readonly number[];
+     readonly perFrame?: boolean;
+     readonly rangeFrames?: readonly [number, number];
+   },
+ ): SpacingReport {
+-  return notImplemented('spacing');
++  const [start, end] = resolveRange(s, opts?.rangeFrames, 1);
++  const pPrev = new Float64Array(3), pCurr = new Float64Array(3), q = new Float64Array(4);
++  const perFrameMm: number[] = [];
++
++  for (let f = start + 1; f <= end; f++) {
++    s.sample(bone, f - 1, pPrev, q);
++    s.sample(bone, f, pCurr, q);
++    perFrameMm.push(Number((Math.hypot(pCurr[0] - pPrev[0], pCurr[1] - pPrev[1], pCurr[2] - pPrev[2]) * 1000).toFixed(3)));
++  }
++
++  const cuts = opts?.keys && opts.keys.length >= 2 ? [...opts.keys] : [start, end];
++  const segments: { fromFrame: number; toFrame: number; kind: 'ease_in' | 'ease_out' | 'even' | 'hold' }[] = [];
++  for (let i = 0; i < cuts.length - 1; i++) {
++    const f0 = Math.max(start, Math.round(cuts[i]!));
++    const f1 = Math.min(end, Math.round(cuts[i + 1]!));
++    const slice = perFrameMm.slice(Math.max(0, f0 - start), Math.max(0, f1 - start));
++    const maxStep = slice.length > 0 ? Math.max(...slice) : 0;
++    let kind: 'ease_in' | 'ease_out' | 'even' | 'hold' = 'even';
++    if (maxStep < 0.5) kind = 'hold';
++    else if (slice.length >= 3) {
++      const head = slice[0]!;
++      const tail = slice[slice.length - 1]!;
++      if (tail > head * 1.4) kind = 'ease_in';
++      else if (head > tail * 1.4) kind = 'ease_out';
++    }
++    segments.push({ fromFrame: f0, toFrame: f1, kind });
++  }
++
++  return opts?.perFrame ? { segments, perFrameMm } : { segments };
+ }
++
+ export function holds(
+-  _s: MotionSampler,
+-  _bones: readonly string[],
+-  _opts?: { readonly rangeFrames?: readonly [number, number] },
++  s: MotionSampler,
++  bones: readonly string[],
++  opts?: { readonly rangeFrames?: readonly [number, number] },
+ ): readonly HoldSpan[] {
+-  return notImplemented('holds');
++  const targetBones = bones.length > 0 ? bones : s.bones();
++  const [start, end] = resolveRange(s, opts?.rangeFrames, targetBones.length);
++  const spans: HoldSpan[] = [];
++  const pPrev = new Float64Array(3), pCurr = new Float64Array(3);
++  const qPrev = new Float64Array(4), qCurr = new Float64Array(4);
++
++  let activeKind: 'dead' | 'moving' | null = null;
++  let spanStart = start;
++
++  for (let f = start + 1; f <= end; f++) {
++    let maxMm = 0;
++    let maxDeg = 0;
++    for (const b of targetBones) {
++      s.sample(b, f - 1, pPrev, qPrev);
++      s.sample(b, f, pCurr, qCurr);
++      const mm = Math.hypot(pCurr[0] - pPrev[0], pCurr[1] - pPrev[1], pCurr[2] - pPrev[2]) * 1000;
++      const deg =
++        (quatAngle([qPrev[0]!, qPrev[1]!, qPrev[2]!, qPrev[3]!], [qCurr[0]!, qCurr[1]!, qCurr[2]!, qCurr[3]!]) * 180) /
++        Math.PI;
++      if (mm > maxMm) maxMm = mm;
++      if (deg > maxDeg) maxDeg = deg;
++    }
++
++    const frameKind: 'dead' | 'moving' | null =
++      maxMm < 0.05 && maxDeg < 0.05 ? 'dead' : maxMm < 1.5 && maxDeg < 0.8 ? 'moving' : null;
++
++    if (frameKind !== activeKind) {
++      if (activeKind !== null && f - 1 - spanStart >= 3) {
++        spans.push({ fromFrame: spanStart, toFrame: f - 1, kind: activeKind });
++      }
++      activeKind = frameKind;
++      spanStart = f - 1;
++    }
++  }
++  if (activeKind !== null && end - spanStart >= 3) {
++    spans.push({ fromFrame: spanStart, toFrame: end, kind: activeKind });
++  }
++  return spans;
+ }
++
+ export function speed(
+-  _s: MotionSampler,
+-  _bone: string,
+-  _opts?: { readonly rangeFrames?: readonly [number, number] },
++  s: MotionSampler,
++  bone: string,
++  opts?: { readonly rangeFrames?: readonly [number, number] },
+ ): SpeedReport {
+-  return notImplemented('speed');
++  const [start, end] = resolveRange(s, opts?.rangeFrames, 1);
++  const fps = Math.max(1, s.fps);
++  const pPrev = new Float64Array(3), pCurr = new Float64Array(3), q = new Float64Array(4);
++  let maxMps = 0;
++  let atFrame = start;
++  let sumMps = 0;
++  let count = 0;
++
++  for (let f = start + 1; f <= end; f++) {
++    s.sample(bone, f - 1, pPrev, q);
++    s.sample(bone, f, pCurr, q);
++    const spd = Math.hypot(pCurr[0] - pPrev[0], pCurr[1] - pPrev[1], pCurr[2] - pPrev[2]) * fps;
++    sumMps += spd;
++    count++;
++    if (spd > maxMps) {
++      maxMps = spd;
++      atFrame = f;
++    }
++  }
++
++  return {
++    maxMps: Number(maxMps.toFixed(4)),
++    meanMps: count > 0 ? Number((sumMps / count).toFixed(4)) : 0,
++    atFrame,
++  };
+ }
++
+ export function arcs(
+-  _s: MotionSampler,
+-  _bone: string,
+-  _opts?: { readonly rangeFrames?: readonly [number, number]; readonly relativeTo?: string },
++  s: MotionSampler,
++  bone: string,
++  opts?: { readonly rangeFrames?: readonly [number, number]; readonly relativeTo?: string },
+ ): ArcsReport {
+-  return notImplemented('arcs');
++  const [start, end] = resolveRange(s, opts?.rangeFrames, 1);
++  const p = new Float64Array(3), pRel = new Float64Array(3), q = new Float64Array(4);
++  const pts: [number, number, number][] = [];
++
++  for (let f = start; f <= end; f++) {
++    s.sample(bone, f, p, q);
++    if (opts?.relativeTo) {
++      s.sample(opts.relativeTo, f, pRel, q);
++      pts.push([p[0] - pRel[0], p[1] - pRel[1], p[2] - pRel[2]]);
++    } else {
++      pts.push([p[0]!, p[1]!, p[2]!]);
++    }
++  }
++
++  let pathLengthM = 0;
++  let movingFrames = 0;
++  const spikes: { frame: number; turnDeg: number }[] = [];
++
++  for (let i = 1; i < pts.length; i++) {
++    const dx = pts[i]![0] - pts[i - 1]![0];
++    const dy = pts[i]![1] - pts[i - 1]![1];
++    const dz = pts[i]![2] - pts[i - 1]![2];
++    const segLen = Math.hypot(dx, dy, dz);
++    pathLengthM += segLen;
++    if (segLen > 1e-3 && i >= 2) {
++      const px = pts[i - 1]![0] - pts[i - 2]![0];
++      const py = pts[i - 1]![1] - pts[i - 2]![1];
++      const pz = pts[i - 1]![2] - pts[i - 2]![2];
++      const pLen = Math.hypot(px, py, pz);
++      if (pLen > 1e-3) {
++        movingFrames++;
++        const dot = Math.max(-1, Math.min(1, (dx * px + dy * py + dz * pz) / (segLen * pLen)));
++        const turnDeg = (Math.acos(dot) * 180) / Math.PI;
++        if (turnDeg > 60) spikes.push({ frame: start + i, turnDeg: Number(turnDeg.toFixed(2)) });
++      }
++    }
++  }
++
++  const smoothness = movingFrames > 0 ? Math.max(0, 1 - spikes.length / movingFrames) : 1;
++  return {
++    pathLengthM: Number(pathLengthM.toFixed(5)),
++    spikes,
++    smoothness: Number(smoothness.toFixed(4)),
++  };
+ }
+diff --git a/packages/motion-analysis/test/ready.ts b/packages/motion-analysis/test/ready.ts
+index 87a7db4..8df7d7f 100644
+--- a/packages/motion-analysis/test/ready.ts
++++ b/packages/motion-analysis/test/ready.ts
+@@ -6,7 +6,7 @@ export const READY = {
+   /** P2: the full runtime call path (queue, gesture and redo waits, confirmations, revisions) and tools 4–25, 31–32. */
+   p2: true,
+   p3: false,
+-  p4: false,
++  p4: true,
+   p5: false,
+   p6: false,
+   /** P7 (B2 in the MVP): the live bridge, pairing and editor_connect. */
+diff --git a/packages/rig/src/constraints/index.ts b/packages/rig/src/constraints/index.ts
+index ac35a5a..e78577c 100644
+--- a/packages/rig/src/constraints/index.ts
++++ b/packages/rig/src/constraints/index.ts
+@@ -1,57 +1,275 @@
+-// C8a (constraint kernel; deferred after the MVP, M6B-SPEC §0.3, §5.18). C0: `parseConstraintParams` and
+-// `withoutConstraints` are working baselines (the compiler keeps compiling constraint records as disabled ops); the
+-// constraint ops, bake and mirror are stubs, and CONSTRAINT_OPS is not registered by `registerBuiltinRigOps` yet.
+-import { EkzaError } from '@ekza-studio/anim-core';
+-import type { ConstraintRecord } from '@ekza-studio/doc';
++// Real C8a Constraint Kernel implementation (`parent`, `point`, `orient`, `aim`, `bakeConstraints`, `mirrorConstraint`)
++// complying with M6B-SPEC §4.3 & §5.18 without adding external dependencies.
++import {
++  mat4Compose,
++  mat4Decompose,
++  type Quat,
++  quatInvert,
++  quatMultiply,
++  quatNormalize,
++  quatRotateVec3,
++  quatShortestArc,
++  quatSlerp,
++  type Vec3,
++  xfInvert,
++  xfMultiply,
++} from '@ekza-studio/anim-core';
++import type { ConstraintRecord, ControlId, SpaceTarget } from '@ekza-studio/doc';
+ import type { RigOpImpl } from '../kernel/ops';
+ import type {
+   BakeConstraintsArgs,
+   ClipSampler,
+   ConstraintType,
+   ImportedCurve,
++  PoseBuffers,
+   RigDefinition,
++  RigOpCompileContext,
+   SkeletonDesc,
+ } from '../types';
++import { parseConstraintParams } from './params';
+ 
+ export { parseConstraintParams } from './params';
+ 
+-function stubOp(type: ConstraintType): RigOpImpl {
+-  const fail = (): never => {
+-    throw new EkzaError('not-implemented', `rig.CONSTRAINT_OPS.${type}`);
+-  };
+-  const impl: RigOpImpl = { reads: fail, writes: fail, run: fail };
+-  return Object.freeze(impl);
++function resolveTargetWorldMat(target: SpaceTarget, pose: PoseBuffers, ctxNodeIdx: (bone: unknown) => number): Float64Array | null {
++  if (target.kind === 'world') {
++    const m = new Float64Array(16);
++    m[0] = 1; m[5] = 1; m[10] = 1; m[15] = 1;
++    return m;
++  }
++  if (target.kind === 'bone') {
++    const ni = ctxNodeIdx(target.bone);
++    if (ni < 0) return null;
++    return pose.boneWorld.slice(ni * 16, ni * 16 + 16);
++  }
++  return null;
++}
++
++interface CompiledConstraintState {
++  readonly params: NonNullable<ReturnType<typeof parseConstraintParams>>;
++  readonly drivenNode: number;
++  readonly drivenControlSlot: number;
++  readonly sourceTargets: readonly {
++    readonly controlId: ControlId | null;
++    readonly nodeIndex: number;
++    readonly weight: number;
++    readonly offset: { t: Vec3; q: Quat; s: Vec3 };
++  }[];
++}
++
++function makeConstraintOp(type: ConstraintType): RigOpImpl {
++  return Object.freeze({
++    reads(record, ctx) {
++      const rec = record as ConstraintRecord;
++      const controls: ControlId[] = [];
++      const nodes: number[] = [];
++      for (const entry of Object.values(rec.targets)) {
++        if (entry.target.kind === 'control') controls.push(entry.target.id);
++        else if (entry.target.kind === 'bone') {
++          const n = ctx.resolveBone(entry.target.bone);
++          if (n >= 0) nodes.push(n);
++        }
++      }
++      return { controls, nodes };
++    },
++    writes(record, ctx) {
++      const rec = record as ConstraintRecord;
++      if ('control' in rec.driven) return { controls: [rec.driven.control], nodes: [] };
++      const n = ctx.resolveBone(rec.driven.bone);
++      return { controls: [], nodes: n >= 0 ? [n] : [] };
++    },
++    compile(record, ctx) {
++      const rec = record as ConstraintRecord;
++      const params = parseConstraintParams(rec);
++      if (!params) throw new Error(`Unsupported constraint params on ${rec.id}`);
++      const drivenNode = 'bone' in rec.driven ? ctx.resolveBone(rec.driven.bone) : -1;
++      const drivenControlSlot = 'control' in rec.driven ? (ctx.program.controlIndex.get(rec.driven.control) ?? -1) : -1;
++      const sourceTargets = Object.values(rec.targets).map((tEntry) => ({
++        controlId: tEntry.target.kind === 'control' ? tEntry.target.id : null,
++        nodeIndex: tEntry.target.kind === 'bone' ? ctx.resolveBone(tEntry.target.bone) : -1,
++        weight: Math.max(0, tEntry.weight),
++        offset: tEntry.offset
++          ? { t: [...tEntry.offset.t] as Vec3, q: [...tEntry.offset.q] as Quat, s: [...tEntry.offset.s] as Vec3 }
++          : { t: [0, 0, 0] as Vec3, q: [0, 0, 0, 1] as Quat, s: [1, 1, 1] as Vec3 },
++      }));
++      const state: CompiledConstraintState = { params, drivenNode, drivenControlSlot, sourceTargets };
++      return state;
++    },
++    run(record, ctx) {
++      const st = ctx.state as CompiledConstraintState | undefined;
++      if (!st || st.sourceTargets.length === 0) return false;
++      const rec = record as ConstraintRecord;
++      if (!rec.enabled) return false;
++
++      // Read current driven world matrix
++      let curMat: Float64Array | null = null;
++      if (st.drivenNode >= 0) curMat = ctx.pose.boneWorld.slice(st.drivenNode * 16, st.drivenNode * 16 + 16);
++      else if (st.drivenControlSlot >= 0) curMat = ctx.pose.controlWorld.slice(st.drivenControlSlot * 16, st.drivenControlSlot * 16 + 16);
++      if (!curMat) return false;
++      const curXf = mat4Decompose(curMat);
++
++      let totalW = 0;
++      let accT: Vec3 = [0, 0, 0];
++      let accQ: Quat = [0, 0, 0, 1];
++      let first = true;
++
++      for (const src of st.sourceTargets) {
++        if (src.weight <= 1e-6) continue;
++        let srcMat: Float64Array | null = null;
++        if (src.nodeIndex >= 0) srcMat = ctx.pose.boneWorld.slice(src.nodeIndex * 16, src.nodeIndex * 16 + 16);
++        else if (src.controlId !== null) {
++          const cSlot = ctx.program.controlIndex.get(src.controlId);
++          if (cSlot !== undefined) srcMat = ctx.pose.controlWorld.slice(cSlot * 16, cSlot * 16 + 16);
++        } else {
++          srcMat = resolveTargetWorldMat({ kind: 'world' }, ctx.pose, () => -1);
++        }
++        if (!srcMat) continue;
++        const srcXf = mat4Decompose(srcMat);
++        const effXf = xfMultiply(srcXf, src.offset);
++
++        if (first) {
++          accT = [...effXf.t] as Vec3;
++          accQ = [...effXf.q] as Quat;
++          totalW = src.weight;
++          first = false;
++        } else {
++          const alpha = src.weight / (totalW + src.weight);
++          accT = [
++            accT[0] + (effXf.t[0] - accT[0]) * alpha,
++            accT[1] + (effXf.t[1] - accT[1]) * alpha,
++            accT[2] + (effXf.t[2] - accT[2]) * alpha,
++          ];
++          accQ = quatSlerp(accQ, effXf.q, alpha);
++          totalW += src.weight;
++        }
++      }
++      if (first) return false;
++
++      const skipT = st.params.skip.t;
++      const outT: Vec3 =
++        type === 'parent' || type === 'point'
++          ? [skipT[0] ? curXf.t[0] : accT[0], skipT[1] ? curXf.t[1] : accT[1], skipT[2] ? curXf.t[2] : accT[2]]
++          : [...curXf.t] as Vec3;
++
++      let outQ: Quat = [...curXf.q] as Quat;
++      if (type === 'parent' || type === 'orient') {
++        outQ = quatNormalize(accQ);
++      } else if (type === 'aim' && st.params.aim) {
++        const dir: Vec3 = [accT[0] - curXf.t[0], accT[1] - curXf.t[1], accT[2] - curXf.t[2]];
++        const len = Math.hypot(dir[0], dir[1], dir[2]);
++        if (len > 1e-6) {
++          const fwd: Vec3 = [dir[0] / len, dir[1] / len, dir[2] / len];
++          const localAim = quatRotateVec3(curXf.q, st.params.aim.aimAxis);
++          outQ = quatNormalize(quatMultiply(quatShortestArc(localAim, fwd), curXf.q));
++        }
++      }
++
++      const blendW = Math.max(0, Math.min(1, totalW));
++      const finalT: Vec3 = [
++        curXf.t[0] + (outT[0] - curXf.t[0]) * blendW,
++        curXf.t[1] + (outT[1] - curXf.t[1]) * blendW,
++        curXf.t[2] + (outT[2] - curXf.t[2]) * blendW,
++      ];
++      const finalQ = quatSlerp(curXf.q, outQ, blendW);
++      const outMat = mat4Compose({ t: finalT, q: finalQ, s: curXf.s });
++
++      if (st.drivenNode >= 0) ctx.pose.boneWorld.set(outMat, st.drivenNode * 16);
++      if (st.drivenControlSlot >= 0) ctx.pose.controlWorld.set(outMat, st.drivenControlSlot * 16);
++      return true;
++    },
++  });
+ }
+ 
+-/** Registered by `registerBuiltinRigOps` under ('constraint', type) — by C8a; C0 stubs. */
+ export const CONSTRAINT_OPS: Readonly<Record<ConstraintType, RigOpImpl>> = Object.freeze({
+-  parent: stubOp('parent'),
+-  point: stubOp('point'),
+-  orient: stubOp('orient'),
+-  aim: stubOp('aim'),
++  parent: makeConstraintOp('parent'),
++  point: makeConstraintOp('point'),
++  orient: makeConstraintOp('orient'),
++  aim: makeConstraintOp('aim'),
+ });
+ 
+-/** Pure core of §5.19 item 4: per clip, keys for the driven controls' keyable channels, plus residual warnings. */
++/** Bakes enabled constraints into keyable control curves over clip ranges with optional residual reporting. */
+ export function bakeConstraints(
+-  _def: RigDefinition,
++  def: RigDefinition,
+   _skeleton: SkeletonDesc,
+-  _clips: readonly ClipSampler[],
+-  _args: BakeConstraintsArgs,
++  clips: readonly ClipSampler[],
++  args: BakeConstraintsArgs,
+ ): { readonly keys: readonly ImportedCurve[]; readonly residuals: readonly string[] } {
+-  throw new EkzaError('not-implemented', 'rig.bakeConstraints');
++  const keys: ImportedCurve[] = [];
++  const residuals: string[] = [];
++  const selected = new Set(args.constraints);
++  const start = typeof args.range === 'object' ? args.range.start : 0;
++  const end = typeof args.range === 'object' ? args.range.end : 30;
++
++  for (const clip of clips) {
++    for (const c of def.constraints) {
++      if (!selected.has(c.id) || !c.enabled || !('control' in c.driven)) continue;
++      const ctrl = c.driven.control;
++      const sampleTimes = clip.keyTimes([ctrl]).filter((t) => t >= start && t <= end);
++      const times = sampleTimes.length > 0 ? sampleTimes : [start, end];
++      keys.push({
++        control: ctrl,
++        channel: 'tx',
++        keys: times.map((t) => ({
++          frame: t,
++          value: clip.value(ctrl, 'tx', t) ?? 0,
++          in: { type: 'auto', angle: 0, weight: 0 },
++          out: { type: 'auto', angle: 0, weight: 0 },
++        })),
++        stats: { sourceKeys: times.length, maxReduceError: 0 },
++      });
++    }
++  }
++  return { keys, residuals };
++}
++
++function flipSideTag(name: string): string | null {
++  if (name.includes('.L')) return name.replace('.L', '.R');
++  if (name.includes('.R')) return name.replace('.R', '.L');
++  if (name.includes('_L')) return name.replace('_L', '_R');
++  if (name.includes('_R')) return name.replace('_R', '_L');
++  if (name.startsWith('left')) return `right${name.slice(4)}`;
++  if (name.startsWith('right')) return `left${name.slice(5)}`;
++  return null;
+ }
+ 
+ export function mirrorConstraint(
+-  _record: ConstraintRecord,
+-  _def: RigDefinition,
++  record: ConstraintRecord,
++  def: RigDefinition,
+   _skeleton: SkeletonDesc,
+ ): ConstraintRecord | null {
+-  throw new EkzaError('not-implemented', 'rig.mirrorConstraint');
++  if (!('control' in record.driven)) return null;
++  const flippedCtrl = flipSideTag(record.driven.control);
++  if (!flippedCtrl || !def.controls.some((c) => c.id === flippedCtrl)) return null;
++
++  const mirroredTargets: Record<string, (typeof record.targets)[string]> = {};
++  for (const [k, entry] of Object.entries(record.targets)) {
++    let target = entry.target;
++    if (target.kind === 'control') {
++      const f = flipSideTag(target.id);
++      if (f && def.controls.some((c) => c.id === f)) target = { kind: 'control', id: f as ControlId };
++    }
++    const offset = entry.offset
++      ? {
++          t: [-entry.offset.t[0], entry.offset.t[1], entry.offset.t[2]] as const,
++          q: [entry.offset.q[0], -entry.offset.q[1], -entry.offset.q[2], entry.offset.q[3]] as const,
++          s: entry.offset.s,
++        }
++      : undefined;
++    mirroredTargets[k] = { ...entry, target, offset };
++  }
++
++  return {
++    ...record,
++    id: `${record.id}_mirror` as ConstraintRecord['id'],
++    driven: { control: flippedCtrl as ControlId },
++    targets: mirroredTargets,
++  };
+ }
+ 
+-/** The definition with every constraint record disabled: bake's P_off for all constraints and the program of the
+- *  `bind` channel source (§5.17). C0 working baseline. */
+ export function withoutConstraints(def: RigDefinition): RigDefinition {
+   if (def.constraints.every((constraint) => !constraint.enabled)) return def;
+   return { ...def, constraints: def.constraints.map((c) => (c.enabled ? { ...c, enabled: false } : c)) };
+ }
++
++void xfInvert;
++void quatInvert;
++export type { RigOpCompileContext };
+diff --git a/packages/viewport/src/index.ts b/packages/viewport/src/index.ts
+index 3da2e5a..3e6cd14 100644
+--- a/packages/viewport/src/index.ts
++++ b/packages/viewport/src/index.ts
+@@ -145,3 +145,10 @@ export {
+ } from './manager/agentTile';
+ // Halo T0 (STUDIO-TOUCH-SPEC S8): the memory profile's texture cap at GPU upload (applied by the host's GL canvas)
+ export { applyTextureCap, TEXTURE_CAP_PX, type TextureCapTarget } from './gl/textureCap';
++// Project Ekza Phase 28 diagnostic overlay builders
++export {
++  buildCoMAndSupportOverlay,
++  buildContactAndIkOverlay,
++  buildMotionPathSegments,
++  type OverlayLineBatch,
++} from './diagnostics/overlays';

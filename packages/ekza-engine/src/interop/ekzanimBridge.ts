@@ -22,7 +22,7 @@ export interface EkzanimProjectDocument {
   readonly fps: number;
   readonly durationSec: number;
   readonly rigPreset: string;
-  readonly bendProfile?: 'sharp' | 'bevel' | 'smooth';
+  readonly bendProfile?: 'sharp' | 'bevel' | 'smooth' | 'studio';
   readonly skinPath: string;
   readonly skinSha256: string;
   readonly layers: readonly {

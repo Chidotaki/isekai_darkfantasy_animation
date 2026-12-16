@@ -1,6 +1,6 @@
 import { MC_PX, PoseBuffer, type VoxelRigSpec } from './voxelRig.js';
 
-export type BendProfile = 'sharp' | 'bevel' | 'smooth';
+export type BendProfile = 'sharp' | 'bevel' | 'smooth' | 'studio';
 
 // Retain all animation channel names. Only the distal bind pivots move.
 // The original palm centre and the four sole corners stay fixed in bind space.
@@ -40,13 +40,18 @@ export function retargetSeamless(source: PoseBuffer, target: VoxelRigSpec) {
 export function rail(angle: number, z: number, t: number, profile: BendProfile) {
   const reach = 3.5;
   const a = Math.max(-2*Math.PI/3, Math.min(2*Math.PI/3, angle));
+  // A four-pixel section has only 3.5 - 2 tan(60°) pixels left on
+  // its inner tangent at 120°. Recess the inner rail at BOTH tangencies
+  // before the miter pinches. Keep the outside edge at its bind radius.
+  const relief = Math.max(0, (Math.abs(a)-Math.PI*0.4)/(Math.PI*4/15));
+  if (profile==='studio' && a*z<0) z *= 1 - 0.22*relief**2;
   const start = [reach, z] as const;
   const end = [-reach*Math.cos(a)-z*Math.sin(a), -reach*Math.sin(a)+z*Math.cos(a)] as const;
   // Ease the inside crease before the two inner tangents coincide.
   const fold = Math.max(0, (Math.abs(a)-Math.PI/2)/(Math.PI/6));
-  const creaseZ = a*z<0 ? z*(1-0.095*fold*fold) : z;
+  const creaseZ = a*z<0 && profile!=='studio' ? z*(1-0.095*fold*fold) : z;
   const corner = [-creaseZ*Math.tan(a/2), creaseZ] as const;
-  const softness = profile === 'sharp' ? 0 : profile === 'bevel' ? 0.54 : 0.92;
+  const softness = profile === 'sharp' ? 0 : profile === 'bevel' ? 0.54 : profile === 'studio' ? 0.50 : 0.92;
   return start.map((v, i) => {
     const hard = v*Math.max(1-2*t,0) + corner[i]!*(1-Math.abs(2*t-1)) + end[i]!*Math.max(2*t-1,0);
     const curve = v*(1-t)**2 + 2*(1-t)*t*corner[i]! + t*t*end[i]!;
@@ -66,7 +71,10 @@ export function buildSeamlessSkin(T: Three, rig: VoxelRigSpec, bones: Three[]) {
     const parent = torso ? 'Chest' : bones[index(name)].parent.name;
     const end = torso ? 'Hips' : (arm ? 'Hand_' : 'Foot_') + name.slice(-1);
     const w = torso ? 8 : 4, pad = overlay ? 0.25 : 0;
-    const g = new T.BoxGeometry(w+2*pad,12+2*pad,4+2*pad,1,24,1);
+    // Redistribute the same 13 joints across the whole bend (including
+    // its tangencies). The adjacent rigid bands absorb the small inset.
+    const studio = profile==='studio', redistribute=studio && !torso;
+    const g = new T.BoxGeometry(w+2*pad,12+2*pad,4+2*pad,1,redistribute?22:24,1);
     const pos = g.attributes.position, uv = g.attributes.uv;
     const ids: number[] = [], weights: number[] = [];
     const map = new Map<number, number>();
@@ -86,19 +94,30 @@ export function buildSeamlessSkin(T: Three, rig: VoxelRigSpec, bones: Three[]) {
       }
     }
     for (let i=0;i<pos.count;i++) {
-      const d = Math.round((6-pos.getY(i)*6/(6+pad))*2)/2;
+      const row = Math.round((6-pos.getY(i)*6/(6+pad))*(redistribute?11/6:2));
+      const d = !redistribute || row<5 ? row/2 : row>17 ? (row+2)/2 : 2.5+(row-5)*7/12;
+      if (redistribute) {
+        pos.setY(i,6-d);
+        if (row>0 && row<22) uv.setY(i,(atlasY+4+d)/64);
+      }
       const radius = torso ? 1 : 1-0.02*Math.max(0,Math.min(1,(d-5)/2));
       // Slightly bury the medial sleeve edge within the shoulder socket.
-      const shoulder = arm && cx*pos.getX(i)<0 ? -Math.sign(cx)*0.20*Math.max(0,1-Math.abs(d-2)/2) : 0;
+      const medial = cx*pos.getX(i)<0;
+      const shoulder = arm && medial ? -Math.sign(cx)*0.20*Math.max(0,1-Math.abs(d-2)/2) : 0;
       pos.setXYZ(i,(cx+pos.getX(i)*radius+shoulder)*px,(top-6+pos.getY(i))*px,pos.getZ(i)*radius*px);
       let a=index(parent), b=index(name), mix=0;
       if (torso) {
         a=index(d<=6?'Chest':'Spine'); b=index(d<=6?'Spine':'Hips');
         mix=Math.min(1,Math.max(0,(d-(d<=6?2:6))/4));
-      } else if (d>2.5 && d<9.5) {
+      } else if (redistribute && d<=2 && (medial || !arm)) {
+        // Blend the inner socket to its carrier. Avoid pinning the
+        // outside shoulder to the chest when the arm is raised.
+        b=index(arm?'Chest':'Hips');
+        mix=arm ? 0.35*(1-Math.abs(d-1.25)/1.75) : 0.22*(1-d/2);
+      } else if (redistribute ? d>=2.5 && d<=9.5 : d>2.5 && d<9.5) {
         if (!map.has(d)) {
           const bone = new T.Bone();
-          bone.name = 'Bend_'+name+'_'+Math.round(d*2);
+          bone.name = 'Bend_'+name+'_'+(redistribute?row+1:Math.round(d*2));
           const control = bones[index(name)];
           control.parent.add(bone);
           bone.position.copy(control.position);
@@ -108,9 +127,14 @@ export function buildSeamlessSkin(T: Three, rig: VoxelRigSpec, bones: Three[]) {
           map.set(d,id);
         }
         a=b=map.get(d)!;
+        // Let the boot turn before the cuff can become the lowest point.
+        if (redistribute && !arm && d>8.5) {
+          b=index(end);
+          mix=(d-8.5)/3;
+        }
       } else if (d>=9.5) {
         a=index(name); b=index(end);
-        mix=Math.min(1,Math.max(0,(d-9.5)/1.5));
+        mix=Math.min(1,Math.max(0,redistribute && !arm ? (d-8.5)/3 : (d-9.5)/(studio?2:1.5)));
         // Linear falloff avoids concentrating most of the twist in one quad.
       }
       ids.push(a,b,0,0); weights.push(1-mix,mix,0,0);
@@ -139,7 +163,9 @@ export function updateBendRings(T: Three, skin: ReturnType<typeof buildSeamlessS
     const twist = new T.Quaternion().slerp(residual,t);
     bone.position.set(0,(ya+yb)*skin.px/2,(za+zb)*skin.px/2).applyQuaternion(twist).add(control.position);
     bone.quaternion.copy(twist).multiply(new T.Quaternion().setFromAxisAngle(x,Math.atan2(ya-yb,zb-za)));
-    bone.scale.set(1,1,Math.hypot(yb-ya,zb-za)/4);
+    // Allow a small lateral bulge where the rounded corner loses volume.
+    const spread = skin.profile==='studio' ? 0.075*(angle/(2*Math.PI/3))**2*Math.sin(Math.PI*t) : 0;
+    bone.scale.set(1+spread,1,Math.hypot(yb-ya,zb-za)/4);
   }
 }
 
@@ -149,7 +175,8 @@ function bindRings(root: Three) {
   const rings: Ring[] = [];
   root.traverse((bone: Three) => {
     const match=/^Bend_((?:Calf|Forearm)_[LR])_(\d+)$/.exec(bone.name);
-    if (match) rings.push({bone,control:root.getObjectByName(match[1]!),t:(Number(match[2])-5)/14});
+    if (match) rings.push({bone,control:root.getObjectByName(match[1]!),t:root.getObjectByName('Hips').userData.bendProfile==='studio'
+      ? (Number(match[2])-6)/12 : (Number(match[2])-5)/14});
   });
   if (rings.length!==52) throw new Error('Incomplete V2 ring skeleton');
   bindings.set(root,rings);

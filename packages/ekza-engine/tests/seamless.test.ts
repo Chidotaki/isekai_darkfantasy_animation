@@ -35,8 +35,22 @@ describe('Seamless V2 control contract',()=>{
     expect(diag.bladeBaseWorld).toEqual(getWeaponSegmentWorld(p).a);
     expect(contract.crossguardBoundsLocal.min[2]).toBeGreaterThan(2.8*MC_PX);
   });
+  it('relieves both inner tangencies without changing the default profile',()=>{
+    const source=createYuuVoxelRig();
+    expect(seamlessRig(source).visual.seamless).toBe('bevel');
+    expect(seamlessRig(source,'studio').bones).toEqual(seamlessRig(source).bones);
+    for(const sign of [-1,1]){
+      const a=sign*2*Math.PI/3,z=-sign*2;
+      const tangent=(mode:'studio'|'bevel')=>{
+        const [y0,z0]=rail(a,z,0,mode),[y1,z1]=rail(a,z,1,mode);
+        return Math.hypot(y0-y1,z0-z1);
+      };
+      expect(tangent('studio')).toBeGreaterThan(tangent('bevel'));
+      expect(rail(0,z,.5,'studio')).toEqual(rail(0,z,.5,'bevel'));
+    }
+  });
   it('keeps ordered inner and outer rails with positive cross-section through 120 degrees',()=>{
-    for(const mode of ['sharp','bevel','smooth'] as const)for(let d=-120;d<=120;d+=2){
+    for(const mode of ['sharp','bevel','smooth','studio'] as const)for(let d=-120;d<=120;d+=2){
       const a=d*Math.PI/180;
       for(let i=0;i<=14;i++){
         const p=rail(a,-2,i/14,mode),q=rail(a,2,i/14,mode);

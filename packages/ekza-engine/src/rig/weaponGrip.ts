@@ -19,6 +19,8 @@ export interface WeaponGripContract {
   readonly wristBone: 'Hand_R' | 'Hand_L';
   readonly forearmBone: 'Forearm_R' | 'Forearm_L';
   readonly socketBone: 'Weapon_R' | 'Weapon_L';
+  /** V2 uses the distal palm envelope in actual Hand_R space. */
+  readonly palmInHand?: LocalBoxBounds;
   /** Palm center in Forearm local coordinates (center of the 4x4 fist grasp zone). */
   readonly palmCenterInForearmLocal: ReadonlyVec3;
   /** Grasp volume AABB in Forearm local coordinates (`4x4` fist interior). */
@@ -71,6 +73,9 @@ export function buildWeaponGripContract(rig: VoxelRigSpec, weapon?: WeaponSocket
   // Thus in Forearm_R space: x,z in [-1.96..1.96]*px, y in [-6.00..+0.25]*px.
   // Hand_R sits at [0, -5.2*px, 0] inside Forearm_R — exact center of the lower fist ring!
   const fistHalfXZ = 1.96 * px;
+  // The rotating rectangular cuff has a wider diagonal than the rigid fist.
+  const guardStart = rig.visual.seamless ? 2.92 : 2.60;
+  const guardEnd = guardStart + 0.62;
   const bladeStartZ = wSpec?.gripOffsetLocal[2] ?? 3.22 * px; // +0.1674m (3.3cm knuckle clearance across +/-22 deg wrist sweeps)
   const tipZ = wSpec?.tipOffsetLocal[2] ?? (isYuu ? 0.94 * s : 0.92 * s);
 
@@ -82,6 +87,10 @@ export function buildWeaponGripContract(rig: VoxelRigSpec, weapon?: WeaponSocket
     forearmBone: 'Forearm_R',
     socketBone: 'Weapon_R',
     palmCenterInForearmLocal: [0, -5.2 * px, 0],
+    ...(rig.visual.seamless ? {palmInHand: {
+      min: [-fistHalfXZ, -1.5*px, -fistHalfXZ] as Vec3,
+      max: [fistHalfXZ, -0.5*px, fistHalfXZ] as Vec3,
+    }} : {}),
     palmGraspVolumeInForearm: {
       min: [-fistHalfXZ, -6.0 * px, -fistHalfXZ],
       max: [fistHalfXZ, -4.1 * px, fistHalfXZ],
@@ -91,19 +100,19 @@ export function buildWeaponGripContract(rig: VoxelRigSpec, weapon?: WeaponSocket
       max: [fistHalfXZ, 0.25 * px, fistHalfXZ],
     },
     // Character grip aligns weapon +Z forward cleanly out of the knuckles (+Z) and cutting edge +Y upward
-    characterGripLocal: identityTransform(),
+    characterGripLocal: rig.visual.seamless ? {...identityTransform(), t: [0,-0.7*px,0]} : identityTransform(),
     weaponGripLocal: identityTransform(),
     // Handle spans through palm [-2.85px .. +2.60px] so pommel clears -Z back of fist (-1.96px) and guard clears +/-22 deg wrist sweeps
     handleSpanLocal: [
       [0, 0, -2.85 * px],
-      [0, 0, 2.60 * px],
+      [0, 0, guardStart * px],
     ],
     // Crossguard sits strictly IN FRONT OF the fist front face (+1.96px) with knuckle clearance: z in [2.60px .. 3.22px] -> 0mm burial!
     crossguardBoundsLocal: {
-      min: [-0.024 * s, -0.072 * s, 2.60 * px],
-      max: [0.024 * s, 0.072 * s, 3.22 * px],
+      min: [-0.024 * s, -0.072 * s, guardStart * px],
+      max: [0.024 * s, 0.072 * s, guardEnd * px],
     },
-    bladeBaseLocal: [0, 0, Math.max(3.22 * px, bladeStartZ)],
+    bladeBaseLocal: [0, 0, Math.max(guardEnd * px, bladeStartZ)],
     bladeTipLocal: [0, 0, tipZ],
     bladeEdgeDirLocal: [0, 1, 0],
     bladeRadiusM: wSpec?.bladeRadiusM ?? 0.032,
@@ -153,7 +162,7 @@ export function evaluateWeaponGripDiagnostics(
   const handXf = pose.getWorldTransform(pose.indexOf(contract.wristBone));
   const socketXf = pose.getWorldTransform(pose.indexOf(contract.socketBone));
   const expectedWeaponXf = computeWeaponWorldTransform(handXf, contract);
-  const actualWeaponXf = xfMultiply(socketXf, contract.characterGripLocal);
+  const actualWeaponXf = pose.rig.visual.seamless ? socketXf : xfMultiply(socketXf, contract.characterGripLocal);
 
   const gripPosErrorM = vec3Dist(expectedWeaponXf.t, actualWeaponXf.t);
   const expDir = vec3Normalize(transformPoint(expectedWeaponXf, [0, 0, 1]).map((v, i) => v - expectedWeaponXf.t[i]!) as Vec3);
@@ -161,7 +170,9 @@ export function evaluateWeaponGripDiagnostics(
   const dot = Math.max(-1, Math.min(1, expDir[0] * actDir[0] + expDir[1] * actDir[1] + expDir[2] * actDir[2]));
   const gripOrientationErrorDeg = (Math.acos(dot) * 180) / Math.PI;
 
-  const faInv = xfInvert(pose.getWorldTransform(pose.indexOf(contract.forearmBone)));
+  // This broad phase follows the rigid distal ring. The cuff and the rest
+  // of the body require the rendered-triangle check in inspectSkinnedSurface.
+  const faInv = xfInvert(contract.palmInHand ? handXf : pose.getWorldTransform(pose.indexOf(contract.forearmBone)));
   // Sample handle along its span in Forearm_R space to verify it occupies the grasp volume
   const [hA, hB] = contract.handleSpanLocal;
   let insidePalmSamples = 0;
@@ -170,7 +181,7 @@ export function evaluateWeaponGripDiagnostics(
     const u = i / H_SAMPLES;
     const lp: Vec3 = [hA[0] + (hB[0] - hA[0]) * u, hA[1] + (hB[1] - hA[1]) * u, hA[2] + (hB[2] - hA[2]) * u];
     const inFa = transformPoint(faInv, transformPoint(actualWeaponXf, lp));
-    if (distancePointToLocalBox(inFa, contract.palmGraspVolumeInForearm) <= 0.002) {
+    if (distancePointToLocalBox(inFa, contract.palmInHand ?? contract.palmGraspVolumeInForearm) <= 0.002) {
       insidePalmSamples++;
     }
   }
@@ -188,10 +199,10 @@ export function evaluateWeaponGripDiagnostics(
   let minGuardClearM = Infinity;
   for (const pt of guardBackPts) {
     const inFa = transformPoint(faInv, transformPoint(actualWeaponXf, pt));
-    minGuardClearM = Math.min(minGuardClearM, signedClearancePointToLocalBox(inFa, contract.forearmBoxBoundsLocal));
+    minGuardClearM = Math.min(minGuardClearM, signedClearancePointToLocalBox(inFa, contract.palmInHand ?? contract.forearmBoxBoundsLocal));
   }
   const bladeBaseInFa = transformPoint(faInv, transformPoint(actualWeaponXf, contract.bladeBaseLocal));
-  const bladeBaseClearM = signedClearancePointToLocalBox(bladeBaseInFa, contract.forearmBoxBoundsLocal);
+  const bladeBaseClearM = signedClearancePointToLocalBox(bladeBaseInFa, contract.palmInHand ?? contract.forearmBoxBoundsLocal);
 
   // Measure actual 3D OBB distance from blade segment to Head (8x8x8 + 0.45px hair overlay) & Torso (8x12x4 + 0.25px jacket)
   const headInv = xfInvert(pose.getWorldTransform(pose.indexOf('Head')));
@@ -240,9 +251,9 @@ export function evaluateWeaponGripDiagnostics(
     minOtherBodyM = Math.min(minOtherBodyM, seg.surfaceGapM);
   }
 
-  // Since Forearm_R & fist have 0 separate vertices on Hand_R, large Hand_R local angles skew the sword obliquely inside the rigid fist
+  // V2 palm and socket share Hand_R. V1 has an independently rotating socket inside a rigid forearm.
   const handRelQ = pose.getLocalQuat(pose.indexOf(contract.wristBone));
-  const wristRelativeToFistDeg = (2 * Math.acos(Math.max(-1, Math.min(1, Math.abs(handRelQ[3])))) * 180) / Math.PI;
+  const wristRelativeToFistDeg = pose.rig.visual.seamless ? gripOrientationErrorDeg : (2 * Math.acos(Math.max(-1, Math.min(1, Math.abs(handRelQ[3])))) * 180) / Math.PI;
 
   return {
     weaponId: contract.weaponId,

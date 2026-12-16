@@ -1,0 +1,50 @@
+[
+  {
+    "name": "combat_idle",
+    "id": "asakura-yuu",
+    "samples": 37,
+    "minY": 0.023832755994088975,
+    "maxHinge": 71.13546034781025,
+    "propHits": 0
+  },
+  {
+    "name": "combat_idle",
+    "id": "tachibana-kairyu",
+    "samples": 37,
+    "minY": 0.013685487722868627,
+    "maxHinge": 71.13546034781025,
+    "propHits": 0
+  },
+  {
+    "name": "combat_dash_forward",
+    "id": "asakura-yuu",
+    "samples": 66,
+    "minY": -0.09376223326674826,
+    "maxHinge": 110.56488465954108,
+    "propHits": 9
+  },
+  {
+    "name": "combat_dash_forward",
+    "id": "tachibana-kairyu",
+    "samples": 66,
+    "minY": -0.10288749625696085,
+    "maxHinge": 110.56488465954108,
+    "propHits": 9
+  },
+  {
+    "name": "sword_horizontal_slash",
+    "id": "asakura-yuu",
+    "samples": 77,
+    "minY": -0.05076720822416087,
+    "maxHinge": 142.86367576162155,
+    "propHits": 0
+  },
+  {
+    "name": "sword_horizontal_slash",
+    "id": "tachibana-kairyu",
+    "samples": 77,
+    "minY": -0.0617448437120868,
+    "maxHinge": 142.86367576162155,
+    "propHits": 0
+  }
+]

@@ -94,7 +94,7 @@ function signedMarginToPolygon2D(px: number, pz: number, hull: readonly (readonl
 
 /**
  * Computes actual world-space rendered sole geometry corners directly from the lower-leg/boot
- * cuboid bound to `Calf_L` / `Calf_R` in `glbExporter.ts` (`wPx=3.92, hPx=6.25, dPx=3.92`, bottom face `y = -6*MC_PX*s`).
+ * V2 uses the rigid sole ring local to Foot. The V1 cuboid is bound to `Calf_L` / `Calf_R` in `glbExporter.ts` (`wPx=3.92, hPx=6.25, dPx=3.92`, bottom face `y = -6*MC_PX*s`).
  */
 export function evaluateFootSoleGeometry(pose: PoseBuffer, foot: 'L' | 'R', floorY = 0): FootSoleGeometryReport {
   pose.evaluateFK();
@@ -102,11 +102,11 @@ export function evaluateFootSoleGeometry(pose: PoseBuffer, foot: 'L' | 'R', floo
   const px = MC_PX * s;
   const hx = 1.96 * px;
   const hz = 1.96 * px;
-  const by = -6.0 * px;
+  const by = pose.rig.visual.seamless ? -pose.rig.metadata.footSoleOffsetY : -6.0 * px;
 
   const calfName = foot === 'L' ? 'Calf_L' : 'Calf_R';
   const footName = foot === 'L' ? 'Foot_L' : 'Foot_R';
-  const calfXf = pose.getWorldTransform(pose.indexOf(calfName));
+  const calfXf = pose.getWorldTransform(pose.indexOf(pose.rig.visual.seamless ? footName : calfName));
   const ankleCenterWorld = pose.getWorldPos(footName);
 
   // Medial vs lateral side depends on foot side (+X is L, -X is R in character space)

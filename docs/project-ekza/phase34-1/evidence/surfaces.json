@@ -1,0 +1,1030 @@
+{
+  "asakura-yuu": {
+    "id": "asakura-yuu",
+    "frames": [
+      {
+        "frame": 0,
+        "title": "Elbow 0",
+        "min": 1,
+        "max": 1,
+        "soles": {
+          "Foot_L": 1.1265277877203772e-8,
+          "Foot_R": 1.1265277877203772e-8
+        },
+        "lowest": 1.1265277877203772e-8,
+        "guardGap": 0.049919998980164526,
+        "intersections": {
+          "sword_crossguard": 0,
+          "sword_blade_core": 0,
+          "sword_blade_edge": 0,
+          "sword_blade_tip": 0
+        }
+      },
+      {
+        "frame": 1,
+        "title": "Knee 0",
+        "min": 0.9999991196860201,
+        "max": 1.0000002659284868,
+        "soles": {
+          "Foot_L": 1.1265277877203772e-8,
+          "Foot_R": 1.1265277877203772e-8
+        },
+        "lowest": 1.1265277877203772e-8,
+        "guardGap": 0.049919998980164526,
+        "intersections": {
+          "sword_crossguard": 0,
+          "sword_blade_core": 0,
+          "sword_blade_edge": 0,
+          "sword_blade_tip": 0
+        }
+      },
+      {
+        "frame": 2,
+        "title": "Elbow 30",
+        "min": 0.8250011586066183,
+        "max": 1.1501883198898646,
+        "soles": {
+          "Foot_L": 1.1265277877203772e-8,
+          "Foot_R": 1.1265277877203772e-8
+        },
+        "lowest": 1.1265277877203772e-8,
+        "guardGap": 0.049919998980164526,
+        "intersections": {
+          "sword_crossguard": 0,
+          "sword_blade_core": 0,
+          "sword_blade_edge": 0,
+          "sword_blade_tip": 0
+        }
+      },
+      {
+        "frame": 3,
+        "title": "Knee 30",
+        "min": 0.8250006246769749,
+        "max": 1.1501878900683995,
+        "soles": {
+          "Foot_L": 1.1265277877203772e-8,
+          "Foot_R": -0.009159914573347964
+        },
+        "lowest": -0.009159914573347964,
+        "guardGap": 0.049919998980164526,
+        "intersections": {
+          "sword_crossguard": 0,
+          "sword_blade_core": 0,
+          "sword_blade_edge": 0,
+          "sword_blade_tip": 0
+        }
+      },
+      {
+        "frame": 4,
+        "title": "Elbow 60",
+        "min": 0.6028236291041074,
+        "max": 1.3172777730519176,
+        "soles": {
+          "Foot_L": 1.1265277877203772e-8,
+          "Foot_R": 1.1265277877203772e-8
+        },
+        "lowest": 1.1265277877203772e-8,
+        "guardGap": 0.04991999898016454,
+        "intersections": {
+          "sword_crossguard": 0,
+          "sword_blade_core": 0,
+          "sword_blade_edge": 0,
+          "sword_blade_tip": 0
+        }
+      },
+      {
+        "frame": 5,
+        "title": "Knee 60",
+        "min": 0.60282321785746,
+        "max": 1.3172779163120647,
+        "soles": {
+          "Foot_L": 1.1265277877203772e-8,
+          "Foot_R": 0.06773470345360072
+        },
+        "lowest": 1.1265277877203772e-8,
+        "guardGap": 0.049919998980164526,
+        "intersections": {
+          "sword_crossguard": 0,
+          "sword_blade_core": 0,
+          "sword_blade_edge": 0,
+          "sword_blade_tip": 0
+        }
+      },
+      {
+        "frame": 6,
+        "title": "Elbow 90",
+        "min": 0.33565578222515985,
+        "max": 1.5414208873334538,
+        "soles": {
+          "Foot_L": 1.1265277877203772e-8,
+          "Foot_R": 1.1265277877203772e-8
+        },
+        "lowest": 1.1265277877203772e-8,
+        "guardGap": 0.049919998980164415,
+        "intersections": {
+          "sword_crossguard": 0,
+          "sword_blade_core": 0,
+          "sword_blade_edge": 0,
+          "sword_blade_tip": 0
+        }
+      },
+      {
+        "frame": 7,
+        "title": "Knee 90",
+        "min": 0.33565578222515524,
+        "max": 1.5414204575749948,
+        "soles": {
+          "Foot_L": 1.1265277877203772e-8,
+          "Foot_R": 0.21008000447508898
+        },
+        "lowest": 1.1265277877203772e-8,
+        "guardGap": 0.049919998980164526,
+        "intersections": {
+          "sword_crossguard": 0,
+          "sword_blade_core": 0,
+          "sword_blade_edge": 0,
+          "sword_blade_tip": 0
+        }
+      },
+      {
+        "frame": 8,
+        "title": "Elbow 120",
+        "min": 0.041419603872779924,
+        "max": 1.9324693531837178,
+        "soles": {
+          "Foot_L": 1.1265277877203772e-8,
+          "Foot_R": 1.1265277877203772e-8
+        },
+        "lowest": 1.1265277877203772e-8,
+        "guardGap": 0.04991999898016454,
+        "intersections": {
+          "sword_crossguard": 4,
+          "sword_blade_core": 3,
+          "sword_blade_edge": 5,
+          "sword_blade_tip": 0
+        }
+      },
+      {
+        "frame": 9,
+        "title": "Knee 120",
+        "min": 0.041419603872780875,
+        "max": 1.9324694964430462,
+        "soles": {
+          "Foot_L": 1.1265277877203772e-8,
+          "Foot_R": 0.3797346882633815
+        },
+        "lowest": 1.1265277877203772e-8,
+        "guardGap": 0.049919998980164526,
+        "intersections": {
+          "sword_crossguard": 0,
+          "sword_blade_core": 0,
+          "sword_blade_edge": 0,
+          "sword_blade_tip": 0
+        }
+      },
+      {
+        "frame": 10,
+        "title": "Wrist pitch -28",
+        "min": 0.3475571144466846,
+        "max": 1.652464607879523,
+        "soles": {
+          "Foot_L": 1.1265277877203772e-8,
+          "Foot_R": 1.1265277877203772e-8
+        },
+        "lowest": 1.1265277877203772e-8,
+        "guardGap": 0.04991999898016464,
+        "intersections": {
+          "sword_crossguard": 0,
+          "sword_blade_core": 0,
+          "sword_blade_edge": 0,
+          "sword_blade_tip": 0
+        }
+      },
+      {
+        "frame": 11,
+        "title": "Wrist yaw -55",
+        "min": 0.9002657407530212,
+        "max": 1.9779459620951532,
+        "soles": {
+          "Foot_L": 1.1265277877203772e-8,
+          "Foot_R": 1.1265277877203772e-8
+        },
+        "lowest": 1.1265277877203772e-8,
+        "guardGap": 0.0499199989801644,
+        "intersections": {
+          "sword_crossguard": 0,
+          "sword_blade_core": 0,
+          "sword_blade_edge": 0,
+          "sword_blade_tip": 0
+        }
+      },
+      {
+        "frame": 12,
+        "title": "Wrist roll -28",
+        "min": 0.34755724930993726,
+        "max": 1.6524646534492013,
+        "soles": {
+          "Foot_L": 1.1265277877203772e-8,
+          "Foot_R": 1.1265277877203772e-8
+        },
+        "lowest": 1.1265277877203772e-8,
+        "guardGap": 0.049919998980164415,
+        "intersections": {
+          "sword_crossguard": 0,
+          "sword_blade_core": 0,
+          "sword_blade_edge": 0,
+          "sword_blade_tip": 0
+        }
+      },
+      {
+        "frame": 13,
+        "title": "Ankle pitch -28",
+        "min": 0.3475576851877557,
+        "max": 1.652464444768645,
+        "soles": {
+          "Foot_L": 1.1265277877203772e-8,
+          "Foot_R": -0.03871844383060346
+        },
+        "lowest": -0.03871844383060346,
+        "guardGap": 0.049919998980164526,
+        "intersections": {
+          "sword_crossguard": 0,
+          "sword_blade_core": 0,
+          "sword_blade_edge": 0,
+          "sword_blade_tip": 0
+        }
+      },
+      {
+        "frame": 14,
+        "title": "Ankle roll -22",
+        "min": 0.487149588878415,
+        "max": 1.5140500177567286,
+        "soles": {
+          "Foot_L": 1.1265277877203772e-8,
+          "Foot_R": -0.03250023357441896
+        },
+        "lowest": -0.03250023357441896,
+        "guardGap": 0.049919998980164526,
+        "intersections": {
+          "sword_crossguard": 0,
+          "sword_blade_core": 0,
+          "sword_blade_edge": 0,
+          "sword_blade_tip": 0
+        }
+      },
+      {
+        "frame": 15,
+        "title": "Torso bend -40",
+        "min": 0.7719874365303449,
+        "max": 1.2406131827799372,
+        "soles": {
+          "Foot_L": 1.1265277877203772e-8,
+          "Foot_R": 1.1265277877203772e-8
+        },
+        "lowest": 1.1265277877203772e-8,
+        "guardGap": 0.04991999898016464,
+        "intersections": {
+          "sword_crossguard": 0,
+          "sword_blade_core": 0,
+          "sword_blade_edge": 0,
+          "sword_blade_tip": 0
+        }
+      },
+      {
+        "frame": 16,
+        "title": "Torso twist -60",
+        "min": 0.903393158043717,
+        "max": 1.1553955135084109,
+        "soles": {
+          "Foot_L": 1.1265277877203772e-8,
+          "Foot_R": 1.1265277877203772e-8
+        },
+        "lowest": 1.1265277877203772e-8,
+        "guardGap": 0.04991999898016458,
+        "intersections": {
+          "sword_crossguard": 0,
+          "sword_blade_core": 0,
+          "sword_blade_edge": 0,
+          "sword_blade_tip": 0
+        }
+      },
+      {
+        "frame": 17,
+        "title": "Wrist pitch 28",
+        "min": 0.3475571144452466,
+        "max": 1.6524646123952917,
+        "soles": {
+          "Foot_L": 1.1265277877203772e-8,
+          "Foot_R": 1.1265277877203772e-8
+        },
+        "lowest": 1.1265277877203772e-8,
+        "guardGap": 0.049919998980164415,
+        "intersections": {
+          "sword_crossguard": 0,
+          "sword_blade_core": 0,
+          "sword_blade_edge": 0,
+          "sword_blade_tip": 0
+        }
+      },
+      {
+        "frame": 18,
+        "title": "Wrist yaw 55",
+        "min": 0.7381280017439877,
+        "max": 1.977945963209171,
+        "soles": {
+          "Foot_L": 1.1265277877203772e-8,
+          "Foot_R": 1.1265277877203772e-8
+        },
+        "lowest": 1.1265277877203772e-8,
+        "guardGap": 0.04991999898016437,
+        "intersections": {
+          "sword_crossguard": 0,
+          "sword_blade_core": 0,
+          "sword_blade_edge": 0,
+          "sword_blade_tip": 0
+        }
+      },
+      {
+        "frame": 19,
+        "title": "Wrist roll 28",
+        "min": 0.34755706949362924,
+        "max": 1.6524644771858712,
+        "soles": {
+          "Foot_L": 1.1265277877203772e-8,
+          "Foot_R": 1.1265277877203772e-8
+        },
+        "lowest": 1.1265277877203772e-8,
+        "guardGap": 0.049919998980164415,
+        "intersections": {
+          "sword_crossguard": 0,
+          "sword_blade_core": 0,
+          "sword_blade_edge": 0,
+          "sword_blade_tip": 0
+        }
+      },
+      {
+        "frame": 20,
+        "title": "Ankle pitch 28",
+        "min": 0.3475576851877557,
+        "max": 1.652464444768645,
+        "soles": {
+          "Foot_L": 1.1265277877203772e-8,
+          "Foot_R": -0.03871844383060346
+        },
+        "lowest": -0.03871844383060346,
+        "guardGap": 0.049919998980164526,
+        "intersections": {
+          "sword_crossguard": 0,
+          "sword_blade_core": 0,
+          "sword_blade_edge": 0,
+          "sword_blade_tip": 0
+        }
+      },
+      {
+        "frame": 21,
+        "title": "Ankle roll 22",
+        "min": 0.48714954822065715,
+        "max": 1.5140499823431375,
+        "soles": {
+          "Foot_L": 1.1265277877203772e-8,
+          "Foot_R": -0.0325002304345028
+        },
+        "lowest": -0.0325002304345028,
+        "guardGap": 0.049919998980164526,
+        "intersections": {
+          "sword_crossguard": 0,
+          "sword_blade_core": 0,
+          "sword_blade_edge": 0,
+          "sword_blade_tip": 0
+        }
+      },
+      {
+        "frame": 22,
+        "title": "Torso bend 40",
+        "min": 0.7719874365303449,
+        "max": 1.2406131827799372,
+        "soles": {
+          "Foot_L": 1.1265277877203772e-8,
+          "Foot_R": 1.1265277877203772e-8
+        },
+        "lowest": 1.1265277877203772e-8,
+        "guardGap": 0.04991999898016447,
+        "intersections": {
+          "sword_crossguard": 0,
+          "sword_blade_core": 0,
+          "sword_blade_edge": 0,
+          "sword_blade_tip": 0
+        }
+      },
+      {
+        "frame": 23,
+        "title": "Torso twist 60",
+        "min": 0.9659258222565762,
+        "max": 1.1553955135084109,
+        "soles": {
+          "Foot_L": 1.1265277877203772e-8,
+          "Foot_R": 1.1265277877203772e-8
+        },
+        "lowest": 1.1265277877203772e-8,
+        "guardGap": 0.049919998980164484,
+        "intersections": {
+          "sword_crossguard": 0,
+          "sword_blade_core": 0,
+          "sword_blade_edge": 0,
+          "sword_blade_tip": 0
+        }
+      },
+      {
+        "frame": 24,
+        "title": "Shoulder lift 130",
+        "min": 0.9999976709635178,
+        "max": 1.0000025272574378,
+        "soles": {
+          "Foot_L": 1.1265277877203772e-8,
+          "Foot_R": 1.1265277877203772e-8
+        },
+        "lowest": 1.1265277877203772e-8,
+        "guardGap": 0.049919998980164526,
+        "intersections": {
+          "sword_crossguard": 0,
+          "sword_blade_core": 0,
+          "sword_blade_edge": 0,
+          "sword_blade_tip": 0
+        }
+      },
+      {
+        "frame": 25,
+        "title": "Shoulder rotate 70",
+        "min": 0.9999991196860201,
+        "max": 1.0000007799984092,
+        "soles": {
+          "Foot_L": 1.1265277877203772e-8,
+          "Foot_R": 1.1265277877203772e-8
+        },
+        "lowest": 1.1265277877203772e-8,
+        "guardGap": 0.0499199989801644,
+        "intersections": {
+          "sword_crossguard": 9,
+          "sword_blade_core": 6,
+          "sword_blade_edge": 3,
+          "sword_blade_tip": 0
+        }
+      },
+      {
+        "frame": 26,
+        "title": "Compound",
+        "min": 0.20647727435037866,
+        "max": 1.6781002760050374,
+        "soles": {
+          "Foot_L": 0.0406410331789265,
+          "Foot_R": 0.188811901082351
+        },
+        "lowest": 0.0406410331789265,
+        "guardGap": 0.04991999898016454,
+        "intersections": {
+          "sword_crossguard": 3,
+          "sword_blade_core": 5,
+          "sword_blade_edge": 2,
+          "sword_blade_tip": 0
+        }
+      },
+      {
+        "frame": 27,
+        "title": "Mirrored chain",
+        "min": 0.11526428582771624,
+        "max": 1.8438816670763833,
+        "soles": {
+          "Foot_L": 0.20440246704953663,
+          "Foot_R": 1.1265277877203772e-8
+        },
+        "lowest": 1.1265277877203772e-8,
+        "guardGap": 0.049919998980164526,
+        "intersections": {
+          "sword_crossguard": 0,
+          "sword_blade_core": 0,
+          "sword_blade_edge": 0,
+          "sword_blade_tip": 0
+        }
+      }
+    ],
+    "maxSeamM": 0,
+    "maxSoleErrorM": 2.0303782155561834e-8,
+    "maxLiveBakeErrorM": 2.057336012905309e-8,
+    "minEdgeRatio": 0.041419603872779924,
+    "maxEdgeRatio": 1.977945963209171
+  },
+  "tachibana-kairyu": {
+    "id": "tachibana-kairyu",
+    "frames": [
+      {
+        "frame": 0,
+        "title": "Elbow 0",
+        "min": 1,
+        "max": 1,
+        "soles": {
+          "Foot_L": -2.2931098880851764e-8,
+          "Foot_R": -2.2931098880851764e-8
+        },
+        "lowest": -2.2931098880851764e-8,
+        "guardGap": 0.0509184024242878,
+        "intersections": {
+          "sword_crossguard": 0,
+          "sword_blade_core": 0,
+          "sword_blade_edge": 0,
+          "sword_blade_tip": 0
+        }
+      },
+      {
+        "frame": 1,
+        "title": "Knee 0",
+        "min": 0.999999479291215,
+        "max": 1.0000006030591222,
+        "soles": {
+          "Foot_L": -2.2931098880851764e-8,
+          "Foot_R": -2.2931098880851764e-8
+        },
+        "lowest": -2.2931098880851764e-8,
+        "guardGap": 0.0509184024242878,
+        "intersections": {
+          "sword_crossguard": 0,
+          "sword_blade_core": 0,
+          "sword_blade_edge": 0,
+          "sword_blade_tip": 0
+        }
+      },
+      {
+        "frame": 2,
+        "title": "Elbow 30",
+        "min": 0.825001243021041,
+        "max": 1.1501882168661832,
+        "soles": {
+          "Foot_L": -2.2931098880851764e-8,
+          "Foot_R": -2.2931098880851764e-8
+        },
+        "lowest": -2.2931098880851764e-8,
+        "guardGap": 0.05091840242428758,
+        "intersections": {
+          "sword_crossguard": 0,
+          "sword_blade_core": 0,
+          "sword_blade_edge": 0,
+          "sword_blade_tip": 0
+        }
+      },
+      {
+        "frame": 3,
+        "title": "Knee 30",
+        "min": 0.8250013056401927,
+        "max": 1.1501881812403263,
+        "soles": {
+          "Foot_L": -2.2931098880851764e-8,
+          "Foot_R": -0.009343146380679783
+        },
+        "lowest": -0.009343146380679783,
+        "guardGap": 0.0509184024242878,
+        "intersections": {
+          "sword_crossguard": 0,
+          "sword_blade_core": 0,
+          "sword_blade_edge": 0,
+          "sword_blade_tip": 0
+        }
+      },
+      {
+        "frame": 4,
+        "title": "Elbow 60",
+        "min": 0.6028231722941388,
+        "max": 1.3172776591325146,
+        "soles": {
+          "Foot_L": -2.2931098880851764e-8,
+          "Foot_R": -2.2931098880851764e-8
+        },
+        "lowest": -2.2931098880851764e-8,
+        "guardGap": 0.050918402424287704,
+        "intersections": {
+          "sword_crossguard": 0,
+          "sword_blade_core": 0,
+          "sword_blade_edge": 0,
+          "sword_blade_tip": 0
+        }
+      },
+      {
+        "frame": 5,
+        "title": "Knee 60",
+        "min": 0.6028224370580973,
+        "max": 1.3172774116618202,
+        "soles": {
+          "Foot_L": -2.2931098880851764e-8,
+          "Foot_R": 0.06908936335230342
+        },
+        "lowest": -2.2931098880851764e-8,
+        "guardGap": 0.0509184024242878,
+        "intersections": {
+          "sword_crossguard": 0,
+          "sword_blade_core": 0,
+          "sword_blade_edge": 0,
+          "sword_blade_tip": 0
+        }
+      },
+      {
+        "frame": 6,
+        "title": "Elbow 90",
+        "min": 0.3356557315461517,
+        "max": 1.5414205505451062,
+        "soles": {
+          "Foot_L": -2.2931098880851764e-8,
+          "Foot_R": -2.2931098880851764e-8
+        },
+        "lowest": -2.2931098880851764e-8,
+        "guardGap": 0.05091840242428769,
+        "intersections": {
+          "sword_crossguard": 0,
+          "sword_blade_core": 0,
+          "sword_blade_edge": 0,
+          "sword_blade_tip": 0
+        }
+      },
+      {
+        "frame": 7,
+        "title": "Knee 90",
+        "min": 0.3356557713549309,
+        "max": 1.5414196902187722,
+        "soles": {
+          "Foot_L": -2.2931098880851764e-8,
+          "Foot_R": 0.21428156835476922
+        },
+        "lowest": -2.2931098880851764e-8,
+        "guardGap": 0.0509184024242878,
+        "intersections": {
+          "sword_crossguard": 0,
+          "sword_blade_core": 0,
+          "sword_blade_edge": 0,
+          "sword_blade_tip": 0
+        }
+      },
+      {
+        "frame": 8,
+        "title": "Elbow 120",
+        "min": 0.04141935792533503,
+        "max": 1.9324691249859836,
+        "soles": {
+          "Foot_L": -2.2931098880851764e-8,
+          "Foot_R": -2.2931098880851764e-8
+        },
+        "lowest": -2.2931098880851764e-8,
+        "guardGap": 0.050918402424287926,
+        "intersections": {
+          "sword_crossguard": 4,
+          "sword_blade_core": 3,
+          "sword_blade_edge": 5,
+          "sword_blade_tip": 0
+        }
+      },
+      {
+        "frame": 9,
+        "title": "Knee 120",
+        "min": 0.04142010984383248,
+        "max": 1.9324673003548691,
+        "soles": {
+          "Foot_L": -2.2931098880851764e-8,
+          "Foot_R": 0.3873293429408969
+        },
+        "lowest": -2.2931098880851764e-8,
+        "guardGap": 0.0509184024242878,
+        "intersections": {
+          "sword_crossguard": 0,
+          "sword_blade_core": 0,
+          "sword_blade_edge": 0,
+          "sword_blade_tip": 0
+        }
+      },
+      {
+        "frame": 10,
+        "title": "Wrist pitch -28",
+        "min": 0.34755800881695903,
+        "max": 1.6524666794082834,
+        "soles": {
+          "Foot_L": -2.2931098880851764e-8,
+          "Foot_R": -2.2931098880851764e-8
+        },
+        "lowest": -2.2931098880851764e-8,
+        "guardGap": 0.05091840242428736,
+        "intersections": {
+          "sword_crossguard": 0,
+          "sword_blade_core": 0,
+          "sword_blade_edge": 0,
+          "sword_blade_tip": 0
+        }
+      },
+      {
+        "frame": 11,
+        "title": "Wrist yaw -55",
+        "min": 0.9002657407530207,
+        "max": 1.9779494025977622,
+        "soles": {
+          "Foot_L": -2.2931098880851764e-8,
+          "Foot_R": -2.2931098880851764e-8
+        },
+        "lowest": -2.2931098880851764e-8,
+        "guardGap": 0.0509184024242879,
+        "intersections": {
+          "sword_crossguard": 0,
+          "sword_blade_core": 0,
+          "sword_blade_edge": 0,
+          "sword_blade_tip": 0
+        }
+      },
+      {
+        "frame": 12,
+        "title": "Wrist roll -28",
+        "min": 0.3475578325164331,
+        "max": 1.6524665922755095,
+        "soles": {
+          "Foot_L": -2.2931098880851764e-8,
+          "Foot_R": -2.2931098880851764e-8
+        },
+        "lowest": -2.2931098880851764e-8,
+        "guardGap": 0.05091840242428769,
+        "intersections": {
+          "sword_crossguard": 0,
+          "sword_blade_core": 0,
+          "sword_blade_edge": 0,
+          "sword_blade_tip": 0
+        }
+      },
+      {
+        "frame": 13,
+        "title": "Ankle pitch -28",
+        "min": 0.34755795942737194,
+        "max": 1.652464350616454,
+        "soles": {
+          "Foot_L": -2.2931098880851764e-8,
+          "Foot_R": -0.03949284623539837
+        },
+        "lowest": -0.03949284623539837,
+        "guardGap": 0.0509184024242878,
+        "intersections": {
+          "sword_crossguard": 0,
+          "sword_blade_core": 0,
+          "sword_blade_edge": 0,
+          "sword_blade_tip": 0
+        }
+      },
+      {
+        "frame": 14,
+        "title": "Ankle roll -22",
+        "min": 0.487149806134762,
+        "max": 1.5140499609541598,
+        "soles": {
+          "Foot_L": -2.2931098880851764e-8,
+          "Foot_R": -0.03315027332917978
+        },
+        "lowest": -0.03315027332917978,
+        "guardGap": 0.0509184024242878,
+        "intersections": {
+          "sword_crossguard": 0,
+          "sword_blade_core": 0,
+          "sword_blade_edge": 0,
+          "sword_blade_tip": 0
+        }
+      },
+      {
+        "frame": 15,
+        "title": "Torso bend -40",
+        "min": 0.7719873278868412,
+        "max": 1.240613325232953,
+        "soles": {
+          "Foot_L": -2.2931098880851764e-8,
+          "Foot_R": -2.2931098880851764e-8
+        },
+        "lowest": -2.2931098880851764e-8,
+        "guardGap": 0.0509184024242878,
+        "intersections": {
+          "sword_crossguard": 0,
+          "sword_blade_core": 0,
+          "sword_blade_edge": 0,
+          "sword_blade_tip": 0
+        }
+      },
+      {
+        "frame": 16,
+        "title": "Torso twist -60",
+        "min": 0.9033931653376592,
+        "max": 1.155395577848255,
+        "soles": {
+          "Foot_L": -2.2931098880851764e-8,
+          "Foot_R": -2.2931098880851764e-8
+        },
+        "lowest": -2.2931098880851764e-8,
+        "guardGap": 0.050918402424287856,
+        "intersections": {
+          "sword_crossguard": 0,
+          "sword_blade_core": 0,
+          "sword_blade_edge": 0,
+          "sword_blade_tip": 0
+        }
+      },
+      {
+        "frame": 17,
+        "title": "Wrist pitch 28",
+        "min": 0.3475580088155201,
+        "max": 1.6524666839244626,
+        "soles": {
+          "Foot_L": -2.2931098880851764e-8,
+          "Foot_R": -2.2931098880851764e-8
+        },
+        "lowest": -2.2931098880851764e-8,
+        "guardGap": 0.0509184024242878,
+        "intersections": {
+          "sword_crossguard": 0,
+          "sword_blade_core": 0,
+          "sword_blade_edge": 0,
+          "sword_blade_tip": 0
+        }
+      },
+      {
+        "frame": 18,
+        "title": "Wrist yaw 55",
+        "min": 0.7381279841126202,
+        "max": 1.9779499120255202,
+        "soles": {
+          "Foot_L": -2.2931098880851764e-8,
+          "Foot_R": -2.2931098880851764e-8
+        },
+        "lowest": -2.2931098880851764e-8,
+        "guardGap": 0.05091840242428777,
+        "intersections": {
+          "sword_crossguard": 0,
+          "sword_blade_core": 0,
+          "sword_blade_edge": 0,
+          "sword_blade_tip": 0
+        }
+      },
+      {
+        "frame": 19,
+        "title": "Wrist roll 28",
+        "min": 0.3475580969679396,
+        "max": 1.6524668589399096,
+        "soles": {
+          "Foot_L": -2.2931098880851764e-8,
+          "Foot_R": -2.2931098880851764e-8
+        },
+        "lowest": -2.2931098880851764e-8,
+        "guardGap": 0.05091840242428769,
+        "intersections": {
+          "sword_crossguard": 0,
+          "sword_blade_core": 0,
+          "sword_blade_edge": 0,
+          "sword_blade_tip": 0
+        }
+      },
+      {
+        "frame": 20,
+        "title": "Ankle pitch 28",
+        "min": 0.34755795942737194,
+        "max": 1.652464350616454,
+        "soles": {
+          "Foot_L": -2.2931098880851764e-8,
+          "Foot_R": -0.03949284623539837
+        },
+        "lowest": -0.03949284623539837,
+        "guardGap": 0.0509184024242878,
+        "intersections": {
+          "sword_crossguard": 0,
+          "sword_blade_core": 0,
+          "sword_blade_edge": 0,
+          "sword_blade_tip": 0
+        }
+      },
+      {
+        "frame": 21,
+        "title": "Ankle roll 22",
+        "min": 0.4871497474512027,
+        "max": 1.5140499077647056,
+        "soles": {
+          "Foot_L": -2.2931098880851764e-8,
+          "Foot_R": -0.033150268706525425
+        },
+        "lowest": -0.033150268706525425,
+        "guardGap": 0.0509184024242878,
+        "intersections": {
+          "sword_crossguard": 0,
+          "sword_blade_core": 0,
+          "sword_blade_edge": 0,
+          "sword_blade_tip": 0
+        }
+      },
+      {
+        "frame": 22,
+        "title": "Torso bend 40",
+        "min": 0.7719873278868412,
+        "max": 1.240613325232953,
+        "soles": {
+          "Foot_L": -2.2931098880851764e-8,
+          "Foot_R": -2.2931098880851764e-8
+        },
+        "lowest": -2.2931098880851764e-8,
+        "guardGap": 0.050918402424287856,
+        "intersections": {
+          "sword_crossguard": 0,
+          "sword_blade_core": 0,
+          "sword_blade_edge": 0,
+          "sword_blade_tip": 0
+        }
+      },
+      {
+        "frame": 23,
+        "title": "Torso twist 60",
+        "min": 0.9659258222565761,
+        "max": 1.155395577848255,
+        "soles": {
+          "Foot_L": -2.2931098880851764e-8,
+          "Foot_R": -2.2931098880851764e-8
+        },
+        "lowest": -2.2931098880851764e-8,
+        "guardGap": 0.050918402424287815,
+        "intersections": {
+          "sword_crossguard": 0,
+          "sword_blade_core": 0,
+          "sword_blade_edge": 0,
+          "sword_blade_tip": 0
+        }
+      },
+      {
+        "frame": 24,
+        "title": "Shoulder lift 130",
+        "min": 0.9999976709615532,
+        "max": 1.0000025272648605,
+        "soles": {
+          "Foot_L": -2.2931098880851764e-8,
+          "Foot_R": -2.2931098880851764e-8
+        },
+        "lowest": -2.2931098880851764e-8,
+        "guardGap": 0.0509184024242878,
+        "intersections": {
+          "sword_crossguard": 0,
+          "sword_blade_core": 0,
+          "sword_blade_edge": 0,
+          "sword_blade_tip": 0
+        }
+      },
+      {
+        "frame": 25,
+        "title": "Shoulder rotate 70",
+        "min": 0.9999992349083153,
+        "max": 1.0000007800007567,
+        "soles": {
+          "Foot_L": -2.2931098880851764e-8,
+          "Foot_R": -2.2931098880851764e-8
+        },
+        "lowest": -2.2931098880851764e-8,
+        "guardGap": 0.0509184024242879,
+        "intersections": {
+          "sword_crossguard": 9,
+          "sword_blade_core": 6,
+          "sword_blade_edge": 3,
+          "sword_blade_tip": 0
+        }
+      },
+      {
+        "frame": 26,
+        "title": "Compound",
+        "min": 0.20647713622930966,
+        "max": 1.6780988332816205,
+        "soles": {
+          "Foot_L": 0.04145381942082266,
+          "Foot_R": 0.192588105382352
+        },
+        "lowest": 0.04145381942082266,
+        "guardGap": 0.050918402424287815,
+        "intersections": {
+          "sword_crossguard": 3,
+          "sword_blade_core": 5,
+          "sword_blade_edge": 2,
+          "sword_blade_tip": 2
+        }
+      },
+      {
+        "frame": 27,
+        "title": "Mirrored chain",
+        "min": 0.1152642933771335,
+        "max": 1.8438845663971208,
+        "soles": {
+          "Foot_L": 0.20849048273850956,
+          "Foot_R": -2.2931098880851764e-8
+        },
+        "lowest": -2.2931098880851764e-8,
+        "guardGap": 0.0509184024242878,
+        "intersections": {
+          "sword_crossguard": 0,
+          "sword_blade_core": 0,
+          "sword_blade_edge": 0,
+          "sword_blade_tip": 0
+        }
+      }
+    ],
+    "maxSeamM": 0,
+    "maxSoleErrorM": 4.172231876653498e-8,
+    "maxLiveBakeErrorM": 2.7768837346584557e-8,
+    "minEdgeRatio": 0.04141935792533503,
+    "maxEdgeRatio": 1.9779499120255202
+  }
+}

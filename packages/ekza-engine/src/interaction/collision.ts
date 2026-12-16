@@ -87,7 +87,7 @@ export function getWeaponSegmentWorld(pose: PoseBuffer, weapon?: WeaponSocketSpe
   const socketXf = pose.getWorldTransform(pose.indexOf(socketName));
   const handXf = pose.getWorldTransform(pose.indexOf(contract.wristBone));
   // If Weapon_R is identity relative to Hand_R, socketXf == handXf; either way compute authoritative weapon transform
-  const weapXf =
+  const weapXf = pose.rig.visual.seamless ? socketXf :
     vec3Dist(socketXf.t, handXf.t) < 1e-5
       ? computeWeaponWorldTransform(handXf, contract)
       : xfMultiply(socketXf, contract.characterGripLocal);

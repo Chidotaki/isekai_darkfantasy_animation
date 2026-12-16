@@ -1,0 +1,79 @@
+{
+  "walk": {
+    "rigid": {
+      "minFloor": -0.039989518084869335,
+      "clippedFrames": [],
+      "sampleCount": 96
+    },
+    "bevel": {
+      "minFloor": 2.0141087464834416e-09,
+      "clippedFrames": [],
+      "sampleCount": 96
+    }
+  },
+  "run": {
+    "rigid": {
+      "minFloor": -0.04202810709087915,
+      "clippedFrames": [],
+      "sampleCount": 84
+    },
+    "bevel": {
+      "minFloor": -6.955441069021723e-08,
+      "clippedFrames": [],
+      "sampleCount": 84
+    }
+  },
+  "body": {
+    "rigid": {
+      "minFloor": -0.038130237808003245,
+      "clippedFrames": [],
+      "sampleCount": 180
+    },
+    "bevel": {
+      "minFloor": -1.698163753024876e-08,
+      "clippedFrames": [],
+      "sampleCount": 180
+    }
+  },
+  "draw": {
+    "rigid": {
+      "minFloor": -0.014949197897223735,
+      "clippedFrames": [
+        67,
+        68,
+        69,
+        70,
+        71,
+        72,
+        73,
+        74,
+        75,
+        76,
+        77,
+        78,
+        79,
+        80,
+        81,
+        82
+      ],
+      "sampleCount": 90
+    },
+    "bevel": {
+      "minFloor": -2.3717429540779603e-08,
+      "clippedFrames": [],
+      "sampleCount": 90
+    }
+  },
+  "slash": {
+    "rigid": {
+      "minFloor": -0.01465605443513788,
+      "clippedFrames": [],
+      "sampleCount": 144
+    },
+    "bevel": {
+      "minFloor": 1.0865309123990821e-08,
+      "clippedFrames": [],
+      "sampleCount": 144
+    }
+  }
+}

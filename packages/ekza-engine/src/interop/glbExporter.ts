@@ -1,3 +1,4 @@
+import { buildSeamlessSkin, updateBendRings } from '../rig/seamless.js';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -7,7 +8,7 @@ import { quatAngle, quatEnsureHemisphere } from '../math/quat.js';
 import { MC_PX, type VoxelRigSpec } from '../rig/voxelRig.js';
 import { buildWeaponGripContract } from '../rig/weaponGrip.js';
 
-const THREE_ROOT = 'D:/AnimationEngineProject/out/threejs-voxel-poc/node_modules/three';
+const THREE_ROOT = process.env.EKZA_THREE_ROOT ?? 'D:/AnimationEngineProject/out/threejs-voxel-poc/node_modules/three';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type ThreeAny = any;
@@ -298,6 +299,7 @@ export async function exportCompiledCharacterToGlb(opts: GlbExportOptions): Prom
   rootGroup.add(threeBones[0]!);
   rootGroup.updateMatrixWorld(true);
 
+  let skin: ReturnType<typeof buildSeamlessSkin> | undefined;
   if (opts.includeMesh !== false) {
     const worldPosOf = (name: string): [number, number, number] => {
       const idx = rig.boneIndexByName.get(name)!;
@@ -372,6 +374,14 @@ export async function exportCompiledCharacterToGlb(opts: GlbExportOptions): Prom
       }),
     ];
 
+    if (rig.visual.seamless) {
+      skin = buildSeamlessSkin(THREE, rig, threeBones);
+      threeBones[rig.boneIndexByName.get('Hips')!].userData.bendProfile = skin.profile;
+      for (const parts of [baseParts, overlayParts]) parts.splice(1).forEach(g => g.dispose());
+      baseParts.push(...skin.body);
+      overlayParts.push(...skin.overlay);
+      rootGroup.updateMatrixWorld(true);
+    }
     const skeleton = new THREE.Skeleton(threeBones);
     const matBase = new THREE.MeshStandardMaterial({ name: `${rig.metadata.id}_base`, roughness: 0.88, metalness: 0.04 });
     const matOverlay = new THREE.MeshStandardMaterial({
@@ -435,6 +445,31 @@ export async function exportCompiledCharacterToGlb(opts: GlbExportOptions): Prom
     keyTracks.push(new THREE.QuaternionKeyframeTrack(`${b.name}.quaternion`, timesArr, qVals));
   }
 
+  if (skin) {
+    const data = skin.rings.map(() => ({p: [] as number[], q: [] as number[], s: [] as number[]}));
+    for (const frame of opts.track.frames) {
+      for (const b of rig.bones) threeBones[b.index].quaternion.fromArray(frame.pose.getLocalQuat(b.index));
+      updateBendRings(THREE, skin);
+      skin.rings.forEach(({bone}, i) => {
+        const sample = data[i]!;
+        sample.p.push(...bone.position.toArray());
+        sample.q.push(...bone.quaternion.toArray());
+        sample.s.push(...bone.scale.toArray());
+      });
+    }
+    skin.rings.forEach(({bone,control,t}, i) => {
+      const {p,q,s} = data[i]!;
+      keyTracks.push(new THREE.VectorKeyframeTrack(bone.name+'.position', timesArr, p),
+        new THREE.QuaternionKeyframeTrack(bone.name+'.quaternion', timesArr, q),
+        new THREE.VectorKeyframeTrack(bone.name+'.scale', timesArr, s));
+      bone.position.copy(control.position);
+      bone.position.y += (0.5-t)*7*skin!.px;
+      bone.quaternion.identity();
+      bone.scale.setScalar(1);
+    });
+    for (const b of rig.bones) threeBones[b.index].quaternion.identity();
+    rootGroup.updateMatrixWorld(true);
+  }
   const clip = new THREE.AnimationClip(`${opts.track.id}_EkzaCombat`, timesArr[timesArr.length - 1] ?? 0, keyTracks);
 
   // Serialize to glTF JSON & manually inject exact PNG skin bufferView for base & overlay materials

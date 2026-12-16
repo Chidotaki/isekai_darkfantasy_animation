@@ -54,6 +54,7 @@ export interface BoneDef {
 }
 
 export interface VisualMeshSpec {
+  readonly seamless?: 'sharp' | 'bevel' | 'smooth';
   readonly modelType: 'classic-4px';
   readonly skinResolution: readonly [number, number];
   readonly skinPath: string;

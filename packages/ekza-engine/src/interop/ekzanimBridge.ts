@@ -22,6 +22,7 @@ export interface EkzanimProjectDocument {
   readonly fps: number;
   readonly durationSec: number;
   readonly rigPreset: string;
+  readonly bendProfile?: 'sharp' | 'bevel' | 'smooth';
   readonly skinPath: string;
   readonly skinSha256: string;
   readonly layers: readonly {
@@ -107,6 +108,7 @@ export function buildEkzanimProjectDocument(
     fps,
     durationSec: times[times.length - 1] ?? 0,
     rigPreset: track.rig.metadata.id,
+    ...(track.rig.visual.seamless ? {bendProfile: track.rig.visual.seamless} : {}),
     skinPath: track.rig.visual.skinPath,
     skinSha256: track.rig.visual.skinSha256,
     layers: [

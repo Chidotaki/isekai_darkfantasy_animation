@@ -1,0 +1,45 @@
+{
+  "schemaVersion": "ekza-scene/v1",
+  "id": "testC_single_slash",
+  "fps": 60,
+  "durationSec": 2.6,
+  "floorY": 0,
+  "characters": [
+    {
+      "id": "yuu",
+      "rigPreset": "asakura-yuu",
+      "startPos": [
+        0,
+        0,
+        -0.18
+      ],
+      "startYawRad": 0
+    }
+  ],
+  "actions": [
+    {
+      "id": "yuu_chamber",
+      "characterId": "yuu",
+      "primitive": "anticipation",
+      "startTime": 0,
+      "duration": 0.55,
+      "intensity": 1
+    },
+    {
+      "id": "yuu_cleave",
+      "characterId": "yuu",
+      "primitive": "diagonalSlash",
+      "startTime": 0.55,
+      "duration": 1.15,
+      "intensity": 1.05
+    },
+    {
+      "id": "yuu_recover",
+      "characterId": "yuu",
+      "primitive": "recovery",
+      "startTime": 1.7,
+      "duration": 0.9
+    }
+  ],
+  "interactions": []
+}

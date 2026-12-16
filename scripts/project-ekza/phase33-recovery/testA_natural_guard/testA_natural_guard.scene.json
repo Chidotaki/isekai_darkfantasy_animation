@@ -1,0 +1,46 @@
+{
+  "schemaVersion": "ekza-scene/v1",
+  "id": "testA_natural_guard",
+  "fps": 60,
+  "durationSec": 3.5,
+  "floorY": 0,
+  "characters": [
+    {
+      "id": "yuu",
+      "rigPreset": "asakura-yuu",
+      "startPos": [
+        0,
+        0,
+        -0.82
+      ],
+      "startYawRad": 0
+    },
+    {
+      "id": "kairyu",
+      "rigPreset": "tachibana-kairyu",
+      "startPos": [
+        0,
+        0,
+        0.82
+      ],
+      "startYawRad": 3.141592653589793
+    }
+  ],
+  "actions": [
+    {
+      "id": "yuu_guard_a",
+      "characterId": "yuu",
+      "primitive": "guard",
+      "startTime": 0,
+      "duration": 3.5
+    },
+    {
+      "id": "kai_guard_a",
+      "characterId": "kairyu",
+      "primitive": "guard",
+      "startTime": 0,
+      "duration": 3.5
+    }
+  ],
+  "interactions": []
+}

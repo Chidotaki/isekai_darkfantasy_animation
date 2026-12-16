@@ -1,0 +1,104 @@
+{
+  "schemaVersion": "ekza-scene/v1",
+  "id": "testD_single_clash",
+  "fps": 60,
+  "durationSec": 3.6,
+  "floorY": 0,
+  "characters": [
+    {
+      "id": "yuu",
+      "rigPreset": "asakura-yuu",
+      "startPos": [
+        0,
+        0,
+        -0.92
+      ],
+      "startYawRad": 0
+    },
+    {
+      "id": "kairyu",
+      "rigPreset": "tachibana-kairyu",
+      "startPos": [
+        0,
+        0,
+        0.88
+      ],
+      "startYawRad": 3.141592653589793
+    }
+  ],
+  "actions": [
+    {
+      "id": "yuu_coil",
+      "characterId": "yuu",
+      "primitive": "anticipation",
+      "startTime": 0,
+      "duration": 0.75
+    },
+    {
+      "id": "yuu_attack",
+      "characterId": "yuu",
+      "primitive": "diagonalSlash",
+      "startTime": 0.75,
+      "duration": 1.15,
+      "intensity": 1.05
+    },
+    {
+      "id": "yuu_recoil_step",
+      "characterId": "yuu",
+      "primitive": "recoil",
+      "startTime": 1.9,
+      "duration": 0.85,
+      "intensity": 0.95
+    },
+    {
+      "id": "yuu_post_clash",
+      "characterId": "yuu",
+      "primitive": "recovery",
+      "startTime": 2.75,
+      "duration": 0.85
+    },
+    {
+      "id": "kai_ready",
+      "characterId": "kairyu",
+      "primitive": "guard",
+      "startTime": 0,
+      "duration": 0.85
+    },
+    {
+      "id": "kai_parry",
+      "characterId": "kairyu",
+      "primitive": "highParry",
+      "startTime": 0.85,
+      "duration": 1.1
+    },
+    {
+      "id": "kai_brace_step",
+      "characterId": "kairyu",
+      "primitive": "recoil",
+      "startTime": 1.95,
+      "duration": 0.8,
+      "intensity": 0.75
+    },
+    {
+      "id": "kai_post_clash",
+      "characterId": "kairyu",
+      "primitive": "recovery",
+      "startTime": 2.75,
+      "duration": 0.85
+    }
+  ],
+  "interactions": [
+    {
+      "id": "clash_d1",
+      "kind": "clash",
+      "attackerId": "yuu",
+      "defenderId": "kairyu",
+      "contactTime": 1.34,
+      "leadInSec": 0.18,
+      "holdDurationSec": 0.15,
+      "releaseSec": 0.26,
+      "targetZone": "high",
+      "impulseStrength": 0.92
+    }
+  ]
+}

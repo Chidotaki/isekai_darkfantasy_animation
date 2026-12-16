@@ -1,0 +1,19 @@
+{
+  "name": "@isekai/ekza-engine",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "AI-native deterministic voxel animation engine for multi-character combat, IK, constraints, physical motion assist, composition, analysis, and GLB/Ekza interop.",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": "./dist/index.js"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --config vitest.config.ts"
+  },
+  "dependencies": {},
+  "devDependencies": {}
+}

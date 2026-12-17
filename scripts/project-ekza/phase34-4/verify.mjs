@@ -1,7 +1,7 @@
 import {T,E,loadCPU,player,bind,v,q,deg} from '../phase34-2/common.mjs';
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
-const dir='out/phase34-4/review/';
+const dir=process.argv.includes('--correct')?'out/phase34-4/corrected/':'out/phase34-4/review/';
 const data=JSON.parse(fs.readFileSync(dir+'demo.json'));
 const gl=await loadCPU(dir+'Yuu.glb'),seek=player(gl),s=gl.scene;
 const get=n=>s.getObjectByName(n),prop=get('sword_handle').parent;

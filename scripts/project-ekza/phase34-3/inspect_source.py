@@ -152,3 +152,54 @@ if mode in ('sample','expand'):
                             row['size']=vec(mw.to_scale()*scale)
                 rows.append(row)
         write(key,dict(scale=scale,rows=rows,topology=topology))
+if mode=='study':
+    if info['autoexecFail']:
+        raise RuntimeError('External execution requirement')
+    if name=='wood':
+        outdata={}
+        for key,label in [('M03','Walk cycle 2 (L)'),('M14','Sword swing horizontal (L)')]:
+            obj=bpy.data.objects[label]
+            assert bpy.data.collections[label].asset_data
+            fc=curves(obj.animation_data.action)
+            outdata[key]=dict(interpolation=dict(collections.Counter(k.interpolation for f in fc for k in f.keyframe_points)),
+                              changes=[f.data_path for f in fc if 'constraint' in f.data_path or 'IK' in f.data_path and '["' in f.data_path],
+                              nla=len(obj.animation_data.nla_tracks))
+        write('details',outdata)
+    else:
+        from mathutils import Matrix
+        from array import array
+        B=Matrix(((1,0,0),(0,0,1),(0,-1,0)))
+        body=bpy.data.objects['Player.arma']
+        legs=bpy.data.objects['steve.legs.MCH_arma']
+        def V(x):return [round(f,7) for f in x]
+        def rot(m):return m.to_quaternion().to_matrix()
+        def pose(o,n):
+            b=o.pose.bones[n]
+            m=o.matrix_world
+            q=(B@rot(m@b.matrix)@rot(m@b.bone.matrix_local).transposed()@B.transposed()).to_quaternion()
+            return [V(B@(m@b.head)),V([q.x,q.y,q.z,q.w]),V(B@(m@b.tail))]
+        parts=['head','body','arms','legs']
+        rows=[]
+        topology=[]
+        end=25 if name=='walk_cycle_loop_animated_root' else 94 if name=='walk_cycle_root_static' else 21
+        samples=60 if end==25 else end-1
+        with Path('study.bin').open('xb') as stream:
+            for i in range(samples+1):
+                t=1+i*(end-1)/samples
+                scene.frame_set(int(t),subframe=t-int(t))
+                graph=bpy.context.evaluated_depsgraph_get()
+                o=body.evaluated_get(graph)
+                leg=legs.evaluated_get(graph)
+                joints={b:pose(o,b) for b in ['MAIN','BodyCenter','hips','upperBody','neck']+
+                        [n+'.'+side for side in 'RL' for n in ('upper','lower','wrist','foot','thigh_IK','shin_IK')]}
+                joints.update({b:pose(leg,b) for b in ['thigh.R','shin.R','thigh.L','shin.L']})
+                rows.append(joints)
+                for k,part in enumerate(parts):
+                    obj=bpy.data.objects['Player.'+part].evaluated_get(graph)
+                    g=obj.data
+                    if i==0:
+                        g.calc_loop_triangles()
+                        topology.append([len(g.vertices),[j for tri in g.loop_triangles for j in tri.vertices]])
+                    assert len(g.vertices)==topology[k][0]
+                    array('f',(x for v in g.vertices for x in B@(obj.matrix_world@v.co))).tofile(stream)
+        write('study',dict(topology=topology,rows=rows))

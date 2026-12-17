@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {E,v,q,deg} from '../phase34-2/common.mjs';
-import {clips,dir,rig,save,read,writeClip,surface,shift,max,min,grip} from './library.mjs';
+import {correct} from './correction.mjs';
+import {correction,clips,dir,rig,save,read,writeClip,surface,shift,max,min,grip} from './library.mjs';
 const spec=read(new URL('./scene.json',import.meta.url));
 const first=process.argv.includes('--draft');
 if(first){
@@ -31,7 +32,7 @@ const support=(a,b)=>[0,1].filter(k=>Math.max(a[k].y,b[k].y)<.01);
 const wrap=(i,n)=>(i%n+n)%n;
 // Use the backward displacement of the supporting sole. Interpolate velocity
 // across unsupported samples rather than extrapolating the swinging limb.
-function travel(poses){
+function travel(poses,id){
  const n=poses.length-1,points=poses.map(feet);
  const data=points.slice(1).map((b,i)=>{
   const a=points[i],contact=support(a,b);
@@ -46,13 +47,27 @@ function travel(poses){
   while(data[wrap(i+r,n)]==null)r++;
   return (data[wrap(i-l,n)]*r+data[wrap(i+r,n)]*l)/(l+r);
  });
+ if(correction&&id==='M03'){
+  // At double support the old max(0, ...) estimate stalled at each change
+  // of foot. Spread measured displacement over the handoff, conserving distance.
+  const pad=5;
+  return speed.map((_,i)=>{
+   let sum=0;
+   for(let j=-pad;j<=pad;j++)sum+=speed[wrap(i+j,n)]*(pad+1-Math.abs(j));
+   return sum/(pad+1)**2;
+  });
+ }
  return speed.map((x,i)=>(speed[wrap(i-1,n)]+2*x+speed[wrap(i+1,n)])/4);
 }
+if(correction)await correct();
 const bank={},metrics={};
 for(const id of ['M03','M04','M14']){
- const rows=read(dir+id+'.json'),ps=clips[id].poses;
- ps.forEach((p,i)=>{shift(p,rows[i].lift);});
- const velocity=id==='M14'?ps.slice(1).map(()=>0):travel(ps);
+ const ps=clips[id].poses;
+ if(!correction||id==='M04'){
+  const rows=read('out/phase34-4/review/'+id+'.json');
+  ps.forEach((p,i)=>{shift(p,rows[i].lift);});
+ }
+ const velocity=id==='M14'?ps.slice(1).map(()=>0):travel(ps,id);
  const travelM=velocity.reduce((a,b)=>a+b,0);
  if(travelM){
   let z=0;
@@ -66,10 +81,14 @@ for(const id of ['M03','M04','M14']){
  // One authored socket orientation for the whole scene, including the unarmed gait sources.
  ps.forEach(p=>p.setLocalQuat(9,grip));
  // A moving unarmed forearm put the rigid prop through the body in the draft.
- // Carry the prop with the local right-arm pose from the authored entry.
+ // Retain the full M14 carry when running. During the corrected walk mix
+ // the authored arm swing and carry equally. Keep the same socket throughout.
  if(!first&&travelM){
   for(const p of ps)for(const name of Object.keys(E.RIGHT_ARM_MASK)){
-   const i=p.indexOf(name);p.setLocalQuat(i,clips.M14.poses[0].getLocalQuat(i));
+   const i=p.indexOf(name),carry=clips.M14.poses[0].getLocalQuat(i);
+   if(correction&&id==='M03'&&name!=='Weapon_R'){
+    p.setLocalQuat(i,q(carry).slerp(q(p.getLocalQuat(i)),.5).toArray());
+   }else p.setLocalQuat(i,carry);
   }
  }
  bank[id]={ps,velocity};

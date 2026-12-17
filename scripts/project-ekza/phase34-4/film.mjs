@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import {studio} from '../phase34-3/studio.mjs';
-const dir='out/phase34-4/review/';
+const correction=process.argv.includes('--correct');
+const dir=correction?'out/phase34-4/corrected/':'out/phase34-4/review/';
 const demo=JSON.parse(fs.readFileSync(dir+'demo.json'));
 const draft=process.argv.includes('--draft');
 await studio(async({page,files})=>{
@@ -83,8 +84,9 @@ await studio(async({page,files})=>{
    fs.writeFileSync(dir+view+'-'+t+'.jpg',await draw({frames:[t],view}));
   }
   if(!draft&&!process.argv.includes('--check')){
-   for(let frame=0;frame<Math.round(demo.seconds*30);frame++)
-    fs.writeFileSync(dir+view+'/'+frame+'.jpg',await draw({frames:[frame*2],view}));
+   const fps=correction?60:30;
+   for(let frame=0;frame<Math.round(demo.seconds*fps);frame++)
+    fs.writeFileSync(dir+view+'/'+frame+'.jpg',await draw({frames:[frame*60/fps],view}));
    console.log(view,'complete');
   }
  }

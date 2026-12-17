@@ -70,6 +70,8 @@ function paint(c,f,p){
       box(c,x,a+.09,1/S,b-a-.18,color(p.mouthDeep));
       const teeth=clamp(f.teeth)*height;
       if(teeth>.02)box(c,x,a+.105,1/S,Math.min(teeth,b-a-.21),'#fff1dd');
+      else if(f.enamel>0&&height>.24)
+        box(c,x,a+.105,1/S,1/S,shade(p.mouthDeep,p.scleraColor,.8*f.enamel));
       if(f.tongue)box(c,x,b-.085-f.tongue*height,1/S,f.tongue*height,'#bb6566');
     }
   }
@@ -88,16 +90,17 @@ export function attachFace(scene,actor){
   texture.colorSpace=map.colorSpace;texture.flipY=map.flipY;
   texture.minFilter=texture.magFilter=NearestFilter;texture.generateMipmaps=false;
   const mat=original.clone();mat.map=texture;
+  function drawPose(f){
+    ctx.save();ctx.translate(8*S,8*S);
+    // Clear transient marks such as tears. Repaint all features even at rest.
+    ctx.drawImage(map.image,8,8,8,8,0,0,8*S,8*S);
+    paint(ctx,f,p);
+    ctx.restore();texture.needsUpdate=true;body.material=mat;
+    return f;
+  }
   return {
-    seek(cues,seconds=0){
-      const f=evaluateFace(actor,cues,seconds);
-      ctx.save();ctx.translate(8*S,8*S);
-      // Clear transient marks such as tears. Repaint all features even at rest.
-      ctx.drawImage(map.image,8,8,8,8,0,0,8*S,8*S);
-      paint(ctx,f,p);
-      ctx.restore();texture.needsUpdate=true;body.material=mat;
-      return f;
-    },
+    drawPose,
+    seek(cues,seconds=0){return drawPose(evaluateFace(actor,cues,seconds))},
     dispose(){body.material=original;texture.dispose();mat.dispose();}
   };
 }

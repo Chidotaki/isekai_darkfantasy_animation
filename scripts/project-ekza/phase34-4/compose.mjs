@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {E,v,q,deg} from '../phase34-2/common.mjs';
-import {correct} from './correction.mjs';
+import {compositionWalk} from './motion-lock.mjs';
+import {correctReference} from './correction.mjs';
 import {correction,clips,dir,rig,save,read,writeClip,surface,shift,max,min,grip} from './library.mjs';
 const spec=read(new URL('./scene.json',import.meta.url));
 const first=process.argv.includes('--draft');
@@ -59,17 +60,19 @@ function travel(poses,id){
  }
  return speed.map((x,i)=>(speed[wrap(i-1,n)]+2*x+speed[wrap(i+1,n)])/4);
 }
-if(correction)await correct();
+if(correction)await correctReference();
 const bank={},metrics={};
 for(const id of ['M03','M04','M14']){
- const ps=clips[id].poses;
+ const approved=correction&&id==='M03'?await compositionWalk(rig):null;
+ const ps=approved?.ps??clips[id].poses;
  if(!correction||id==='M04'){
   const rows=read('out/phase34-4/review/'+id+'.json');
   ps.forEach((p,i)=>{shift(p,rows[i].lift);});
  }
- const velocity=id==='M14'?ps.slice(1).map(()=>0):travel(ps,id);
+ const velocity=approved?.velocity??(id==='M14'?ps.slice(1).map(()=>0):travel(ps,id));
  const travelM=velocity.reduce((a,b)=>a+b,0);
- if(travelM){
+ if(approved)metrics[id]={travelM,source:'M03',baked:true};
+ else if(travelM){
   let z=0;
   const moving=ps.map((p,i)=>{const m=p.clone();if(i)z+=velocity[i-1];shift(m,0,z);return m;});
   const replay=await writeClip(id+'-moving',moving);

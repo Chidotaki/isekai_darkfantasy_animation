@@ -36,6 +36,7 @@ export function orient(p,name,world){
   p.evaluateFK(true);
 }
 export async function exportWalk(name,poses,armed=false){
+  assert.notEqual(name,'normal','M03 is approved. Use a different revision name.');
   const result=await E.exportCompiledCharacterToGlb({
     track:{id:rig.metadata.id,rig,frames:poses.map(pose=>({pose}))},times:poses.map((_,i)=>i/60),
     outPath:dir+name+'.glb',workspaceRoot:process.cwd(),includeWeapon:armed});

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {T,E,deg,bind,loadCPU,player} from '../phase34-2/common.mjs';
 import {rig} from './library.mjs';
 import {dir,distance,base} from './walk.mjs';
-import {verifyLocks} from './motion-lock.mjs';
+import {verifyLocks,compositionWalk} from './motion-lock.mjs';
 
 const range=a=>[Math.min(...a),Math.max(...a)],abs=a=>Math.max(...a.map(Math.abs));
 const diff=(a,fps)=>a.slice(1).map((x,i)=>(x-a[i])*fps);
@@ -108,6 +108,15 @@ for(let i=0;i<=116;i++){
   assert(Math.abs(root()-origin-result.B.rows[i].z)<1e-5);
   const hip=composed.scene.getObjectByName('Hips').getWorldPosition(new T.Vector3());
   assert(Math.abs(hip.y-result.B.rows[i].y)<1e-5);
+}
+// Recompose the approved cycle from the very same bank the timeline uses.
+const {ps,velocity}=await compositionWalk(rig);
+let travel=0;
+for(const [i,row] of result.normal.rows.entries()){
+  const phase=i%velocity.length;
+  assert(Math.abs(travel+ps[phase].getLocalPos(0)[2]-row.z)<1e-5);
+  assert(Math.abs(travel+ps[phase].getWorldPos('Hips')[2]-row.hipZ)<1e-5);
+  travel+=velocity[phase];
 }
 assert(result.B.metrics.speed[0]<.4&&result.C.metrics.meanSlip>result.B.metrics.meanSlip);
 assert(result.normal.metrics.meanSlip<result.B.metrics.meanSlip);

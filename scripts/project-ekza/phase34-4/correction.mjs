@@ -66,11 +66,15 @@ export async function correct(){
   const floor=Math.min(...surface(p).feet.map(f=>f.floor));
   shift(p,-floor);
  }
+ await writeClip('M03',clips.M03.poses);
+ await correctReference();
+}
+export async function correctReference(){
  const action=clips.M14;
  const offsets=read('out/phase34-4/review/M14.json');
  for(const [i,p] of action.poses.entries()){
   alignChest(p,action.rows[i].joints);
   shift(p,offsets[i].lift);
  }
- for(const id of ['M03','M14'])await writeClip(id,clips[id].poses);
+ await writeClip('M14',action.poses);
 }

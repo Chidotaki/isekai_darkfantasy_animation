@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import {studio} from '../phase34-3/studio.mjs';
 import {clips,old} from './library.mjs';
+import {lockedMotion} from './motion-lock.mjs';
 import {dir,distance} from './walk.mjs';
 const jobs={
   isolate:[['A','B','C','D'],['In place','Reviewed','Even travel','Even travel + contact'],2,2],
@@ -14,7 +15,7 @@ await studio(async({page,files})=>{
   files.set('/M03.bin',old+'M03.bin');
   for(const job of process.argv.slice(3)){
     const [variants,labels,cycles,columns]=jobs[job];
-    for(const name of variants)files.set('/M03'+name+'.glb',dir+name+'.glb');
+    for(const name of variants)files.set('/M03'+name+'.glb',name==='normal'?lockedMotion('M03'):dir+name+'.glb');
     await page.evaluate(data=>window.load(data),{id:'M03',topology:clips.M03.topology,variants});
     const count=cycles*29;
     await page.evaluate(({job,variants,labels,cycles,columns,distance})=>{

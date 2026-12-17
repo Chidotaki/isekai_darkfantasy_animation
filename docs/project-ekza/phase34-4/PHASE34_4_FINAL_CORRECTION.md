@@ -1,7 +1,8 @@
 # Phase 34.4 · Final walking correction
 
-**M03 PENDING_HUMAN_REVIEW** · **M04 PRESERVED** · **M14_cinematic HUMAN_ACCEPTED**
-Phase 34.4 remains **NOT_COMPLETE_UNTIL_WALKING_REVIEW**.
+**M03 HUMAN_ACCEPTED** · **M04 PRESERVED** · **M14_cinematic HUMAN_ACCEPTED**
+
+**Phase 34.4 isolated walking correction complete.** On 2026-12-18 the user approved the exact unarmed walk shown in `WALK_CLEAN.mp4`. The accepted GLB from the implementation below has SHA-256 `02ae40a658763416c7068f23ce0092f668d9e0e15eca9db8ab4b0e34fa44a00a`. The [motion lock](../../../scripts/project-ekza/phase34-4/motion-lock.json) records the evidence, previous revision and playback settings. Approval excludes future variants, carry overrides and transitions.
 
 [Implementation b6df2a2f397671e18d57a16b9b09b35ae520e445](https://github.com/Chidotaki/isekai_darkfantasy_animation/commit/b6df2a2f397671e18d57a16b9b09b35ae520e445) · [Draft PR #14](https://github.com/Chidotaki/isekai_darkfantasy_animation/pull/14)
 
@@ -31,7 +32,7 @@ Five cycles, 4.729 m in 4.833 s. Values below use 60 Hz playback. Contact means 
 
 The 30 and 60 fps replays matched at common times. Peak revised slip at 30 fps was 0.141 mm per sample. Chest pitch remained 2.90–2.91°. The largest revised joint step across the seam was 4.08° at 60 Hz versus 6.91° elsewhere. The separate carry test retained shoulder positions, torso pitch, root and leg telemetry with no sampled prop intersections. Sixteen focused engine tests passed.
 
-I reviewed rendered poses and decoded loop frames. Automated Chromium playback finished both delivery videos without dropped frames. The boot roll is still pronounced, and the arms retain a stylized swing. Review steady travel and weight transfer at normal speed. Starts, stops and transitions remain outside this isolated take. No full demo was regenerated.
+I reviewed rendered poses and decoded loop frames. Automated Chromium playback finished both delivery videos without dropped frames. The boot roll is still pronounced, and the arms retain a stylized swing. Starts, stops and transitions remain outside this isolated take. No full demo was regenerated.
 
 ## Motion lock and private review
 
@@ -44,4 +45,4 @@ Local folder `D:\AnimationEngineProject\out\ekza-seamless-v2\out\phase34-4\final
 - `WALK_ROOT_MOTION.png` plots baked root travel, speed, pelvis height and contact.
 - `Ekza-34.4-final-walk-review.zip` contains these three files and this report. Private local review only. Redistribution rights remain unverified.
 
-For local replay checks, run `walk.mjs` with the audited expansion session and `--isolate`, then `walk-normal.mjs` and `walk-check.mjs` with the same session. Repeat the latter two with `--carry` for the separate prop test. The scripts are in `scripts/project-ekza/phase34-4/`. The new walk includes world travel. Do not apply an additional movement track.
+For read-only motion verification, run `node scripts/project-ekza/phase34-4/motion-lock.mjs`. The corrected composer removes baked Z only from working poses and integrates the original per-sample differences once. The five-cycle check compares root and pelvis travel against the locked GLB. The original review ZIP remains a historical snapshot.

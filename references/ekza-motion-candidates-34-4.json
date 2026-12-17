@@ -1,13 +1,15 @@
 {
   "phase": "34.4",
   "reviewOnly": true,
-  "reviewStatus": "NOT_COMPLETE_UNTIL_WALKING_REVIEW",
+  "reviewStatus": "ISOLATED_WALKING_CORRECTION_COMPLETE",
   "motionLock": "scripts/project-ekza/phase34-4/motion-lock.json",
-  "approvedProductionMotions": ["M14_cinematic"],
+  "approvedProductionMotions": ["M14_cinematic", "M03"],
   "referenceMotion": "M14_original",
   "isolatedWalk": {
     "id": "M03",
-    "human": "PENDING_HUMAN_REVIEW",
+    "human": "HUMAN_ACCEPTED",
+    "production": true,
+    "lockId": "M03",
     "localFile": "out/phase34-4/final-walk/normal.glb",
     "previousRejected": "out/phase34-4/corrected/M03-moving.glb",
     "root": "0.945734 m per 29-frame cycle at 30 fps, already baked"

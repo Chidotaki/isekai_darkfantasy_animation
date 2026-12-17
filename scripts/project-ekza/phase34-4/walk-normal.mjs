@@ -49,4 +49,4 @@ if(process.argv.includes('--carry')){
     return held;
   });
   await exportWalk('carry',armed,true);
-}else await exportWalk('normal',normal);
+}else await exportWalk('walk-experiment',normal);

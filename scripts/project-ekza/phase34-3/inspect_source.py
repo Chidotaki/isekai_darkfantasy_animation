@@ -67,10 +67,13 @@ info['linkage']={o.name:[c.name for c in o.users_collection] for o in bpy.data.o
 info['sceneRigs']=[o.name for o in scene.objects if o.type=='ARMATURE']
 info['layers']=[(c.name,c.hide_viewport,c.hide_render) for c in bpy.data.collections]
 write('inventory',info)
-if mode=='sample':
+if mode in ('sample','expand'):
     if name!='wood' or info['autoexecFail']:
         raise RuntimeError('Unauthorized sample')
     clips={'M03':'Walk cycle 2 (L)','M04':'Run cycle 1 (L)','M14':'Sword swing horizontal (L)'}
+    if mode=='expand':
+        clips={'M11':'Waving (L)','M16':'Cheer/Yay (L)','M17':'Collapse on knees',
+               'M18':'Fall on back','M19':'Backflip (L)'}
     roles=['Root','Pelvis','Hip','Torso','Head']+[b+'.'+side for side in 'RL' for b in
             ('Top Leg','Bottom Leg','Fancy Feet','Top Arm','Bottom Arm','Hand')]
     def vec(v):
@@ -91,7 +94,7 @@ if mode=='sample':
         if not show(bpy.context.view_layer.layer_collection):
             raise RuntimeError('Missing collection')
         parts=['head','torso','arm.r','arm.l','leg.r','leg.l','face']
-        meshes=[next(o for o in c.all_objects if o.name.startswith('BPS v4 - mesh '+part+'.0')) for part in parts]
+        meshes=[next(o for o in c.all_objects if o.name=='BPS v4 - mesh '+part or o.name.rpartition('.')[0]=='BPS v4 - mesh '+part and o.name.rpartition('.')[2].isdigit()) for part in parts]
         if key=='M14':
             prop=c.all_objects['sword reference.007']
             assert prop.parent==rig and prop.parent_bone=='Hand.R' and len(prop.constraints)==0
@@ -117,7 +120,7 @@ if mode=='sample':
         rest={b:rotation(rig.matrix_world@rig.data.bones[b].matrix_local) for b in roles}
         a=rig.animation_data.action
         start,end=map(int,a.frame_range)
-        assert start==0 and end==dict(M03=29,M04=20,M14=44)[key] and info['fps']==30
+        assert start==0 and end==dict(M03=29,M04=20,M14=44,M11=60,M16=60,M17=75,M18=55,M19=47)[key] and info['fps']==30
         rows=[]
         topology=[]
         with Path(key+'.bin').open('xb') as stream:

@@ -11,68 +11,25 @@ const save=(name,value)=>fs.writeFileSync(dir+name+'.json',JSON.stringify(value,
 const info=read('inventory');
 assert(info.sha256==='8aeee72c8ad67f69ef5dd9b02f6fd52608367dfb71225eee3720d403ac5fe8f6' &&
  info.background && !info.online && !info.autoexec && !info.autoexecFail && info.fps===30);
-const rig=E.seamlessRig(rigs[0],'studio');
-const mapping={Root:'Root',Hips:'Hip',Chest:'Torso',Head:'Head'};
-for(const side of 'RL')for(const [t,b] of Object.entries({Thigh:'Top Leg',Calf:'Bottom Leg',Foot:'Fancy Feet',UpperArm:'Top Arm',Forearm:'Bottom Arm',Hand:'Hand'}))
- mapping[t+'_'+side]=b+'.'+side;
+import {rig,mapping,validate,mapped} from './mapping.mjs';
 const max=a=>Math.max(...a),rms=a=>Math.sqrt(a.reduce((s,x)=>s+x*x,0)/a.length);
-const within=(a,n,limit=5)=>assert(Array.isArray(a)&&a.length===n&&a.every(x=>Number.isFinite(x)&&Math.abs(x)<limit));
-const checkQ=a=>{within(a,4);assert(Math.abs(Math.hypot(...a)-1)<.00001);};
-function validate({rows,topology,scale},bin,end,prop){
- assert(rows.length===end*2+1&&scale>0&&scale<2&&topology.length===(prop?8:7));
- let count=0;
- for(const [n,indices] of topology){
-  assert(Number.isInteger(n)&&n>0&&n<10000&&indices.length%3===0&&indices.length<100000);
-  assert(indices.every(i=>Number.isInteger(i)&&i>=0&&i<n));
-  count+=n;
- }
- assert(bin.length===rows.length*count*12);
- assert(new Float32Array(bin.buffer,bin.byteOffset,bin.length/4).every(x=>Number.isFinite(x)&&Math.abs(x)<5));
- for(const [i,r] of rows.entries()){
-  assert(r.frame===i/2);within(r.floor,2);
-  for(const name of [...Object.values(mapping),'Pelvis']){
-   const [head,orientation,tail]=r.joints[name];within(head,3);checkQ(orientation);within(tail,3);
-  }
-  if(prop){within(r.prop[0],3);checkQ(r.prop[1]);}
- }
-}
 const reference=await loadCPU('out/phase34-2/work/L1-studio.glb');
 const {soles}=bind(reference.scene,rig.metadata.id);
 const result={};
 for(const [id,end] of Object.entries({M03:29,M04:20,M14:44})){
  const data=read(id),{rows}=data,prop=id==='M14';
  validate(data,fs.readFileSync(dir+id+'.bin'),end,prop);
- // The source prop is long in local +Z, with a symmetric guard across X.
- // The Ekza mesh's guard is across Y. Choose +X for the ambiguous positive side.
- const basis=new T.Quaternion().setFromAxisAngle(v([0,0,1]),-Math.PI/2);
- const sourceProp=r=>q(r.prop[1]).multiply(basis);
- const socket=prop?q(rows[0].joints['Hand.R'][1]).invert().multiply(sourceProp(rows[0])):new T.Quaternion();
- const poses=[],times=[],diag=[];
+ const {poses,sourceProp}=mapped(rows,prop),times=[],diag=[];
  for(const [i,r] of rows.entries()){
-  const p=pose(rig,{}),j=r.joints,world=[];
-  const src=n=>q(j[n][1]);
-  for(const b of rig.bones){
-   const parent=world[b.parentIndex]??new T.Quaternion();
-   let rot=mapping[b.name]?src(mapping[b.name]):parent.clone();
-   // Middle of the lower/upper trunk transition on the shorter Ekza spine.
-   if(b.name==='Spine')rot=src('Pelvis').slerp(src('Torso'),.5);
-   if(b.name==='Weapon_R')rot=parent.clone().multiply(socket);
-   world.push(rot);
-   const local=parent.clone().invert().multiply(rot).normalize();
-   const sign=i&&local.dot(q(poses[i-1].getLocalQuat(b.index)))<0?-1:1;
-   p.setLocalQuat(b.index,local.toArray().map(x=>x*sign));
-  }
-  const root=v(j.Root[0]);
-  p.setLocalPos(0,root.toArray());
-  p.setLocalPos(1,v(j.Pelvis[0]).sub(root).applyQuaternion(world[0].clone().invert()).toArray());
-  p.evaluateFK(true);live(reference.scene,p);
+  const p=poses[i],root=v(p.getLocalPos(0));
+  live(reference.scene,p);
   const floor=soles().map(s=>s.floor);
   // Preserve source flight. Only correct the rigid vertical offset caused by
   // different ankle pivots, stopping at the ground for negative source minima.
   const lift=Math.max(0,Math.min(...r.floor))-Math.min(...floor);
   root.y+=lift;p.setLocalPos(0,root.toArray());p.evaluateFK(true);
   diag.push({frame:r.frame,sourceFloor:r.floor,rawFloor:floor,lift});
-  poses.push(p);times.push(i/60);
+  times.push(i/60);
  }
  const file=dir+id+'.glb';
  await bake(rig,poses,times,file);

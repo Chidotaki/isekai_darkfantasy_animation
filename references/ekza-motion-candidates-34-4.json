@@ -1,0 +1,185 @@
+{
+  "phase": "34.4",
+  "reviewOnly": true,
+  "localManifest": "out/phase34-4/review/library.json",
+  "candidates": [
+    {
+      "id": "M03",
+      "collection": "Walk cycle 2 (L)",
+      "action": "Walk cycle 2 (L).001",
+      "source": "A / Woodplank free",
+      "seconds": 0.9666666666666667,
+      "rig": "asakura-yuu / Studio V2, 34.4 ankle and grip calibration",
+      "entry": "Split stride",
+      "exit": "Split stride",
+      "root": "In place and forward / 0.897 m per moving cycle",
+      "loop": "Endpoints aligned",
+      "contact": "Alternating support",
+      "requiredProp": null,
+      "nativeFPS": 30,
+      "sampleFPS": 60,
+      "technical": "GLB_REPLAY_VERIFIED",
+      "human": "PENDING_HUMAN_REVIEW",
+      "production": false,
+      "files": [
+        "M03.glb",
+        "M03-moving.glb"
+      ]
+    },
+    {
+      "id": "M04",
+      "collection": "Run cycle 1 (L)",
+      "action": "Run cycle 1 (L)",
+      "source": "A / Woodplank free",
+      "seconds": 0.6666666666666666,
+      "rig": "asakura-yuu / Studio V2, 34.4 ankle and grip calibration",
+      "entry": "Compression",
+      "exit": "Compression",
+      "root": "In place and forward / 2.347 m per moving cycle",
+      "loop": "Endpoints aligned",
+      "contact": "Alternating support with flight",
+      "requiredProp": null,
+      "nativeFPS": 30,
+      "sampleFPS": 60,
+      "technical": "GLB_REPLAY_VERIFIED",
+      "human": "PENDING_HUMAN_REVIEW",
+      "production": false,
+      "files": [
+        "M04.glb",
+        "M04-moving.glb"
+      ]
+    },
+    {
+      "id": "M11",
+      "collection": "Waving (L)",
+      "action": "Waving (L)",
+      "source": "A / Woodplank free",
+      "seconds": 2,
+      "rig": "asakura-yuu / Studio V2, 34.4 ankle and grip calibration",
+      "entry": "Standing",
+      "exit": "Standing",
+      "root": "Authored pelvis with ground fit",
+      "loop": "Endpoints aligned",
+      "contact": "Standing wave",
+      "requiredProp": null,
+      "nativeFPS": 30,
+      "sampleFPS": 60,
+      "technical": "GLB_REPLAY_VERIFIED",
+      "human": "PENDING_HUMAN_REVIEW",
+      "production": false,
+      "files": [
+        "M11.glb"
+      ]
+    },
+    {
+      "id": "M14",
+      "collection": "Sword swing horizontal (L)",
+      "action": "Sword swing horizontal (L).001",
+      "source": "A / Woodplank free",
+      "seconds": 1.4666666666666666,
+      "rig": "asakura-yuu / Studio V2, 34.4 ankle and grip calibration",
+      "entry": "Upright carry",
+      "exit": "Upright carry",
+      "root": "Authored pelvis with ground fit",
+      "loop": "Endpoints aligned",
+      "contact": "Stance and weight shift",
+      "requiredProp": "yuu-azure-edge",
+      "nativeFPS": 30,
+      "sampleFPS": 60,
+      "technical": "GLB_REPLAY_VERIFIED",
+      "human": "PENDING_HUMAN_REVIEW",
+      "production": false,
+      "files": [
+        "M14.glb"
+      ]
+    },
+    {
+      "id": "M16",
+      "collection": "Cheer/Yay (L)",
+      "action": "Cheer.001",
+      "source": "A / Woodplank free",
+      "seconds": 2,
+      "rig": "asakura-yuu / Studio V2, 34.4 ankle and grip calibration",
+      "entry": "Standing",
+      "exit": "Standing",
+      "root": "Authored pelvis with ground fit",
+      "loop": "Endpoints aligned",
+      "contact": "Standing cheer",
+      "requiredProp": null,
+      "nativeFPS": 30,
+      "sampleFPS": 60,
+      "technical": "GLB_REPLAY_VERIFIED",
+      "human": "PENDING_HUMAN_REVIEW",
+      "production": false,
+      "files": [
+        "M16.glb"
+      ]
+    },
+    {
+      "id": "M17",
+      "collection": "Collapse on knees",
+      "action": "Collapse on knees.001",
+      "source": "A / Woodplank free",
+      "seconds": 2.5,
+      "rig": "asakura-yuu / Studio V2, 34.4 ankle and grip calibration",
+      "entry": "Standing",
+      "exit": "Prone",
+      "root": "Authored pelvis with ground fit",
+      "loop": "One shot",
+      "contact": "Knees then torso",
+      "requiredProp": null,
+      "nativeFPS": 30,
+      "sampleFPS": 60,
+      "technical": "GLB_REPLAY_VERIFIED",
+      "human": "PENDING_HUMAN_REVIEW",
+      "production": false,
+      "files": [
+        "M17.glb"
+      ]
+    },
+    {
+      "id": "M18",
+      "collection": "Fall on back",
+      "action": "Fall on back",
+      "source": "A / Woodplank free",
+      "seconds": 1.8333333333333333,
+      "rig": "asakura-yuu / Studio V2, 34.4 ankle and grip calibration",
+      "entry": "Standing",
+      "exit": "Supine",
+      "root": "Authored pelvis with ground fit",
+      "loop": "One shot",
+      "contact": "Back and head",
+      "requiredProp": null,
+      "nativeFPS": 30,
+      "sampleFPS": 60,
+      "technical": "GLB_REPLAY_VERIFIED",
+      "human": "PENDING_HUMAN_REVIEW",
+      "production": false,
+      "files": [
+        "M18.glb"
+      ]
+    },
+    {
+      "id": "M19",
+      "collection": "Backflip (L)",
+      "action": "Backflip (L)",
+      "source": "A / Woodplank free",
+      "seconds": 1.5666666666666667,
+      "rig": "asakura-yuu / Studio V2, 34.4 ankle and grip calibration",
+      "entry": "Standing",
+      "exit": "Standing",
+      "root": "Authored pelvis with ground fit",
+      "loop": "Endpoints aligned",
+      "contact": "Flight and landing",
+      "requiredProp": null,
+      "nativeFPS": 30,
+      "sampleFPS": 60,
+      "technical": "GLB_REPLAY_VERIFIED",
+      "human": "PENDING_HUMAN_REVIEW",
+      "production": false,
+      "files": [
+        "M19.glb"
+      ]
+    }
+  ]
+}

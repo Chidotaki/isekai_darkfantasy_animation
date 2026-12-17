@@ -1,0 +1,493 @@
+{
+  "sources": [
+    {
+      "id": "A",
+      "creator": "Woodplank",
+      "urls": [
+        "https://www.patreon.com/woodplankmc/posts/free-animation-132185194",
+        "https://woodplank1.gumroad.com/l/animationlibrary",
+        "https://www.youtube.com/watch?v=L09GL-T9tBs",
+        "https://www.youtube.com/watch?v=1fibWBKciIQ"
+      ],
+      "access": "ACCESSIBLE",
+      "status": [
+        "DISCOVERED",
+        "ACCESSIBLE",
+        "SOURCE_TRACKS_INSPECTED",
+        "RETARGETED",
+        "PENDING_HUMAN_REVIEW"
+      ],
+      "license": "Project use described on product page. Free edition and converted-track redistribution not independently cleared. Private evaluation only.",
+      "files": [
+        "Free Animation Library (Woodplank).zip",
+        "Free Animation Library (Woodplank).blend"
+      ],
+      "actions": [
+        "Backflip (L)",
+        "Backflip.001",
+        "Breathing idle",
+        "Cheer.001",
+        "Collapse on knees.001",
+        "Fall on back",
+        "Idle_Breathing",
+        "Jump",
+        "Laughint (W/Face) (L)",
+        "Run cycle 1 (L)",
+        "Run cycle 2 (L)",
+        "Run cycle 3 (L)",
+        "Sad walk (L)",
+        "Sneak walk",
+        "Sneak_Walk",
+        "Sword swing horizontal (L).001",
+        "Turn",
+        "Turn_Around",
+        "Walk cycle 2 (L).001",
+        "Walk cycle 4 (old)",
+        "Waving (L)"
+      ],
+      "fps": 30.0,
+      "verifiedRanges": [
+        {
+          "action": "Backflip (L)",
+          "frames": [
+            0.0,
+            47.0
+          ],
+          "curves": 76,
+          "keys": 508,
+          "marked": true
+        },
+        {
+          "action": "Backflip.001",
+          "frames": [
+            -1.0,
+            47.0
+          ],
+          "curves": 90,
+          "keys": 536,
+          "marked": false
+        },
+        {
+          "action": "Breathing idle",
+          "frames": [
+            0.0,
+            70.0
+          ],
+          "curves": 63,
+          "keys": 140,
+          "marked": false
+        },
+        {
+          "action": "Cheer.001",
+          "frames": [
+            0.0,
+            60.0
+          ],
+          "curves": 56,
+          "keys": 220,
+          "marked": true
+        },
+        {
+          "action": "Collapse on knees.001",
+          "frames": [
+            0.0,
+            75.0
+          ],
+          "curves": 70,
+          "keys": 323,
+          "marked": true
+        },
+        {
+          "action": "Fall on back",
+          "frames": [
+            0.0,
+            55.0
+          ],
+          "curves": 48,
+          "keys": 192,
+          "marked": true
+        },
+        {
+          "action": "Idle_Breathing",
+          "frames": [
+            0.0,
+            70.0
+          ],
+          "curves": 63,
+          "keys": 140,
+          "marked": false
+        },
+        {
+          "action": "Jump",
+          "frames": [
+            -1.0,
+            45.0
+          ],
+          "curves": 84,
+          "keys": 513,
+          "marked": false
+        },
+        {
+          "action": "Laughint (W/Face) (L)",
+          "frames": [
+            0.0,
+            75.0
+          ],
+          "curves": 300,
+          "keys": 1021,
+          "marked": false
+        },
+        {
+          "action": "Run cycle 1 (L)",
+          "frames": [
+            0.0,
+            20.0
+          ],
+          "curves": 63,
+          "keys": 477,
+          "marked": true
+        },
+        {
+          "action": "Run cycle 2 (L)",
+          "frames": [
+            0.0,
+            18.0
+          ],
+          "curves": 70,
+          "keys": 331,
+          "marked": false
+        },
+        {
+          "action": "Run cycle 3 (L)",
+          "frames": [
+            0.0,
+            20.0
+          ],
+          "curves": 70,
+          "keys": 349,
+          "marked": false
+        },
+        {
+          "action": "Sad walk (L)",
+          "frames": [
+            0.0,
+            72.0
+          ],
+          "curves": 94,
+          "keys": 354,
+          "marked": false
+        },
+        {
+          "action": "Sneak walk",
+          "frames": [
+            0.0,
+            90.0
+          ],
+          "curves": 97,
+          "keys": 582,
+          "marked": false
+        },
+        {
+          "action": "Sneak_Walk",
+          "frames": [
+            -1.0,
+            90.0
+          ],
+          "curves": 97,
+          "keys": 610,
+          "marked": false
+        },
+        {
+          "action": "Sword swing horizontal (L).001",
+          "frames": [
+            0.0,
+            44.0
+          ],
+          "curves": 70,
+          "keys": 372,
+          "marked": true
+        },
+        {
+          "action": "Turn",
+          "frames": [
+            -1.0,
+            120.0
+          ],
+          "curves": 44,
+          "keys": 258,
+          "marked": false
+        },
+        {
+          "action": "Turn_Around",
+          "frames": [
+            -1.0,
+            83.0
+          ],
+          "curves": 67,
+          "keys": 241,
+          "marked": false
+        },
+        {
+          "action": "Walk cycle 2 (L).001",
+          "frames": [
+            0.0,
+            29.0
+          ],
+          "curves": 63,
+          "keys": 311,
+          "marked": true
+        },
+        {
+          "action": "Walk cycle 4 (old)",
+          "frames": [
+            -1.0,
+            32.0
+          ],
+          "curves": 521,
+          "keys": 727,
+          "marked": false
+        },
+        {
+          "action": "Waving (L)",
+          "frames": [
+            0.0,
+            60.0
+          ],
+          "curves": 70,
+          "keys": 554,
+          "marked": true
+        }
+      ],
+      "categories": [
+        "walk",
+        "run",
+        "prop performance",
+        "social",
+        "falls",
+        "acrobatics"
+      ],
+      "cameraVisibility": "Local mesh review from evaluated rig. No showcase frames.",
+      "limitations": "Local user copy. Direct download unavailable. No showcase or tutorial playback. Only marked collections eligible for local review.",
+      "originalTracksAvailable": true,
+      "footageInspected": false,
+      "sha256": "8aeee72c8ad67f69ef5dd9b02f6fd52608367dfb71225eee3720d403ac5fe8f6",
+      "markedCollections": {
+        "Backflip (L)": "Backflip (L)",
+        "Cheer/Yay (L)": "Cheer.001",
+        "Collapse on knees": "Collapse on knees.001",
+        "Fall on back": "Fall on back",
+        "Run cycle 1 (L)": "Run cycle 1 (L)",
+        "Sword swing horizontal (L)": "Sword swing horizontal (L).001",
+        "Walk cycle 2 (L)": "Walk cycle 2 (L).001",
+        "Waving (L)": "Waving (L)"
+      }
+    },
+    {
+      "id": "B",
+      "creator": "Moo-Ack Productions / TheDuckCow",
+      "urls": [
+        "https://theduckcow.com/2020/minecraft-animation-tutorials/",
+        "https://drive.google.com/drive/folders/1Q-jFOdRHUv2eGN_oWC9xpjZBDxwwWdGr?usp=drive_link"
+      ],
+      "access": "ACCESSIBLE",
+      "status": [
+        "DISCOVERED",
+        "ACCESSIBLE",
+        "SOURCE_TRACKS_INSPECTED"
+      ],
+      "license": "Unverified. No redistribution.",
+      "files": [
+        "run_cycle_loop_animated_root.blend",
+        "run_cycle_loop_static_root.blend",
+        "walk_cycle_loop_animated_root.blend",
+        "walk_cycle_root_static.blend"
+      ],
+      "actions": [
+        "Player.armaAction",
+        "Player.armaAction",
+        "Player.armaAction",
+        "Player.armaAction.001",
+        "Player.armaAction"
+      ],
+      "fps": 24,
+      "verifiedRanges": [
+        {
+          "file": "run_cycle_loop_animated_root.blend",
+          "action": "Player.armaAction",
+          "frames": [
+            1.0,
+            21.0
+          ],
+          "keys": 497
+        },
+        {
+          "file": "run_cycle_loop_static_root.blend",
+          "action": "Player.armaAction",
+          "frames": [
+            1.0,
+            21.0
+          ],
+          "keys": 480
+        },
+        {
+          "file": "walk_cycle_loop_animated_root.blend",
+          "action": "Player.armaAction",
+          "frames": [
+            1.0,
+            21.0
+          ],
+          "keys": 321
+        },
+        {
+          "file": "walk_cycle_loop_animated_root.blend",
+          "action": "Player.armaAction.001",
+          "frames": [
+            1.0,
+            97.0
+          ],
+          "keys": 20
+        },
+        {
+          "file": "walk_cycle_root_static.blend",
+          "action": "Player.armaAction",
+          "frames": [
+            1.0,
+            94.0
+          ],
+          "keys": 860
+        }
+      ],
+      "categories": [
+        "walk",
+        "run"
+      ],
+      "cameraVisibility": "Rig data only. Tutorial footage unavailable.",
+      "limitations": "Tutorial downloads inspected. Static run has a different filename. No clip reuse.",
+      "originalTracksAvailable": true,
+      "footageInspected": false
+    },
+    {
+      "id": "C",
+      "creator": null,
+      "urls": [
+        "https://www.youtube.com/watch?v=9B2W9IWarzA"
+      ],
+      "access": "BLOCKED",
+      "status": [
+        "DISCOVERED",
+        "BLOCKED"
+      ],
+      "license": "Unverified. No redistribution.",
+      "files": [],
+      "actions": [],
+      "fps": null,
+      "verifiedRanges": [],
+      "categories": [
+        "STARFALL layout and polish"
+      ],
+      "cameraVisibility": "Unknown",
+      "limitations": "Playback unavailable. No authorized frames obtained.",
+      "originalTracksAvailable": false,
+      "footageInspected": false
+    },
+    {
+      "id": "D",
+      "creator": "Squared Community (listing)",
+      "urls": [
+        "https://gridvids.com/squared-community/take-back-the-end-showreel-minecraft-animation"
+      ],
+      "access": "ACCESSIBLE",
+      "status": [
+        "DISCOVERED",
+        "ACCESSIBLE",
+        "BLOCKED"
+      ],
+      "license": "Unverified. No redistribution.",
+      "files": [],
+      "actions": [],
+      "fps": null,
+      "verifiedRanges": [],
+      "categories": [
+        "Take Back the End performance"
+      ],
+      "cameraVisibility": "Unknown",
+      "limitations": "Listing only. Actual footage unavailable.",
+      "originalTracksAvailable": false,
+      "footageInspected": false
+    },
+    {
+      "id": "E",
+      "creator": null,
+      "urls": [
+        "https://www.youtube.com/watch?v=h820KqjuK-c"
+      ],
+      "access": "BLOCKED",
+      "status": [
+        "DISCOVERED",
+        "BLOCKED"
+      ],
+      "license": "Unverified. No redistribution.",
+      "files": [],
+      "actions": [],
+      "fps": null,
+      "verifiedRanges": [],
+      "categories": [
+        "Desert Arena Survival timing"
+      ],
+      "cameraVisibility": "Unknown",
+      "limitations": "Playback unavailable. No authorized frames obtained.",
+      "originalTracksAvailable": false,
+      "footageInspected": false
+    },
+    {
+      "id": "F",
+      "creator": "Squared Media (production attribution, uploader unverified)",
+      "urls": [
+        "https://www.bilibili.tv/en/video/4790398372152323",
+        "https://www.bilibili.tv/video/4790398372152391"
+      ],
+      "access": "ACCESSIBLE",
+      "status": [
+        "DISCOVERED",
+        "ACCESSIBLE",
+        "BLOCKED"
+      ],
+      "license": "Unverified. No redistribution.",
+      "files": [],
+      "actions": [],
+      "fps": null,
+      "verifiedRanges": [],
+      "categories": [
+        "Songs of War behind the scenes"
+      ],
+      "cameraVisibility": "Unknown",
+      "limitations": "Pages only. No actual frames inspected.",
+      "originalTracksAvailable": false,
+      "footageInspected": false
+    },
+    {
+      "id": "G",
+      "creator": null,
+      "urls": [
+        "https://www.youtube.com/watch?v=odHJ6uddlO4"
+      ],
+      "access": "BLOCKED",
+      "status": [
+        "DISCOVERED",
+        "BLOCKED"
+      ],
+      "license": "Unverified. No redistribution.",
+      "files": [],
+      "actions": [],
+      "fps": null,
+      "verifiedRanges": [],
+      "categories": [
+        "Soulforge (unverified)"
+      ],
+      "cameraVisibility": "Unknown",
+      "limitations": "Playback unavailable. No authorized frames obtained.",
+      "originalTracksAvailable": false,
+      "footageInspected": false
+    }
+  ]
+}

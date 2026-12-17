@@ -1,3 +1,4 @@
+import { evaluateFootSoleGeometry } from './soleGeometry.js';
 import { quinticStep, solveTemporalTwoBoneIk, stepQuatWithinTrustRegion } from '../ik/temporalIk.js';
 import { type Quat, quatRotateVec3, quatSlerp } from '../math/quat.js';
 import { type Vec3, vec3Add, vec3Dist, vec3Lerp } from '../math/vec3.js';
@@ -80,7 +81,8 @@ export function detectFootContactsFromPoses(
         const dt = Math.max(1e-4, times[i]! - times[i - 1]!);
         speed = vec3Dist(pos, poses[i - 1]!.getWorldPos(boneName)) / dt;
       }
-      const grounded = pos[1] - floorY <= maxH && speed <= maxSpeed;
+      const contactY = p.rig.visual.seamless ? evaluateFootSoleGeometry(p,foot,floorY).minCornerY : pos[1];
+      const grounded = contactY - floorY <= maxH && speed <= maxSpeed;
       if (grounded) {
         if (!inContact) {
           inContact = true;
@@ -129,6 +131,8 @@ export function applyFootPlantingToPose(
   const maxPelvisDropM = opts.maxPelvisDropM ?? 0.18;
   pose.evaluateFK();
 
+  const bottom = (side: 'L' | 'R') => pose.rig.visual.seamless
+    ? evaluateFootSoleGeometry(pose, side, floorY).minCornerY : pose.getWorldPos(side==='L'?'Foot_L':'Foot_R')[1];
   let pelvisDrop = 0;
   let groundClampedY = 0;
 
@@ -141,13 +145,14 @@ export function applyFootPlantingToPose(
     let quatWeightSum = 0;
     const curPos = pose.getWorldPos(foot === 'L' ? 'Foot_L' : 'Foot_R');
 
+    const ankleFloor = floorY + curPos[1] - bottom(foot);
     for (const c of intervals) {
       if (c.foot !== foot) continue;
       let w = intervalWeight(time, c);
       if (w <= 1e-5) continue;
       const tp: Vec3 = c.lockPos
-        ? [c.lockPos[0], Math.max(floorY, c.lockPos[1]), c.lockPos[2]]
-        : [curPos[0], Math.max(floorY, curPos[1]), curPos[2]];
+        ? [c.lockPos[0], Math.max(ankleFloor, c.lockPos[1]), c.lockPos[2]]
+        : [curPos[0], Math.max(ankleFloor, curPos[1]), curPos[2]];
       // Smooth C2 reach-fade ONLY when horizontal/dropped distance exceeds physical leg reach even WITH pelvis drop!
       const hipW = pose.getWorldPos(foot === 'L' ? 'Thigh_L' : 'Thigh_R');
       const droppedHipY = Math.max(tp[1] + 0.22, hipW[1] - maxPelvisDropM);
@@ -173,11 +178,9 @@ export function applyFootPlantingToPose(
   const lockR = activeFor('R');
 
   // Continuous (1 - maxLockW) Hips floor lift when unlocked feet dip below floorY (ZERO binary 0.05 threshold jump!)
-  const footLPos0 = pose.getWorldPos('Foot_L');
-  const footRPos0 = pose.getWorldPos('Foot_R');
   const maxLockW = Math.max(lockL?.w ?? 0, lockR?.w ?? 0);
   if (maxLockW < 0.999) {
-    const lowestY = Math.min(footLPos0[1], footRPos0[1]);
+    const lowestY = Math.min(bottom('L'),bottom('R'));
     if (lowestY < floorY) {
       const lift = (floorY - lowestY) * (1 - maxLockW);
       const hipsIdx = pose.indexOf('Hips');
@@ -244,11 +247,11 @@ export function applyFootPlantingToPose(
     const footCurQ = pose.getWorldQuat(end);
 
     const lockW = lock?.w ?? 0;
-    const floorDipM = floorY - footCurPos[1];
+    const floorDipM = floorY - bottom(side);
     // Smooth C2 ramp 0..12mm using the swing leg's CURRENT knee pole (`pose.getWorldPos(mid)`):
     // 0.3mm grazes have w ~ 0.0001 (zero 1-frame Foot_R twitch!) while >=12mm dips reach w = 1.0 (100% floor clearance)!
     const swingClearW = floorDipM > 2e-4 ? quinticStep(Math.min(1, floorDipM / 0.012)) : 0;
-    const swingSafePos: Vec3 = [footCurPos[0], Math.max(floorY + 5e-4, footCurPos[1]), footCurPos[2]];
+    const swingSafePos: Vec3 = [footCurPos[0], footCurPos[1] + Math.max(0, floorDipM + 5e-4), footCurPos[2]];
 
     if (lockW <= 1e-5 && swingClearW <= 1e-5) {
       // Even when a foot lock has fully released back to raw FK (lockW == 0), monotonically bound the
@@ -320,7 +323,7 @@ export function applyFootPlantingToPose(
 
   // Final micro safety check: if trust-region rate limiting left either sole > 0.5mm below floorY, nudge Hips up cleanly
   pose.evaluateFK(true);
-  const postMinY = Math.min(pose.getWorldPos('Foot_L')[1], pose.getWorldPos('Foot_R')[1]);
+  const postMinY = Math.min(bottom('L'),bottom('R'));
   if (postMinY < floorY - 5e-4) {
     const fix = floorY - postMinY;
     const hipsIdx = pose.indexOf('Hips');

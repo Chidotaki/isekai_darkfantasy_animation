@@ -1,5 +1,5 @@
 export default {
-  root: 'D:/AnimationEngineProject/packages/ekza-engine',
+  root: import.meta.dirname,
   cacheDir: './.vitest-cache',
   test: {
     include: ['tests/**/*.test.ts'],

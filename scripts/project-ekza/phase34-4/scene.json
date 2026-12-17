@@ -1,0 +1,13 @@
+{
+  "character": "asakura-yuu",
+  "prop": "yuu-azure-edge",
+  "sequence": [
+    {"hold": "M14", "seconds": 2.2},
+    {"play": "M03", "cycles": 3.81, "phase": 0.07, "blend": 0.25},
+    {"play": "M04", "cycles": 4, "phase": 0.40, "blend": 0.20},
+    {"play": "M03", "cycles": 3.55, "phase": 0.32, "blend": 0.20},
+    {"hold": "M14", "seconds": 1.05, "blend": 0.25},
+    {"play": "M14"},
+    {"hold": "M14", "seconds": 1.8}
+  ]
+}

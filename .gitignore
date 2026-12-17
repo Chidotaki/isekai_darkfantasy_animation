@@ -5,3 +5,4 @@ out/
 packages/ekza-engine/dist/
 packages/ekza-engine/.vitest-cache/
 *.tsbuildinfo
+/local-assets/

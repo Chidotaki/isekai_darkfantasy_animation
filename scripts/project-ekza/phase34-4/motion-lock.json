@@ -1,0 +1,26 @@
+{
+  "rig": "Seamless Rig V2 / asakura-yuu / Character Design V1 / calibrated 34.4",
+  "source": "Woodplank Free Animation Library, Sword swing horizontal (L).001, M14",
+  "sourceSHA256": "8aeee72c8ad67f69ef5dd9b02f6fd52608367dfb71225eee3720d403ac5fe8f6",
+  "license": "Private local use only. No redistribution of project, converted tracks or media without clearance. Creative approval does not grant licensing rights.",
+  "playback": "Original baked GLB, 0 to 44/30 seconds, 89 keys at 60 Hz, natural rate, once with endpoint held. No retarget, resample, blend or correction in place. New variants require separate review.",
+  "M14_cinematic": {
+    "status": "HUMAN_ACCEPTED",
+    "revision": "975344adae571257224a4c1983a7502eb99f7758",
+    "file": "m14-variant/M14-cinematic.glb",
+    "sha256": "c66899d1976424af27695435a4cb82f385967f0c6c9346fc00ac4aa280de23e5",
+    "evidence": "Explicit approval of the exact M14-clean.mp4 in the Phase 34.4 Final Quality Correction brief, 2026-12-18",
+    "preview": "m14-variant/M14-clean.mp4",
+    "previewSHA256": "be8b6892dceb8fbb8ceaa2350814e11adccd2a9e623cd5714939bfd856a0b794",
+    "production": true,
+    "playbackSHA256": "e2fcbe4576cee40f55ee39f55f0907523cbf83eb08a62459459058ca76be841f"
+  },
+  "M14_original": {
+    "status": "REFERENCE_ONLY",
+    "revision": "a46940110235532339905e860435400694abfd83",
+    "file": "corrected/M14.glb",
+    "sha256": "08167ec75c89eaa7d50fe9be848d9e8bc1afb284325e165a6bcee165979463bb",
+    "production": false,
+    "playbackSHA256": "bfb7ae733ccb1fe23fe90fb860bec780122e98d46c2c25127db5eabd6a44acdb"
+  }
+}

@@ -3,7 +3,7 @@ import path from 'node:path';
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 
-const dir='out/phase34-4/m14-variant/';
+const dir='out/phase34-4/m14-experiment/';
 const ff=process.env.EKZA_FFMPEG??path.resolve('../threejs-voxel-poc/node_modules/@remotion/compositor-win32-x64-msvc/ffmpeg.exe');
 const probe=path.join(path.dirname(ff),'ffprobe.exe');
 function encode(folder,name,count){

@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import {studio} from '../phase34-3/studio.mjs';
 import {clips,old} from './library.mjs';
 
-const dir='out/phase34-4/m14-variant/';
+const dir='out/phase34-4/m14-experiment/';
 fs.mkdirSync(dir,{recursive:true});
 const baseline=process.argv.includes('--baseline');
 const views=['Front','Side','Top','Three-quarter'];

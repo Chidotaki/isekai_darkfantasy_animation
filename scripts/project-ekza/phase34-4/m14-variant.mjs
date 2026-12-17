@@ -5,7 +5,7 @@ import {createHash} from 'node:crypto';
 import {E,T,v,q,deg,loadCPU,player,bake} from '../phase34-2/common.mjs';
 import {rig,clips} from './library.mjs';
 
-const dir='out/phase34-4/m14-variant/',source='out/phase34-4/corrected/M14.glb';
+const dir='out/phase34-4/m14-experiment/',source='out/phase34-4/corrected/M14.glb';
 fs.mkdirSync(dir,{recursive:true});
 assert.equal(createHash('sha256').update(fs.readFileSync(source)).digest('hex'),
   '08167ec75c89eaa7d50fe9be848d9e8bc1afb284325e165a6bcee165979463bb');

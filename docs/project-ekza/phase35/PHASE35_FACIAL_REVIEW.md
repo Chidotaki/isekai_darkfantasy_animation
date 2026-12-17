@@ -1,6 +1,10 @@
 # Phase 35 · Facial performance review
 
-**PENDING_HUMAN_REVIEW** · [Draft PR #15](https://github.com/Chidotaki/isekai_darkfantasy_animation/pull/15) · [Implementation 92bb3906a4a89d7da205e1c65a2c5d9b6ed8ebc3](https://github.com/Chidotaki/isekai_darkfantasy_animation/commit/92bb3906a4a89d7da205e1c65a2c5d9b6ed8ebc3)
+**PENDING_HUMAN_REVIEW** - [Current E01 correction and review materials](NEUTRAL_CORRECTION.md)
+
+The following report describes the earlier build. Its static neutral criterion has been retired. The local viewer now uses the revised E01.
+
+**Original study** · [Draft PR #15](https://github.com/Chidotaki/isekai_darkfantasy_animation/pull/15) · [Implementation 92bb3906a4a89d7da205e1c65a2c5d9b6ed8ebc3](https://github.com/Chidotaki/isekai_darkfantasy_animation/commit/92bb3906a4a89d7da205e1c65a2c5d9b6ed8ebc3)
 
 PR #14 was already merged on inspection. Branch `codex/phase35-facial-expression-library` starts at its reviewed head `2738e262fa396beaeaf446537e7d4e20d7bd4b8e`, whose tree matched main at the merge.
 

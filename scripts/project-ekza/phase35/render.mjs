@@ -1,3 +1,4 @@
+import {setupSheets} from './sheet.mjs';
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import {pathToFileURL} from 'node:url';
@@ -8,23 +9,7 @@ await studio(async({page})=>{
   await page.unrouteAll();
   await page.goto(pathToFileURL(dir+'index.html').href);
   await page.evaluate(()=>window.ready);
-  const save=async(file,arg)=>fs.writeFileSync(dir+file+'.png',Buffer.from(await page.evaluate(a=>window.sheet(a),arg),'base64'));
-  await page.evaluate(()=>{
-    const {draw}=window.review;
-    window.sheet=({cells,cols,w=230,h=224,labels=true,id='asakura-yuu'})=>{
-      const c=document.createElement('canvas'),ctx=c.getContext('2d'),pad=labels?31:0;
-      c.width=cols*w;c.height=Math.ceil(cells.length/cols)*(h+pad);
-      ctx.fillStyle='#111c29';ctx.fillRect(0,0,c.width,c.height);
-      cells.forEach(({name,cues,t,angle,original,actor},i)=>{
-        const x=i%cols*w,y=Math.floor(i/cols)*(h+pad);
-        const frame=draw(actor??id,Array.isArray(cues)?window.review.acting:cues,t,angle,w-2,h-2,original);
-        ctx.drawImage(frame,x+1,y+1);
-        ctx.fillStyle='#e3eff8';ctx.font='bold 14px Arial';
-        if(labels)ctx.fillText(name,x+14,y+h+20);
-      });
-      return c.toDataURL().split(',')[1];
-    };
-  });
+  const save=await setupSheets(page,dir);
   // Exercise the actual standalone controls, including a reset after a partial blink.
   await page.selectOption('#actor','tachibana-kairyu');
   await page.selectOption('#expression','worried');
@@ -64,7 +49,7 @@ await studio(async({page})=>{
   await save('F02-controls',{cols:4,cells:[{gaze:'left'},{gaze:'up'},{controls:{eyeL:0}},{controls:{eyeR:.34}},
     {controls:{browL:.26,angleR:-.26}},{mouth:'wide'},{mouth:'rounded'},{expression:'soft_smile',mouth:'open'}].map(cues=>({cues})),labels:false});
   await save('F03-Yuu',{cells,cols:cells.length===9?3:6});
-  await save('F04-intensity',{cols:5,cells:['soft_smile','angry','surprised','worried'].flatMap(expression=>[0,.25,.5,.75,1].map(intensity=>({name:expression+'   '+100*intensity+'%',cues:{expression,intensity}})))});
+  await save('F04-intensity',{cols:6,cells:['soft_smile','angry','surprised','worried'].flatMap(expression=>[0,.1,.25,.5,.75,1].map(intensity=>({name:expression+'   '+100*intensity+'%',cues:{expression,intensity}})))});
 
   await verifyLocks();
   const clip=fs.readFileSync(lockedMotion('M03'),'base64');
@@ -88,7 +73,7 @@ await studio(async({page})=>{
     for(const id of ['asakura-yuu','tachibana-kairyu'])for(const a of [0,.56]){
       const raw=draw(id,{},0,a,400,388,true).toDataURL();
       const fresh=draw(id,{},0,a,400,388).toDataURL();
-      checks.push([id,a,raw===fresh]);
+      checks.push([id,a,raw!==fresh&&fresh===draw(id,{expression:'worried',intensity:0},0,a,400,388).toDataURL()]);
     }
     const state=()=>{const out=[];models.walk.root.traverse(o=>{if(o.isBone)out.push(...o.matrixWorld.elements)});return out.join()};
     for(const t of Array.from({length:145},(_,i)=>i/30)){

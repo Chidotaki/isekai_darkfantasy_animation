@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import fs from 'node:fs';
-import {directions,mouths,library,evaluateFace,profiles} from '../../../src/threejs/animation/ekzaFace/performance.mjs';
+import {directions,mouths,library,evaluateFace,profiles,expressions} from '../../../src/threejs/animation/ekzaFace/performance.mjs';
 import {verifyLocks} from '../phase34-4/motion-lock.mjs';
 import {acting} from './cues.mjs';
 
@@ -14,9 +14,26 @@ assert.equal(library.length,18);
 assert.equal(library[14].id,'E15_DETERMINED');
 for(const id of Object.keys(profiles)){
   const face=(spec,t=0)=>evaluateFace(id,spec,t);
-  for(const {id:expression,status} of library){
+  const rest=face({});
+  assert.equal(rest.open,0);
+  assert.equal(rest.cornerL,0);
+  assert.equal(rest.cornerR,0);
+  assert(rest.eyeL>face({expression:'serious'}).eyeL);
+  assert(!('detail' in rest));
+  for(const {id:expression,status,name} of library){
     assert.equal(status,'PENDING_HUMAN_REVIEW');
-    assert.deepEqual(face({expression,intensity:0}),face({}));
+    assert.deepEqual(face({expression,intensity:0}),rest);
+    const full=face({expression});
+    for(const intensity of [0,.1,.25,.5,.75,1]){
+      const pose=face({expression,intensity});
+      for(const key in rest){
+        let end=full[key];
+        // Account for Kairyu reaching full closure before the last sample.
+        if(key.startsWith('eye')&&name!=='neutral')end=1+(expressions[name][key]-1)*profiles[id].gain;
+        const expected=rest[key]+(end-rest[key])*intensity;
+        assert(Math.abs((key.startsWith('eye')?Math.max(0,expected):expected)-pose[key])<1e-9,id+' '+expression+' '+key);
+      }
+    }
     for(const gaze of Object.keys(directions)){
       const cue={expression,gaze,blink:{eye:'left'}};
       const mid=face(cue,.07),start=face(cue);

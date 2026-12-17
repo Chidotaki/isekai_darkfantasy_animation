@@ -4,10 +4,10 @@
 const pose=(eye,lift,tilt,width,open,corner,extra={})=>({
   eyeL:eye,eyeR:eye,browL:lift,browR:lift,angleL:tilt,angleR:tilt,
   width,open,cornerL:corner,cornerR:corner,teeth:0,tongue:0,
-  round:0,tear:0,tension:0,arch:0,iris:1,detail:1,...extra
+  round:0,tear:0,tension:0,arch:0,iris:1,...extra
 });
 export const expressions={
-  neutral:pose(1,0,0,2,0,0,{detail:0}),
+  neutral:pose(.94,-.01,-.075,1.76,0,0,{tension:.14,arch:.025,iris:1.02}),
   soft_smile:pose(.89,.02,.04,2.45,.02,.32,{cornerR:.2}),
   happy:pose(.69,.1,.07,2.88,.56,.43,{teeth:.33,tongue:.23,arch:.13}),
   serious:pose(.78,-.12,-.15,1.97,0,-.045,{tension:.5}),
@@ -30,8 +30,9 @@ export const library=Object.keys(expressions).map((name,i)=>({
   id:'E'+String(i+1).padStart(2,'0')+'_'+name.toUpperCase(),name,status:'PENDING_HUMAN_REVIEW'
 }));
 export const profiles={
-  'asakura-yuu':{gain:1,lift:1,smile:.9},
-  'tachibana-kairyu':{gain:1.08,lift:1.28,smile:1.12}
+  'asakura-yuu':{gain:1,lift:1,smile:.9,neutral:expressions.neutral},
+  'tachibana-kairyu':{gain:1.08,lift:1.28,smile:1.12,
+    neutral:pose(1.04,.025,-.025,1.98,0,0,{eyeR:1,browR:.065,angleL:-.06,iris:.97,arch:.02})}
 };
 export const mouths={closed:[1.9,0],open:[1.94,.72],wide:[2.92,.62],rounded:[1.16,.82,.86],narrow:[1.28,.21],relaxed:[1.85,.14]};
 export const directions={forward:[0,0],center:[0,0],left:[1,0],right:[-1,0],up:[0,1],down:[0,-1]};
@@ -43,10 +44,11 @@ function blend(a,b,t){
   for(const key of Object.keys(a))if(key in b)p[key]=mix(a[key],b[key],t);
   return p;
 }
-function target(c){
+export function expressionPose(actor,c){
+  const base=profiles[actor].neutral;
   const name=(c.expression??'neutral').toLowerCase().replace(/^e\d\d_/,'');
   if(!Object.hasOwn(expressions,name))throw Error('Unknown expression '+name);
-  return blend(expressions.neutral,expressions[name],c.intensity??1);
+  return blend(base,name==='neutral'?base:expressions[name],c.intensity??1);
 }
 function gaze(value){
   const point=typeof value==='string'?directions[value]:value.direction?directions[value.direction]:[value.x??0,value.y??0];
@@ -61,13 +63,13 @@ export function blinkAt(elapsed,duration=.18){
 export function evaluateFace(actor,face,seconds=0){
   const profile=profiles[actor];
   if(!profile)throw Error('No approved voxel face for '+actor);
-  let p=expressions.neutral,look={x:0,y:0},blinkL=0,blinkR=0;
+  let p=profile.neutral,look={x:0,y:0},blinkL=0,blinkR=0;
   const events=Array.isArray(face)?face:[face??{}];
   for(const c of events){
     const dt=seconds-(c.at??0);
     if(dt<0)continue;
     const w=c.transition?ease(dt/c.transition):1;
-    if(c.expression)p=blend(p,target(c),w);
+    if(c.expression)p=blend(p,expressionPose(actor,c),w);
     if(c.gaze)look=blend(look,gaze(c.gaze),w);
     if(c.controls)p=blend(p,c.controls,w);
     if(c.blink){
@@ -80,7 +82,7 @@ export function evaluateFace(actor,face,seconds=0){
     const t=seconds-(c.at??0);
     if(c.reaction&&t>=0&&t<c.duration){
       const fade=c.transition||.12;
-      p=blend(p,target({expression:c.reaction,intensity:c.intensity}),ease(t/fade)*ease((c.duration-t)/fade));
+      p=blend(p,expressionPose(actor,{expression:c.reaction,intensity:c.intensity}),ease(t/fade)*ease((c.duration-t)/fade));
     }
   }
   // Articulation owns aperture, width and rounding only. Corners retain emotion.

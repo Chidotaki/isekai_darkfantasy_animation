@@ -3,7 +3,7 @@ import {chapterOneFaces} from '../../../src/visual/chapterOneFaces';
 import * as T from 'three';
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js';
 import {attachFace} from '../../../src/threejs/animation/ekzaFace/surface.mjs';
-import {expressions,evaluateFace} from '../../../src/threejs/animation/ekzaFace/performance.mjs';
+import {expressions,expressionPose,evaluateFace} from '../../../src/threejs/animation/ekzaFace/performance.mjs';
 
 const renderer=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
 const canvas=renderer.domElement;
@@ -85,19 +85,24 @@ function initialize(){
   for(const id in models)$('actor').add(new Option(id==='asakura-yuu'?'Asakura Yuu':'Tachibana Kairyu',id));
   for(const [i,name] of Object.keys(expressions).entries())
     $('expression').add(new Option('E'+String(i+1).padStart(2,'0')+'   '+name.replaceAll('_',' '),name));
-  let frame;
+  let frame,controls={};
   const stop=()=>{cancelAnimationFrame(frame);$('play').textContent='Play acting study'};
   function show(trigger='',t=0){
     const id=value('actor'),cue={expression:value('expression'),intensity:value('intensity')/100,
       gaze:value('gaze'),mouth:value('mouth'),blink:trigger==='blink'};
-    if(trigger==='preset')for(const key of ['eyeL','eyeR'])$(key).value=100*expressions[cue.expression][key]*cue.intensity+100*(1-cue.intensity);
-    if(trigger!=='preset')cue.controls={eyeL:value('eyeL')/100,eyeR:value('eyeR')/100};
+    if(trigger==='preset'){
+      controls={};
+      const pose=expressionPose(id,cue);
+      for(const key of ['eyeL','eyeR'])$(key).value=100*pose[key];
+    }
+    cue.controls=controls;
     for(const el of document.querySelectorAll('input'))el.previousElementSibling.value=el.value+'%';
     const playing=trigger==='play';
     draw(id,playing?acting:cue,t,+value('camera'),800,660);
     $('caption').textContent=$('actor').selectedOptions[0].text+'   /   '+(playing?'Acting study   '+t.toFixed(1)+' s':$('expression').selectedOptions[0].text);
   }
   document.querySelector('aside').oninput=e=>{
+    if(['eyeL','eyeR'].includes(e.target.id))controls[e.target.id]=e.target.value/100;
     stop();show(['actor','expression','intensity'].includes(e.target.id)?'preset':'');
   };
   $('reset').onclick=()=>{stop();$('expression').selectedIndex=$('gaze').selectedIndex=$('mouth').selectedIndex=0;$('intensity').value=100;show('preset')};

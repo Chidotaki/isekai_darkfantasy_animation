@@ -22,7 +22,7 @@ ALLOWED = {
 }
 
 def launch(name,mode):
-    if mode not in ('inventory','sample','expand','study') or name not in ALLOWED:
+    if mode not in ('inventory','sample','expand','study','face') or name not in ALLOWED:
         raise ValueError('Unreviewed operation or file')
     src=PRIVATE/(name+'.blend')
     if name=='wood':

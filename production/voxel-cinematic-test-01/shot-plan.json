@@ -1,0 +1,42 @@
+{
+  "version": "0.1.0-source-only",
+  "fps": 30,
+  "width": 1920,
+  "height": 1080,
+  "unitsPerMetre": 20,
+  "totalFrames": 450,
+  "renderStatus": "not-rendered",
+  "source": "User-supplied Voxel Cinematic Test 01 brief; private manuscript unavailable",
+  "continuity": {
+    "yuuSeat": "row3_-1_1",
+    "emptySeat": "row3_-1_0",
+    "aisleWidthMetres": 0.9
+  },
+  "shots": [
+    {
+      "id": "s001-sh001",
+      "start": 0,
+      "frames": 120,
+      "action": "Phone; aisle camera approach"
+    },
+    {
+      "id": "s001-sh002",
+      "start": 120,
+      "frames": 150,
+      "action": "Classmate approaches and stops; Yuu raises gaze"
+    },
+    {
+      "id": "s001-sh003",
+      "start": 270,
+      "frames": 180,
+      "action": "Classmate turns and leaves; empty-seat cut at frame 315"
+    }
+  ],
+  "qualityGateFrames": [
+    30,
+    150,
+    330
+  ],
+  "handles": 0,
+  "note": "Test-local shot mapping follows this brief, not a rewrite of chapter1-plan.json."
+}

@@ -1,0 +1,55 @@
+// Technical scene only. Head keys are [seconds, yaw, pitch down, roll] in degrees.
+// Brows are additive offsets in skin texels. Contact blends gaze toward the partner.
+export const yuu={
+  face:[
+    {gaze:{x:.08,y:-.35},expression:'worried',intensity:.2},
+    {at:.62,expression:'worried',intensity:.35,transition:.61},
+    {at:1.24,blink:{duration:.21}},
+    {at:1.85,expression:'neutral',transition:.84},
+    {at:3.57,gaze:{x:.28,y:-.46},transition:.18},
+    {at:3.68,blink:{duration:.17}},
+    {at:3.73,expression:'serious',intensity:.82,transition:1.64},
+    {at:5.69,expression:'serious',intensity:.55,transition:.61},
+    {at:6.46,expression:'worried',intensity:.26,transition:.8},
+    {at:7.48,blink:{duration:.22}},
+    {at:9.48,expression:'serious',intensity:.45,transition:.56},
+    {at:10.84,gaze:{x:.22,y:-.4},transition:.26},
+    {at:11.18,blink:{duration:.19}},
+    {at:11.83,expression:'neutral',transition:.85},
+    {at:13.22,blink:{duration:.26}},
+    {at:13.32,expression:'soft_smile',intensity:.49,transition:.96}
+  ],
+  contact:[[0,0],[1.21,0],[1.52,1],[3.61,1],[3.87,.32],[4.22,1],[10.94,1],[11.34,.24],[11.91,1]],
+  brows:[[0,0,0],[.98,.08,.04],[1.91,0,0],[2.85,0,0],[3.2,.1,.08],[3.81,0,0],
+    [5.31,0,0],[6.08,.17,.11],[6.81,0,0],[9.05,0,0],[9.49,.1,.06],[10.25,0,0],[12.13,.06,.08],[13,0,0]],
+  head:[[0,-5,4,-1],[1.18,-3,6,-2],[2.06,13,0,-1],[2.78,13,-1,0],
+    [3.31,16,-3,1],[3.88,13,3,1],[4.59,15,.5,0],[5.19,17,2,-1],
+    [5.99,18,-4,-3],[6.84,16,0,-2],[8.97,15,.5,-2],[9.65,12,3,0],
+    [11.37,10,6,1],[12.32,15,0,2],[13.12,16,-1,1],[13.57,16,6,0],[14.18,15,1,-1],[15,14,.5,-1]]
+};
+export const kairyu={
+  face:[
+    {gaze:{x:-.08,y:.12}},
+    {at:.73,blink:{duration:.19}},
+    {at:3.29,expression:'serious',intensity:.61,transition:.85},
+    {at:4.88,blink:{duration:.18}},
+    {at:5.85,gaze:{x:-.2,y:-.45},transition:.22},
+    {at:6.39,expression:'worried',intensity:.19,transition:.72},
+    {at:7.58,blink:{duration:.24}},
+    {at:7.81,expression:'neutral',transition:.68},
+    {at:8.67,expression:'serious',intensity:.5,transition:.62},
+    {at:9.75,expression:'neutral',transition:.62},
+    {at:9.96,blink:{duration:.17}},
+    {at:10.37,expression:'soft_smile',intensity:.74,transition:1.84},
+    {at:13.72,blink:{duration:.22}},
+    {at:13.94,expression:'soft_smile',intensity:.49,transition:.91}
+  ],
+  contact:[[0,.1],[2.98,.1],[3.34,1],[5.96,1],[6.36,.19],[7.62,.19],[7.95,1]],
+  brows:[[0,0,0],[2.98,0,0],[3.43,.14,.09],[4.24,0,0],[5.73,0,0],
+    [6.27,.06,.11],[7.37,0,0],[8.56,0,0],[9.15,.07,.06],[9.68,0,0],
+    [10.4,.14,.1],[11.12,0,0],[11.73,.06,.1],[12.66,0,0]],
+  head:[[0,6,-1,0],[2.98,4,.5,0],[3.76,-10,1,2],[5.51,-10,2,1],[6.57,-6,6,-1],
+    [7.63,-6,6,-1],[8.52,-17,1,2],[8.87,-17,0,2],[9.33,-13,3,0],[9.79,-18,1,-1],
+    [10.45,-16,-2,-2],[11.13,-18,3,0],[11.61,-17,0,1],[12.19,-16,3,2],
+    [12.91,-15,.5,2],[14.16,-14,1,1],[15,-14,1,1]]
+};

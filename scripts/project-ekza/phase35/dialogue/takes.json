@@ -1,0 +1,13 @@
+[
+  {
+    "actor":"asakura-yuu", "from":91, "file":"out/dialogue/yuu.wav",
+    "text":"Kairyū, cậu nghĩ chúng ta đã sẵn sàng chưa?",
+    "spoken":"Kai Riu, cậu nghĩ chúng ta đã sẵn sàng chưa?",
+    "vowels":"auoeuaaaau", "pitch":1.12, "rate":0.73
+  },
+  {
+    "actor":"tachibana-kairyu", "from":270, "file":"out/dialogue/kairyu.wav",
+    "text":"Chưa đâu. Nhưng chúng ta đâu thể đứng mãi một chỗ.",
+    "vowels":"uouuaoeuaoo", "pitch":0.88, "rate":0.79
+  }
+]

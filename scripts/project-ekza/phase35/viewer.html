@@ -1,0 +1,28 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ekza · Face studies</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0e161f;color:#e7eff3;font:15px/1.45 system-ui}
+header,section{max-width:1170px;margin:auto;padding:24px}header{display:flex;align-items:center;gap:18px}
+small{font-size:11px;letter-spacing:.15em;font-weight:700;color:#8bddd0}h1{font-size:22px;font-weight:600;margin:0}section{display:grid;grid-template-columns:1fr 310px;gap:24px;padding-top:0}canvas{display:block;width:100%;border-radius:9px}
+aside{padding:20px;border:1px solid #354351;border-radius:9px;background:#17232f}
+label{display:block;margin:0 0 13px;color:#c9d5df;font-size:13px}select,button{font:inherit;background:#233544;color:white;border:1px solid #466071;border-radius:6px;padding:9px;cursor:pointer}
+select,input{display:block;width:100%;margin-top:5px;accent-color:#85decb}
+button:hover,button:focus{border-color:#85decb}output{float:right;color:#8bddd0}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}#play{background:#89decb;color:#102733;font-weight:650;border:0}
+details{margin:10px 0}summary{cursor:pointer}p{color:#b4c3d2}a{color:#90decf}
+@media(max-width:770px){section{grid-template-columns:1fr}header{padding:12px;flex-wrap:wrap}section{padding:12px}}
+</style></head><body>
+<header><small>EKZA &nbsp; / &nbsp; 35</small><h1>Facial performance</h1></header>
+<section><div><main></main><nav><button id="play">Play acting study</button><button id="blink">Blink</button><button id="reset">Neutral reset</button></nav>
+<p id="caption" aria-live="polite"></p><small>LOCAL REVIEW &nbsp; / &nbsp; PENDING HUMAN ACCEPTANCE</small></div>
+<aside>
+<label>Performer<select id="actor"></select></label>
+<label>Camera<select id="camera"><option value="0">Front</option><option value=".56">Three-quarter</option></select></label>
+<label>Expression<select id="expression"></select></label>
+<label>Intensity<output></output><input type="range" id="intensity" value="100"></label>
+<label>Gaze<select id="gaze"><option>forward</option><option>left</option><option>right</option><option>up</option><option>down</option></select></label>
+<details open><summary>Eye openness</summary>
+<label>Left<output></output><input type="range" id="eyeL" max="150" value="100"></label>
+<label>Right<output></output><input type="range" id="eyeR" max="150" value="100"></label></details>
+<label>Mouth<select id="mouth"><option value="">Follow expression</option><option>closed</option><option>relaxed</option><option>open</option><option>wide</option><option>rounded</option><option>narrow</option></select></label>
+</aside></section><script>/*BUNDLE*/</script></body></html>

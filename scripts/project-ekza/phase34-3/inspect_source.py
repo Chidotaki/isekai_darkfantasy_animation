@@ -203,3 +203,55 @@ if mode=='study':
                     assert len(g.vertices)==topology[k][0]
                     array('f',(x for v in g.vertices for x in B@(obj.matrix_world@v.co))).tofile(stream)
         write('study',dict(topology=topology,rows=rows))
+
+if mode=='face':
+    if name!='wood' or info['autoexecFail']:
+        raise RuntimeError('Unauthorized face study')
+    label='Laughint (W/Face) (L)'
+    rig=bpy.data.objects[label]
+    c=rig.users_collection[0]
+    def reveal(layer):
+        if layer.collection==c or any(reveal(ch) for ch in layer.children):
+            layer.exclude=False
+            layer.hide_viewport=False
+            return True
+        return False
+    assert reveal(bpy.context.view_layer.layer_collection)
+    objects=[o for o in c.all_objects if o.type=='MESH' and (o.parent==rig or o.find_armature()==rig) and o.name.startswith(tuple('BPS v4 - mesh '+x for x in ('face','head','eye','teeth','pupil')))]
+    for ob in objects+[rig]:ob.hide_set(False)
+    bpy.context.view_layer.update()
+    action=rig.animation_data.action
+    def describe(o):
+        sk=o.data.shape_keys
+        return dict(name=o.name,keys=[b.name for b in sk.key_blocks] if sk else [],
+            groups=[g.name for g in o.vertex_groups],materials=[m.name if m else '' for m in o.data.materials],
+            modifiers=[m.type for m in o.modifiers],
+            drivers=[(f.data_path,[v.targets[0].bone_target for v in f.driver.variables]) for f in sk.animation_data.drivers] if sk and sk.animation_data else [])
+    write('face',dict(meshes=[describe(o) for o in objects],action=describe_action(action),
+          tracks={f.data_path:len(f.keyframe_points) for f in curves(action)},objects=[o.name for o in c.all_objects if o.type=='MESH']))
+
+    from mathutils import Matrix
+    B=Matrix(((1,0,0),(0,0,1),(0,-1,0)))
+    snapshots=[]
+    for frame in [0,16,31,46,60,75]:
+        scene.frame_set(frame)
+        graph=bpy.context.evaluated_depsgraph_get()
+        ar=rig.evaluated_get(graph)
+        unpose=rig.data.bones['Head'].matrix_local@ar.pose.bones['Head'].matrix.inverted()@ar.matrix_world.inverted()
+        pieces=[]
+        for o in objects:
+            obj=o.evaluated_get(graph)
+            g=obj.data
+            g.calc_loop_triangles()
+            coords=[list(B@(unpose@obj.matrix_world@v.co)) for v in g.vertices]
+            assert len(coords)<50000
+            pieces.append(dict(name=o.name,xyz=coords,tri=[[t.material_index,*t.vertices] for t in g.loop_triangles],
+                values=[b.value for b in g.shape_keys.key_blocks] if g.shape_keys else []))
+        snapshots.append(dict(frame=frame,pieces=pieces))
+    def influence(o):
+        sk=o.data.shape_keys
+        return {k.name:[sum(abs(a.co[j]-b.co[j])>.00001 for a,b in zip(k.data,sk.key_blocks[0].data)) for j in range(3)]
+                for k in sk.key_blocks} if sk else {}
+    write('poses',dict(frames=snapshots,keys={o.name:influence(o) for o in objects},
+        moving=[(f.data_path,f.array_index,len(f.keyframe_points)) for f in curves(action)
+            if len(f.keyframe_points)>2 and max(k.co.y for k in f.keyframe_points)-min(k.co.y for k in f.keyframe_points)>.00001]))
